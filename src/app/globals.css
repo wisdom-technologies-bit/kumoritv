@@ -195,3 +195,19 @@ img,video,svg{max-width:100%}
 .friendly-error p{max-width:440px;margin:0 auto;color:#c4c3d0;font-size:14px;line-height:1.75}
 .friendly-error-actions{justify-content:center;flex-wrap:wrap;margin-top:25px}
 .friendly-error-actions .btn{display:inline-flex;align-items:center;justify-content:center}
+
+
+/* Item 07 — custom not-found page */
+.not-found-shell{min-height:58vh;display:grid;place-items:center;padding-top:34px;padding-bottom:60px}
+.not-found-panel{width:min(650px,100%);padding:clamp(28px,6vw,58px);border-radius:28px;text-align:center;overflow:hidden;position:relative}
+.not-found-orbit{width:150px;height:150px;border-radius:50%;margin:0 auto 27px;display:grid;place-items:center;border:1px solid #efa4c544;background:radial-gradient(circle at 50% 45%,#efa4c52b,transparent 68%);box-shadow:0 0 70px #efa4c514,inset 0 0 35px #efa4c510;position:relative}
+.not-found-orbit:before,.not-found-orbit:after{content:"";position:absolute;border:1px solid #ffffff12;border-radius:50%;inset:12px;transform:rotate(-28deg) scaleX(1.45)}
+.not-found-orbit:after{inset:25px;transform:rotate(42deg) scaleX(1.5)}
+.not-found-orbit span{font:700 43px/1 'Space Grotesk';letter-spacing:-3px;color:#f3c3d8;text-shadow:0 0 30px #efa4c566}
+.not-found-panel h1{font:700 clamp(29px,5vw,43px)/1.1 'Space Grotesk';letter-spacing:-1.4px;margin:13px 0}
+.not-found-panel p{max-width:440px;margin:0 auto;color:#c4c3d0;font-size:14px;line-height:1.75}
+.not-found-actions{justify-content:center;flex-wrap:wrap;margin-top:27px}
+.not-found-actions .btn{display:inline-flex;align-items:center;gap:8px}
+.not-found-back{display:inline-flex;align-items:center;gap:7px;margin-top:25px;color:var(--muted);font-size:12px}
+.not-found-back:hover{color:var(--pink)}
+@media(max-width:480px){.not-found-orbit{width:125px;height:125px}.not-found-orbit span{font-size:36px}}
