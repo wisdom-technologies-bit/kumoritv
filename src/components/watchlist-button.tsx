@@ -8,7 +8,8 @@ import { useToast } from "@/components/toast-provider";
 type Props = { animeId: number };
 type Item = { anilistId: number; status: string };
 
-export default function WatchlistButton({ animeId }: Props) {\n  const toast = useToast();
+export default function WatchlistButton({ animeId }: Props) {
+  const toast = useToast();
   const [saved, setSaved] = useState(false);
   const [checking, setChecking] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -53,9 +54,12 @@ export default function WatchlistButton({ animeId }: Props) {\n  const toast = u
         const result = await response.json().catch(() => ({}));
         throw new Error(result.error || "Could not update your watchlist.");
       }
-      setSaved(!saved);\n      toast(saved ? "Removed from your watchlist." : "Added to your watchlist.", "success");
+      setSaved(!saved);
+      toast(saved ? "Removed from your watchlist." : "Added to your watchlist.", "success");
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "Could not update your watchlist.";\n      setMessage(errorMessage);\n      toast(errorMessage, "error");
+      const errorMessage = error instanceof Error ? error.message : "Could not update your watchlist.";
+      setMessage(errorMessage);
+      toast(errorMessage, "error");
     } finally {
       setBusy(false);
     }
