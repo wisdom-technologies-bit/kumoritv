@@ -576,3 +576,10 @@ img,video,svg{max-width:100%}
 .player-fullscreen-button:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
 .player-stage:fullscreen .player-fullscreen-button{right:18px;top:18px}
 @media(max-width:600px){.player-fullscreen-button{right:9px;top:9px;width:36px;height:36px}}
+
+
+/* Item 41 — picture-in-picture control */
+.player-pip-button{position:absolute;right:62px;top:14px;z-index:4;display:grid;place-items:center;width:40px;height:40px;border:1px solid #ffffff35;border-radius:11px;background:rgba(8,9,16,.78);color:#fff;cursor:pointer;backdrop-filter:blur(12px);transition:background .18s,border-color .18s}
+.player-pip-button:hover{background:rgba(169,155,255,.22);border-color:#a99bff88}
+.player-pip-button:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+@media(max-width:600px){.player-pip-button{right:53px;top:9px;width:36px;height:36px}}
