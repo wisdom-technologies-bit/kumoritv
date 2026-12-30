@@ -60,3 +60,13 @@ CREATE TABLE IF NOT EXISTS user_preferences (
 );
 ALTER TABLE watch_progress ADD COLUMN IF NOT EXISTS progress_updated_at BIGINT NOT NULL DEFAULT 0;
 CREATE INDEX IF NOT EXISTS watch_progress_user_updated_idx ON watch_progress("userId", updated_at DESC);
+
+-- User-managed anime favourites (separate from watchlist status).
+CREATE TABLE IF NOT EXISTS favorite_anime (
+  id BIGSERIAL PRIMARY KEY,
+  "userId" TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  "anilistId" INTEGER NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE("userId", "anilistId")
+);
+CREATE INDEX IF NOT EXISTS favorite_anime_user_created_idx ON favorite_anime("userId", created_at DESC);
