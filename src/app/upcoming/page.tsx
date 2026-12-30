@@ -68,7 +68,7 @@ export default async function UpcomingPage() {
       <SiteHeader active="seasonal" />
       <section className="seasonal-hero glass">
         <div className="seasonal-hero-copy">
-          <div className="eyebrow"><CalendarClock size={14} style={{ display: "inline", verticalAlign: "middle" }} /> A FIRST LOOK AT WHAT'S NEXT</div>
+          <div className="eyebrow"><CalendarClock size={14} style={{ display: "inline", verticalAlign: "middle" }} /> A FIRST LOOK AT WHAT&apos;S NEXT</div>
           <h1>Coming <span>{upcoming.label} {upcoming.year}.</span></h1>
           <p>Get a head start on the next anime season. Browse announced series, discover new adaptations and find the shows to keep on your radar.</p>
           <div className="seasonal-meta"><span className="seasonal-live-dot" /> Upcoming season · Ranked by popularity</div>
