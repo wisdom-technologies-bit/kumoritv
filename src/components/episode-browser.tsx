@@ -1,0 +1,81 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import { AlertCircle, LoaderCircle, Play, RefreshCw } from "lucide-react";
+
+type Episode={number:number;id?:string;title?:string};
+type Provider={episodes?:Record<string,Episode[]>;error?:string};
+type Stream={master_url?:string;proxied_master_url?:string;provider?:string;quality_selected?:string};
+
+export default function EpisodeBrowser({animeId}:{animeId:number}) {
+  const [data,setData]=useState<Record<string,Provider>|null>(null);
+  const [loading,setLoading]=useState(true);
+  const [error,setError]=useState("");
+  const [audio,setAudio]=useState<"sub"|"dub">("sub");
+  const [episode,setEpisode]=useState(1);
+  const [stream,setStream]=useState<Stream|null>(null);
+  const [resolving,setResolving]=useState(false);
+  const [streamError,setStreamError]=useState("");
+  const videoRef=useRef<HTMLVideoElement>(null);
+
+  async function loadEpisodes(){
+    setLoading(true);setError("");
+    try{
+      const response=await fetch(`/api/anime/${animeId}/episodes`);
+      const json=await response.json();
+      if(!response.ok)throw new Error(json.error||"Episode sources are unavailable.");
+      setData(json);
+    }catch(e){setError(e instanceof Error?e.message:"Episode sources are unavailable.");}
+    finally{setLoading(false);}
+  }
+  useEffect(()=>{void loadEpisodes();},[animeId]);
+
+  const episodes=useMemo(()=>{
+    const found=new Set<number>();
+    for(const source of Object.values(data??{}))for(const item of source.episodes?.[audio]??[])if(Number.isFinite(item.number)&&item.number>0)found.add(item.number);
+    return [...found].sort((a,b)=>a-b);
+  },[data,audio]);
+
+  async function play(){
+    setResolving(true);setStream(null);setStreamError("");
+    try{
+      const response=await fetch(`/api/anime/${animeId}/stream?episode=${episode}&audio=${audio}`);
+      const json=await response.json();
+      if(!response.ok)throw new Error(json.error||"No playable stream was found.");
+      if(!json.proxied_master_url&&!json.master_url)throw new Error("No HLS playlist was returned.");
+      setStream(json);
+    }catch(e){setStreamError(e instanceof Error?e.message:"Stream resolution failed.");}
+    finally{setResolving(false);}
+  }
+
+  useEffect(()=>{
+    const video=videoRef.current;
+    const source=stream?.proxied_master_url||stream?.master_url;
+    if(!video||!source)return;
+    let hls:import("hls.js").default|undefined;
+    let cancelled=false;
+    async function attach(){
+      if(video.canPlayType("application/vnd.apple.mpegurl")){video.src=source;return;}
+      const Hls=(await import("hls.js")).default;
+      if(cancelled)return;
+      if(Hls.isSupported()){hls=new Hls({enableWorker:true,backBufferLength:30});hls.loadSource(source);hls.attachMedia(video);}
+      else setStreamError("HLS playback is not supported by this browser.");
+    }
+    void attach();
+    return()=>{cancelled=true;hls?.destroy();video.removeAttribute("src");video.load();};
+  },[stream]);
+
+  const providers=Object.values(data??{}).filter(p=>(p.episodes?.[audio]?.length??0)>0).length;
+  return <section className="watch-panel glass" id="episodes">
+    <div className="watch-heading"><div><div className="eyebrow">READY WHEN YOU ARE</div><h2>Episodes & playback</h2><p className="sub">Choose an episode and audio track to check availability.</p></div><button className="watch-refresh" onClick={()=>void loadEpisodes()} disabled={loading} aria-label="Refresh episodes"><RefreshCw size={16}/></button></div>
+    <div className="watch-layout">
+      <div className="episode-controls">
+        <div className="audio-tabs"><button className={audio==="sub"?"selected":""} onClick={()=>{setAudio("sub");setStream(null);}}>Sub</button><button className={audio==="dub"?"selected":""} onClick={()=>{setAudio("dub");setStream(null);}}>Dub</button></div>
+        {loading?<p className="watch-message"><LoaderCircle className="spin" size={16}/> Finding episodes…</p>:error?<p className="watch-error"><AlertCircle size={16}/>{error}</p>:<><p className="watch-caption">{providers} source providers · {episodes.length} episodes listed</p>{episodes.length?<div className="episode-grid">{episodes.map(n=><button key={n} className={episode===n?"episode-button selected":"episode-button"} onClick={()=>{setEpisode(n);setStream(null);}}>{n}</button>)}</div>:<p className="watch-message">No {audio} episodes found for this title.</p>}</>}
+        <button className="btn primary watch-play" disabled={resolving||loading||!episodes.includes(episode)} onClick={()=>void play()}>{resolving?<LoaderCircle className="spin" size={15}/>:<Play size={15} fill="currentColor"/>}{resolving?"Finding a stream…":`Play episode ${episode}`}</button>
+        {streamError&&<p className="watch-error"><AlertCircle size={16}/>{streamError}</p>}
+      </div>
+      <div className="player-wrap">{stream?<><video ref={videoRef} controls playsInline preload="metadata" className="kumori-player"/><div className="player-meta">{stream.provider||"Stream"} · {stream.quality_selected||"Auto quality"}</div></>:<div className="player-empty"><div className="player-play"><Play size={25} fill="currentColor"/></div><strong>Your next episode goes here</strong><span>Pick an episode, then press play.</span></div>}</div>
+    </div>
+  </section>;
+}
