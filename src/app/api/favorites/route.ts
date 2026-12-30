@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { Pool } from "@neondatabase/serverless";
 import { auth } from "@/auth";
 import { isSameOriginMutation } from "@/lib/api-auth";
+import { consumeRateLimit } from "@/lib/api-rate-limit";
 import { positiveSafeInteger, readJsonObject } from "@/lib/api-validation";
 
 export const dynamic = "force-dynamic";
@@ -14,6 +15,8 @@ function validId(value: string | null) { const id = Number(value); return value 
 export async function GET(request: NextRequest) {
   if (!pool) return unavailable();
   const user = await userId();
+  const rate = await consumeRateLimit(pool, "favourites:" + user, 60, 60_000);
+  if (!rate.allowed) return NextResponse.json({ error: "Too many requests. Please try again shortly." }, { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds), "Cache-Control": "no-store" } });
   if (!user) return NextResponse.json({ error: "Sign in to view favourites." }, { status: 401 });
   const raw = request.nextUrl.searchParams.get("anilistId");
   try {
@@ -32,6 +35,8 @@ export async function POST(request: NextRequest) {
   if (!isSameOriginMutation(request)) return NextResponse.json({ error: "Request origin rejected." }, { status: 403 });
   if (!pool) return unavailable();
   const user = await userId();
+  const rate = await consumeRateLimit(pool, "favourites:" + user, 60, 60_000);
+  if (!rate.allowed) return NextResponse.json({ error: "Too many requests. Please try again shortly." }, { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds), "Cache-Control": "no-store" } });
   if (!user) return NextResponse.json({ error: "Sign in to save favourites." }, { status: 401 });
   const body = await readJsonObject(request);
   if (!body) return NextResponse.json({ error: "Request body must be a valid JSON object." }, { status: 400 });
@@ -47,6 +52,8 @@ export async function DELETE(request: NextRequest) {
   if (!isSameOriginMutation(request)) return NextResponse.json({ error: "Request origin rejected." }, { status: 403 });
   if (!pool) return unavailable();
   const user = await userId();
+  const rate = await consumeRateLimit(pool, "favourites:" + user, 60, 60_000);
+  if (!rate.allowed) return NextResponse.json({ error: "Too many requests. Please try again shortly." }, { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds), "Cache-Control": "no-store" } });
   if (!user) return NextResponse.json({ error: "Sign in to update favourites." }, { status: 401 });
   const id = validId(request.nextUrl.searchParams.get("anilistId"));
   if (!id) return NextResponse.json({ error: "A valid AniList anime ID is required." }, { status: 400 });
