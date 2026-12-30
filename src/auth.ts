@@ -21,7 +21,25 @@ function AniList(): OAuthConfig<AniListProfile> {
       url: "https://anilist.co/api/v2/oauth/authorize",
       params: { response_type: "code" }
     },
-    token: "https://anilist.co/api/v2/oauth/token",
+    token: {
+      url: "https://anilist.co/api/v2/oauth/token",
+      async request({ params, provider }) {
+        const response = await fetch("https://anilist.co/api/v2/oauth/token", {
+          method: "POST",
+          headers: { "content-type": "application/json", accept: "application/json" },
+          body: JSON.stringify({
+            grant_type: "authorization_code",
+            client_id: provider.clientId,
+            client_secret: provider.clientSecret,
+            redirect_uri: provider.callbackUrl,
+            code: params.code
+          }),
+          cache: "no-store"
+        });
+        if (!response.ok) throw new Error("AniList token exchange failed");
+        return { tokens: await response.json() };
+      }
+    },
     userinfo: {
       url: "https://graphql.anilist.co",
       async request({ tokens }) {
