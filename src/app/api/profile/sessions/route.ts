@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { cookies, headers } from "next/headers";
+import { cookies } from "next/headers";
 import { Pool } from "@neondatabase/serverless";
 import { auth } from "@/auth";
+import { isSameOriginMutation } from "@/lib/api-auth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -56,16 +57,7 @@ export async function DELETE(request: NextRequest) {
   const userId = await authorizedUser();
   if (!userId) return NextResponse.json({ error: "Sign in to manage sessions." }, { status: 401 });
 
-  const requestHeaders = await headers();
-  const origin = requestHeaders.get("origin");
-  const host = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host");
-  if (origin && host) {
-    try {
-      if (new URL(origin).host !== host) return NextResponse.json({ error: "Request origin rejected." }, { status: 403 });
-    } catch {
-      return NextResponse.json({ error: "Request origin rejected." }, { status: 403 });
-    }
-  }
+  if (!isSameOriginMutation(request)) return NextResponse.json({ error: "Request origin rejected." }, { status: 403 });
 
   if (!pool) return NextResponse.json({ error: "Persistent session management requires Neon." }, { status: 503 });
   let body: { sessionId?: unknown; others?: unknown };
