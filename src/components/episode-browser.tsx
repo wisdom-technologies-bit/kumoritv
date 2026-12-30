@@ -207,6 +207,14 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
               setAutoPlayNext(data.autoPlayNext);
               autoPlayNextRef.current=data.autoPlayNext;
             }
+            if(data.subtitleSize==="small"||data.subtitleSize==="medium"||data.subtitleSize==="large"){
+              setSubtitleSize(data.subtitleSize);
+              try{window.localStorage.setItem("kumoritv:subtitle-size",data.subtitleSize);}catch{}
+            }
+            if(data.subtitleBackground==="dark"||data.subtitleBackground==="clear"){
+              setSubtitleBackground(data.subtitleBackground);
+              try{window.localStorage.setItem("kumoritv:subtitle-background",data.subtitleBackground);}catch{}
+            }
           }
         }
       }catch{
