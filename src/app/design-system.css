@@ -1,0 +1,66 @@
+/* KumoriTV design system — shared tokens and reusable primitives. */
+:root{
+  --kt-bg:#090b12;
+  --kt-bg-raised:#101321;
+  --kt-surface:rgba(22,25,38,.72);
+  --kt-surface-strong:rgba(27,29,45,.92);
+  --kt-surface-hover:rgba(255,255,255,.075);
+  --kt-border:rgba(255,255,255,.11);
+  --kt-border-strong:rgba(255,255,255,.19);
+  --kt-text:#f7f7fb;
+  --kt-text-soft:#d2d0dc;
+  --kt-muted:#9a9caf;
+  --kt-pink:#efa4c5;
+  --kt-pink-strong:#f2a2c5;
+  --kt-lilac:#a99bff;
+  --kt-mint:#8fe1d0;
+  --kt-danger:#f0a8b8;
+  --kt-radius-sm:10px;
+  --kt-radius-md:16px;
+  --kt-radius-lg:24px;
+  --kt-radius-xl:30px;
+  --kt-shadow-sm:0 8px 24px rgba(0,0,0,.22);
+  --kt-shadow-lg:0 18px 60px rgba(0,0,0,.32);
+  --kt-glass-blur:22px;
+  --kt-space-1:4px;
+  --kt-space-2:8px;
+  --kt-space-3:12px;
+  --kt-space-4:16px;
+  --kt-space-6:24px;
+  --kt-space-8:32px;
+  --kt-motion-fast:150ms ease;
+  --kt-motion-normal:220ms ease;
+  --kt-font-body:'DM Sans',sans-serif;
+  --kt-font-display:'Space Grotesk',sans-serif;
+}
+::selection{background:rgba(239,164,197,.32);color:var(--kt-text)}
+:where(button,input,textarea,select){font:inherit}
+:where(button:disabled,[aria-disabled="true"]){cursor:not-allowed;opacity:.58}
+:where(a,button,input,textarea,select,[tabindex]):focus-visible{outline:2px solid var(--kt-mint);outline-offset:3px}
+:where(h1,h2,h3,h4){text-wrap:balance}
+:where(p){text-wrap:pretty}
+
+/* Shared surfaces */
+.kt-surface{background:var(--kt-surface);border:1px solid var(--kt-border);border-radius:var(--kt-radius-lg);box-shadow:var(--kt-shadow-lg),inset 0 1px rgba(255,255,255,.045);backdrop-filter:blur(var(--kt-glass-blur));-webkit-backdrop-filter:blur(var(--kt-glass-blur))}
+.kt-surface-raised{background:var(--kt-surface-strong);border:1px solid var(--kt-border-strong);border-radius:var(--kt-radius-md);box-shadow:var(--kt-shadow-sm)}
+.kt-divider{height:1px;border:0;background:var(--kt-border);margin:var(--kt-space-6) 0}
+.kt-muted{color:var(--kt-muted)}
+.kt-display{font-family:var(--kt-font-display);letter-spacing:-.035em}
+.kt-eyebrow{color:var(--kt-mint);font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+
+/* Shared action and form primitives */
+.kt-button{min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 17px;border:1px solid var(--kt-border-strong);border-radius:999px;background:rgba(255,255,255,.07);color:var(--kt-text);font-size:13px;font-weight:600;text-decoration:none;cursor:pointer;transition:transform var(--kt-motion-fast),background var(--kt-motion-fast),border-color var(--kt-motion-fast)}
+.kt-button:hover:not(:disabled){transform:translateY(-1px);background:rgba(255,255,255,.13);border-color:var(--kt-border-strong)}
+.kt-button-primary{background:var(--kt-pink-strong);border-color:transparent;color:#21131d}
+.kt-button-primary:hover:not(:disabled){background:#f5b4d0}
+.kt-button-quiet{border-color:transparent;background:transparent;color:var(--kt-text-soft)}
+.kt-field{width:100%;min-height:42px;padding:10px 13px;border:1px solid var(--kt-border);border-radius:var(--kt-radius-sm);background:rgba(7,9,16,.55);color:var(--kt-text);transition:border-color var(--kt-motion-fast),box-shadow var(--kt-motion-fast)}
+.kt-field::placeholder{color:#77798d}
+.kt-field:focus{border-color:rgba(143,225,208,.65);box-shadow:0 0 0 3px rgba(143,225,208,.1);outline:0}
+.kt-chip{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border:1px solid var(--kt-border);border-radius:999px;background:rgba(255,255,255,.045);color:var(--kt-text-soft);font-size:11px;font-weight:600}
+.kt-chip-active{background:rgba(239,164,197,.16);border-color:rgba(239,164,197,.4);color:#ffd5e5}
+
+/* Consistent keyboard, motion and small-screen behaviour */
+@media(hover:hover){.kt-interactive:hover{border-color:var(--kt-border-strong);background:var(--kt-surface-hover)}}
+@media(max-width:600px){.kt-surface{border-radius:var(--kt-radius-md)}.kt-button{min-height:40px;padding:9px 14px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
