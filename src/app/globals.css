@@ -475,3 +475,11 @@ img,video,svg{max-width:100%}
 /* Item 26 — Anivexa provider discovery */
 .episode-sources{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 13px}
 .episode-sources span{display:inline-flex;align-items:center;border:1px solid rgba(143,225,208,.2);border-radius:20px;padding:5px 8px;background:rgba(143,225,208,.06);color:#b9e9df;font-size:10px;line-height:1.2}
+
+
+/* Item 28 — accessible Sub/Dub preference selector */
+.audio-track-control{margin-bottom:14px}
+.audio-track-label{display:block;margin:0 0 7px;color:var(--muted);font-size:9px;font-weight:700;letter-spacing:1.5px}
+.audio-tabs button{font-size:12px;font-weight:600;transition:background .18s,color .18s}
+.audio-tabs button:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+.audio-track-hint{margin:7px 2px 0;color:var(--muted);font-size:10px}
