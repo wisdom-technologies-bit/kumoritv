@@ -5,6 +5,7 @@ import SiteHeader from "@/components/site-header";
 import WatchlistButton from "@/components/watchlist-button";
 import FavoriteButton from "@/components/favorite-button";
 import PersonalRating from "@/components/personal-rating";
+import { fetchJsonWithRetry } from "@/lib/fetch-json-timeout";
 
 type Anime = {
   id: number;
@@ -69,22 +70,17 @@ export default async function AnimePage({ params }: { params: Promise<{ id: stri
 
   let anime: Anime | null = null;
   try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 9000);
-    try {
-      const response = await fetch("https://graphql.anilist.co", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ query: ANILIST_QUERY, variables: { id } }),
-        signal: controller.signal,
-        next: { revalidate: 1800 },
-      });
-      if (response.ok) {
-        const json = await response.json();
-        anime = json.data?.Media ?? null;
-      }
-    } finally {
-      clearTimeout(timeout);
+    const { response, data } = await fetchJsonWithRetry("https://graphql.anilist.co", {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify({ query: ANILIST_QUERY, variables: { id } }),
+      // AniList metadata is stable enough to cache for 30 minutes. Next.js
+      // serves cached responses while revalidating them in the background.
+      next: { revalidate: 1800 },
+    }, 9000, 2);
+    if (response.ok && data && typeof data === "object" && "data" in data) {
+      const payload = data as { data?: { Media?: Anime | null } };
+      anime = payload.data?.Media ?? null;
     }
   } catch {
     anime = null;
