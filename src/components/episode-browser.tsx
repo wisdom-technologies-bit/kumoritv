@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AlertCircle, LoaderCircle, Play, RefreshCw } from "lucide-react";
 
 type Episode={number:number;id?:string;title?:string};
-type Provider={episodes?:Record<string,Episode[]>;error?:string};
+type Provider={meta?:{title?:string;malId?:number};episodes?:Record<string,Episode[]>;error?:string};
 type Stream={master_url?:string;proxied_master_url?:string;provider?:string;quality_selected?:string};
 
 export default function EpisodeBrowser({animeId}:{animeId:number}) {
@@ -67,13 +67,15 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
     return()=>{cancelled=true;hls?.destroy();activeVideo.removeAttribute("src");activeVideo.load();};
   },[stream]);
 
-  const providers=Object.values(data??{}).filter(p=>(p.episodes?.[audio]?.length??0)>0).length;
+  const availableProviders=Object.entries(data??{}).filter(([,provider])=>(provider.episodes?.[audio]?.length??0)>0);
+  const providers=availableProviders.length;
+  const providerLabel=(name:string)=>name.replace(/[._-]+/g," ").replace(/\\b\\w/g,(letter)=>letter.toUpperCase());
   return <section className="watch-panel glass" id="episodes">
     <div className="watch-heading"><div><div className="eyebrow">READY WHEN YOU ARE</div><h2>Episodes & playback</h2><p className="sub">Choose an episode and audio track to check availability.</p></div><button className="watch-refresh" onClick={()=>void loadEpisodes()} disabled={loading} aria-label="Refresh episodes"><RefreshCw size={16}/></button></div>
     <div className="watch-layout">
       <div className="episode-controls">
         <div className="audio-tabs"><button className={audio==="sub"?"selected":""} onClick={()=>{setAudio("sub");setStream(null);}}>Sub</button><button className={audio==="dub"?"selected":""} onClick={()=>{setAudio("dub");setStream(null);}}>Dub</button></div>
-        {loading?<p className="watch-message"><LoaderCircle className="spin" size={16}/> Finding episodes…</p>:error?<p className="watch-error"><AlertCircle size={16}/>{error}</p>:<><p className="watch-caption">{providers} source providers · {episodes.length} episodes listed</p>{episodes.length?<div className="episode-grid">{episodes.map(n=><button key={n} className={episode===n?"episode-button selected":"episode-button"} onClick={()=>{setEpisode(n);setStream(null);}}>{n}</button>)}</div>:<p className="watch-message">No {audio} episodes found for this title.</p>}</>}
+        {loading?<p className="watch-message"><LoaderCircle className="spin" size={16}/> Finding episodes…</p>:error?<p className="watch-error"><AlertCircle size={16}/>{error}</p>:<><p className="watch-caption">{providers} source providers · {episodes.length} episodes listed</p>{availableProviders.length>0&&<div className="episode-sources" aria-label={`Available ${audio} sources`}>{availableProviders.map(([name,provider])=><span key={name} title={provider.meta?.title||name}>{providerLabel(name)} · {provider.episodes?.[audio]?.length??0}</span>)}</div>}{episodes.length?<div className="episode-grid">{episodes.map(n=><button key={n} className={episode===n?"episode-button selected":"episode-button"} onClick={()=>{setEpisode(n);setStream(null);}}>{n}</button>)}</div>:<p className="watch-message">No {audio} episodes found for this title.</p>}</>}
         <button className="btn primary watch-play" disabled={resolving||loading||!episodes.includes(episode)} onClick={()=>void play()}>{resolving?<LoaderCircle className="spin" size={15}/>:<Play size={15} fill="currentColor"/>}{resolving?"Finding a stream…":`Play episode ${episode}`}</button>
         {streamError&&<p className="watch-error"><AlertCircle size={16}/>{streamError}</p>}
       </div>
