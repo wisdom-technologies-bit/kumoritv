@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Play, ArrowUpRight, Sparkles } from "lucide-react";
 import SiteHeader from "@/components/site-header";
 import ContinueWatching from "@/components/continue-watching";
+import RecommendedAnime from "@/components/recommended-anime";
 import { auth } from "@/auth";
 import { Pool } from "@neondatabase/serverless";
 
@@ -66,6 +67,7 @@ export default async function HomePage() {
       <div className="actions">{userId ? <Link className="btn primary" href="/watchlist">Your library ({libraryCount})</Link> : null}<Link className={`btn ${userId ? "" : "primary"}`} href={featured ? `/anime/${featured.id}` : "/browse"}><Play size={14} fill="currentColor" style={{display:"inline",verticalAlign:"middle"}}/> Explore anime</Link><Link className="btn" href="/browse">Browse collection <ArrowUpRight size={14} style={{display:"inline",verticalAlign:"middle"}}/></Link></div>
     </div></section>
     <ContinueWatching />
+    <RecommendedAnime />
     <AnimeRail title="In the conversation" subtitle="The shows everyone's talking about" items={catalog?.trending.media || []}/>
     <AnimeRail title="Popular right now" subtitle="Fan favourites worth your time" items={catalog?.popular.media || []}/>
     <AnimeRail title="This season" subtitle="Fresh episodes and new beginnings" items={catalog?.seasonal.media || []}/>
