@@ -59,10 +59,10 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
     return [...found].sort((a,b)=>a-b);
   },[data,audio]);
 
-  async function play(){
+  async function play(episodeNumber=episode){
     setResolving(true);setStream(null);setStreamError("");setPlayerState("idle");
     try{
-      const response=await fetch(`/api/anime/${animeId}/stream?episode=${episode}&audio=${audio}&quality=${quality}`);
+      const response=await fetch(`/api/anime/${animeId}/stream?episode=${episodeNumber}&audio=${audio}&quality=${quality}`);
       const json=await response.json();
       if(!response.ok)throw new Error(json.error||"No playable stream was found.");
       if(!json.proxied_master_url&&!json.master_url)throw new Error("No HLS playlist was returned.");
@@ -176,6 +176,7 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
     };
   },[stream]);
 
+  const nextEpisode=episodes.find((number)=>number>episode);
   const availableProviders=Object.entries(data??{}).filter(([,provider])=>(provider.episodes?.[audio]?.length??0)>0);
   const providers=availableProviders.length;
   const providerLabel=(name:string)=>name.replace(/[._-]+/g," ").replace(/\b\w/g,(letter)=>letter.toUpperCase());
@@ -193,7 +194,7 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
         <label className="quality-control"><span>VIDEO QUALITY</span><select value={quality} onChange={(event)=>{setQuality(event.target.value as typeof quality);setStream(null);setStreamError("");}} aria-label="Preferred video quality"><option value="best">Auto · Best available</option><option value="1080p">1080p · Full HD</option><option value="720p">720p · HD</option><option value="480p">480p · SD</option><option value="360p">360p · Data saver</option></select></label>
         </div>
         {loading?<p className="watch-message"><LoaderCircle className="spin" size={16}/> Finding episodes…</p>:error?<p className="watch-error"><AlertCircle size={16}/>{error}</p>:<><p className="watch-caption">{providers} source providers · {episodes.length} episodes listed</p>{availableProviders.length>0&&<div className="episode-sources" aria-label={`Available ${audio} sources`}>{availableProviders.map(([name,provider])=><span key={name} title={provider.meta?.title||name}>{providerLabel(name)} · {provider.episodes?.[audio]?.length??0}</span>)}</div>}{episodes.length?<div className="episode-grid">{episodes.map(n=><button key={n} className={episode===n?"episode-button selected":"episode-button"} onClick={()=>{setEpisode(n);setStream(null);}}>{n}</button>)}</div>:<p className="watch-message">No {audio} episodes found for this title.</p>}</>}
-        <button className="btn primary watch-play" disabled={resolving||loading||!episodes.includes(episode)} onClick={()=>void play()}>{resolving?<LoaderCircle className="spin" size={15}/>:<Play size={15} fill="currentColor"/>}{resolving?"Finding a stream…":`Play episode ${episode}`}</button>
+        <div className="watch-actions"><button className="btn primary watch-play" disabled={resolving||loading||!episodes.includes(episode)} onClick={()=>void play()}>{resolving?<LoaderCircle className="spin" size={15}/>:<Play size={15} fill="currentColor"/>}{resolving?"Finding a stream…":`Play episode ${episode}`}</button><button type="button" className="btn watch-next" disabled={resolving||!nextEpisode} onClick={()=>{if(nextEpisode){setEpisode(nextEpisode);void play(nextEpisode);}}} aria-label={nextEpisode?`Play next episode, episode ${nextEpisode}`:"No next episode available"}>Next episode <span aria-hidden="true">→</span></button></div>
         {streamError&&<p className="watch-error"><AlertCircle size={16}/>{streamError}</p>}
       </div>
       <div className="player-wrap">{stream?<><div className="player-stage"><video ref={videoRef} controls playsInline preload="metadata" className="kumori-player"/>{(playerState==="attaching"||playerState==="waiting")&&!streamError&&<div className="player-status" role="status" aria-live="polite"><LoaderCircle className="spin" size={20}/><span>{playerState==="attaching"?"Preparing video…":"Buffering stream…"}</span></div>}{streamError&&<div className="player-failure" role="alert"><AlertCircle size={20}/><strong>Playback interrupted</strong><span>{streamError}</span><button type="button" className="btn primary" onClick={()=>void play()} disabled={resolving}>{resolving?"Retrying…":"Retry playback"}</button></div>}</div><div className="player-meta">{stream.provider||"Stream"} · {stream.quality_selected||"Auto quality"}{playerState==="playing"&&<span className="player-live-state"> · Playing</span>}</div></>:<div className="player-empty"><div className="player-play"><Play size={25} fill="currentColor"/></div><strong>Your next episode goes here</strong><span>Pick an episode, then press play.</span></div>}</div>
