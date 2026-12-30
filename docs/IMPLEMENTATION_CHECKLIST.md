@@ -73,7 +73,7 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 - [~] 58. Remove anime from a watchlist. (Connected the anime detail watchlist control to the authenticated, user-scoped DELETE endpoint; the API now reports whether a row was actually removed, and the UI handles already-removed entries without showing a false success. Same-origin mutation protection is enforced. Production build and live Neon/browser verification remain pending.)
 - [~] 59. Watching list. (Added an authenticated `/watchlist` page that loads the signed-in user's CURRENT entries from the Neon API, resolves AniList poster/title metadata, supports refresh and removal, and provides empty/error/loading states with responsive styling. Production build, applied-schema and live account/browser verification remain pending.)
 - [~] 60. Completed list. (Added an authenticated `/watchlist/completed` page that loads the signed-in user's COMPLETED entries from the Neon watchlist API, resolves AniList posters and metadata, supports refresh/removal, and provides loading/error/empty states plus category navigation. Production build, applied-schema and live account/browser verification remain pending.)
-- [ ] 61. Planning-to-watch list.
+- [~] 61. Planning-to-watch list. (Added an authenticated `/watchlist/planning` page that loads the signed-in user's PLANNING entries from the Neon watchlist API, resolves AniList posters and metadata, supports refresh/removal, and provides loading/error/empty states with category navigation. Production build, applied-schema and live account/browser verification remain pending.)
 - [ ] 62. On-hold list.
 - [ ] 63. Dropped list.
 - [ ] 64. Favourite anime.
