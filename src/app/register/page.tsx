@@ -12,7 +12,7 @@ export default async function RegisterPage({ searchParams }: RegisterPageProps) 
 
   async function registerWithEmail(formData: FormData) {
     "use server";
-    const email = String(formData.get("email") ?? "").trim();
+    const email = String(formData.get("email") ?? "").trim().toLowerCase();
     if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       redirect("/register?error=invalid-email");
     }
