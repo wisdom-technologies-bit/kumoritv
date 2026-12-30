@@ -17,7 +17,7 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 - [~] 10. Add a consistent dark glassmorphism design system. (Central design tokens and reusable surface, button, field, chip and divider primitives added; awaiting build and visual regression review.)
 
 ## 2. Anime discovery and catalogue
-- [ ] 11. Trending anime page.
+- [~] 11. Trending anime page. (Dedicated /trending route with AniList trending query, responsive ranked poster grid, metadata, cache revalidation, timeout handling and catalogue fallback added; awaiting build and live catalogue verification.)
 - [ ] 12. Popular anime page.
 - [ ] 13. Current-season anime page.
 - [ ] 14. Upcoming-season anime page.
@@ -130,7 +130,7 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 - Item 07 adds a branded 404 page with home and browse recovery links; production build and unknown-route verification are pending.
 - Item 08 adds the root-level global error boundary, including standalone HTML/body markup, retry/home recovery and diagnostic error digest; production build and forced-root-error verification are pending.
 - Item 09 adds a global toast provider with accessible live announcements, success/error/info styles, automatic and manual dismissal; watchlist save/remove operations now provide toast feedback. Production build and interaction verification are pending.
-- Item 10 adds centralized dark-theme tokens for color, spacing, radius, typography, shadows and motion, plus reusable glass surfaces, buttons, fields, chips and dividers. Production build and cross-route visual review are pending.
+- Item 10 adds centralized dark-theme tokens for color, spacing, radius, typography, shadows and motion, plus reusable glass surfaces, buttons, fields, chips and dividers. Production build and cross-route visual review are pending.\n- Item 11 adds a dedicated trending route using AniList TRENDING_DESC, with a responsive ranked poster grid, score/format/year metadata, five-minute cache revalidation, request timeout and catalogue fallback; navigation now opens the dedicated route. Build and live catalogue verification are pending.
 - Watchlist API and detail-page control have been pushed; items 57–58 remain unchecked until a successful build and authenticated database-backed test.
 - Start order is sequential: item 01 first, then item 02, and so on. Dependencies may be implemented together, but the tracker remains numbered.
 
