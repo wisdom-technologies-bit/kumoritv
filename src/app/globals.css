@@ -408,3 +408,11 @@ img,video,svg{max-width:100%}
 .history-item>a{flex:1;min-width:0;padding:7px 0;color:var(--text);font-size:.8rem;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .history-item>button{display:grid;place-items:center;width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:var(--muted);cursor:pointer}
 .history-item>button:hover,.history-item>button:focus-visible{background:rgba(255,255,255,.1);color:var(--text);outline:none}
+
+/* Browse result pagination */
+.browse-pagination{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:30px 0 8px;padding:16px 0;border-top:1px solid rgba(255,255,255,.09)}
+.browse-pagination-count{color:var(--muted);font-size:.8rem;font-variant-numeric:tabular-nums}
+.browse-pagination-actions{display:flex;align-items:center;gap:9px}
+.browse-pagination-actions .btn{min-height:40px;display:inline-flex;align-items:center;justify-content:center}
+.browse-page-disabled{opacity:.38;pointer-events:none}
+@media(max-width:480px){.browse-pagination{align-items:stretch;flex-direction:column}.browse-pagination-actions{display:grid;grid-template-columns:1fr 1fr}.browse-pagination-actions .btn{width:100%}}
