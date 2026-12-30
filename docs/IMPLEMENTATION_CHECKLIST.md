@@ -14,7 +14,7 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 - [~] 07. Add a custom 404 page. (Branded responsive 404 page with home and catalogue recovery links added; awaiting build and unknown-route verification.)
 - [~] 08. Add a global error boundary. (Root-level global-error.tsx added with standalone fallback UI, retry/home actions and error digest; awaiting build and forced-root-error verification.)
 - [~] 09. Add toast notifications. (Global accessible toast provider with success/error/info variants, auto-dismiss and manual dismiss added; watchlist actions emit feedback. Awaiting build and interaction verification.)
-- [ ] 10. Add a consistent dark glassmorphism design system.
+- [~] 10. Add a consistent dark glassmorphism design system. (Central design tokens and reusable surface, button, field, chip and divider primitives added; awaiting build and visual regression review.)
 
 ## 2. Anime discovery and catalogue
 - [ ] 11. Trending anime page.
@@ -130,6 +130,7 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 - Item 07 adds a branded 404 page with home and browse recovery links; production build and unknown-route verification are pending.
 - Item 08 adds the root-level global error boundary, including standalone HTML/body markup, retry/home recovery and diagnostic error digest; production build and forced-root-error verification are pending.
 - Item 09 adds a global toast provider with accessible live announcements, success/error/info styles, automatic and manual dismissal; watchlist save/remove operations now provide toast feedback. Production build and interaction verification are pending.
+- Item 10 adds centralized dark-theme tokens for color, spacing, radius, typography, shadows and motion, plus reusable glass surfaces, buttons, fields, chips and dividers. Production build and cross-route visual review are pending.
 - Watchlist API and detail-page control have been pushed; items 57–58 remain unchecked until a successful build and authenticated database-backed test.
 - Start order is sequential: item 01 first, then item 02, and so on. Dependencies may be implemented together, but the tracker remains numbered.
 
