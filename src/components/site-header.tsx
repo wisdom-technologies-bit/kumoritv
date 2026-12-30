@@ -12,7 +12,7 @@ type SiteHeaderProps = {
 const links = [
   { label: "Discover", href: "/", key: "discover" },
   { label: "Trending", href: "/trending", key: "trending" },
-  { label: "Seasonal", href: "/browse?season=current", key: "seasonal" },
+  { label: "Seasonal", href: "/seasonal", key: "seasonal" },
   { label: "Explore", href: "/browse", key: "explore" },
 ] as const;
 
