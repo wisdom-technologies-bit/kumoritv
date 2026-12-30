@@ -46,12 +46,12 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 - [~] 35. Auto-play next episode. (Added an ended-event handler that advances to the next available episode, skips numbering gaps, and resolves its stream automatically. Added an accessible opt-out toggle with a browser-local preference that defaults to enabled. Production build, autoplay-policy and real-stream verification remain pending.)
 - [~] 36. Skip-intro support. (Added an in-player Skip intro action during playback, with a configurable 1:00–5:00 target that is remembered on the device. The control appears only while the video is before the configured point and long enough to seek there. Intro timing is user-configured rather than inferred from provider metadata. Production build and real-stream seeking verification remain pending.)
 - [~] 37. Skip-outro support. (Added a configurable in-player Skip outro action shown when the remaining video duration reaches the selected 0:30–4:00 threshold. The action seeks close to the end so normal completion and auto-play-next can proceed. Production build and real-stream seeking verification remain pending.)
-- [ ] 38. Subtitle selection.
+- [~] 38. Subtitle selection. (Added a player subtitle-language selector for subtitle tracks exposed by HLS.js or the browser's native TextTrack API, including an Off option and default-track selection. Production build and stream-specific subtitle verification remain pending.)
 - [ ] 39. Subtitle display and styling controls.
 - [ ] 40. Fullscreen support.
 - [ ] 41. Picture-in-picture support.
 - [ ] 42. Playback speed controls.
-- [ ] 43. Resume playback from saved progress.
+- [~] 43. Resume playback from saved progress. (Added browser-local continue-watching state, a Resume episode action and authenticated Neon sync for signed-in users through GET/POST/DELETE `/api/watch-progress`. Progress saves every five seconds, restores the latest episode/position, and clears on completion. Apply the updated `db/schema.sql`; production build and multi-device/live-stream verification remain pending.)
 - [ ] 44. Remember the selected audio preference.
 - [ ] 45. Handle expired or unavailable stream links.
 
@@ -171,7 +171,10 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 - Item 37 adds a configurable in-player outro skip. Viewers can choose a remaining-time threshold from 0:30 to 4:00; while playback is within that threshold, the Skip outro button seeks close to the end so the normal ended event can trigger auto-play-next. The setting is stored in browser-local storage. Production build and live-stream seeking verification remain pending.
 
 
-- Item 38 adds browser-local continue-watching progress per anime. Playback position is saved periodically, the last watched episode is restored when its episode list loads, and a Resume episode action resolves that episode and seeks to the saved position after media metadata is available. Completed episodes clear the saved progress. The first version was device/browser-local; signed-in Neon sync is now implemented in Item 39. Production build and real-stream resume verification remain pending.
+- Item 43 adds browser-local continue-watching progress per anime and authenticated Neon sync for signed-in viewers. Playback position is saved periodically, the last watched episode is restored when its episode list loads, and a Resume episode action seeks to the saved position after media metadata is available. Completed episodes clear saved progress. Apply the updated schema before relying on cross-device sync; production build and real-stream resume verification remain pending.
 
 
-- Item 39 adds account-wide watch progress sync. Authenticated users can read, upsert and clear their own progress through `/api/watch-progress`; requests are scoped to the Auth.js session user, validated server-side and protected from stale writes using a client update timestamp. The player merges newer remote progress with its local fallback, syncs periodic saves and clears completed episodes remotely. `db/schema.sql` adds `progress_updated_at` with `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` for existing installations. Apply the updated schema to Neon before relying on cross-device sync. Production build, database migration and multi-device verification remain pending.
+- Item 43 adds account-wide watch progress sync. Authenticated users can read, upsert and clear their own progress through `/api/watch-progress`; requests are scoped to the Auth.js session user, validated server-side and protected from stale writes using a client update timestamp. The player merges newer remote progress with its local fallback, syncs periodic saves and clears completed episodes remotely. `db/schema.sql` adds `progress_updated_at` with `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` for existing installations. Apply the updated schema to Neon before relying on cross-device sync. Production build, database migration and multi-device verification remain pending.
+
+
+- Item 38 adds subtitle language selection. The player lists tracks exposed by HLS.js or the browser native text-track API, supports turning subtitles Off, and selects a provider-marked default track when available. Track availability depends on the stream provider supplying subtitle metadata. Production build and real-stream subtitle verification remain pending.
