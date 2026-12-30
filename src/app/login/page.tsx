@@ -1,15 +1,19 @@
 import { signIn } from "@/auth";
 import { ArrowLeft, Sparkles } from "lucide-react";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 
-export default function LoginPage() {
+type LoginPageProps = { searchParams: Promise<{ error?: string }> };
+
+export default async function LoginPage({ searchParams }: LoginPageProps) {
+  const params = await searchParams;
   async function google() { "use server"; await signIn("google", { redirectTo: "/" }); }
   async function discord() { "use server"; await signIn("discord", { redirectTo: "/" }); }
   async function anilist() { "use server"; await signIn("anilist", { redirectTo: "/" }); }
   async function email(formData: FormData) {
     "use server";
-    const address = String(formData.get("email") || "").trim();
-    if (!address) return;
+    const address = String(formData.get("email") || "").trim().toLowerCase();
+    if (address.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) redirect("/login?error=invalid-email");
     await signIn("resend", { email: address, redirectTo: "/" });
   }
   return <main className="shell" style={{minHeight:"100vh",display:"grid",placeItems:"center"}}>
@@ -24,8 +28,9 @@ export default function LoginPage() {
         <form action={anilist}><button className="btn" style={{width:"100%"}}>Continue with AniList</button></form>
       </div>
       <div style={{display:"flex",alignItems:"center",gap:12,margin:"22px 0",color:"var(--muted)",fontSize:11}}><span style={{height:1,background:"var(--line)",flex:1}}/>OR USE EMAIL<span style={{height:1,background:"var(--line)",flex:1}}/></div>
+      {params.error === "invalid-email" && <p role="alert" style={{marginTop:12,padding:11,borderRadius:10,background:"rgba(239,164,197,.1)",color:"#ffb7cc",fontSize:12}}>Enter a valid email address to continue.</p>}
       <form action={email} style={{display:"grid",gap:10}}>
-        <input name="email" type="email" required placeholder="you@example.com" style={{padding:"13px 15px",borderRadius:12,border:"1px solid var(--line)",background:"#ffffff0a",color:"white",outline:"none"}}/>
+        <input name="email" type="email" autoComplete="email" inputMode="email" maxLength={254} required placeholder="you@example.com" style={{padding:"13px 15px",borderRadius:12,border:"1px solid var(--line)",background:"#ffffff0a",color:"white",outline:"none"}}/>
         <button className="btn primary" type="submit">Email me a sign-in link</button>
       </form>
       <p className="meta" style={{lineHeight:1.6,marginTop:18}}>New to KumoriTV? <Link href="/register" style={{color:"var(--mint)",fontWeight:700}}>Create an account</Link>.</p>
