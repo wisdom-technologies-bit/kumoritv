@@ -12,11 +12,12 @@ export async function GET() {
   if (!pool) return NextResponse.json({ error: "Database is not configured." }, { status: 503 });
   try {
     const result = await pool.query(
-      'SELECT preferred_audio FROM user_preferences WHERE "userId" = $1 LIMIT 1',
+      'SELECT preferred_audio, preferred_theme FROM user_preferences WHERE "userId" = $1 LIMIT 1',
       [userId]
     );
     const preferredAudio = result.rows[0]?.preferred_audio === "dub" ? "dub" : "sub";
-    return NextResponse.json({ preferredAudio }, { headers: { "Cache-Control": "private, no-store" } });
+    const theme = ["dark", "light", "system"].includes(String(result.rows[0]?.preferred_theme)) ? String(result.rows[0].preferred_theme) : "dark";
+    return NextResponse.json({ preferredAudio, theme }, { headers: { "Cache-Control": "private, no-store" } });
   } catch {
     return NextResponse.json({ error: "Could not load playback preferences." }, { status: 500 });
   }
