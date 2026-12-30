@@ -27,10 +27,20 @@ export async function GET(request: NextRequest) {
   if (!pool) return unavailable();
   const user = await userId();
   if (!user) return NextResponse.json({ error: "Sign in to sync watch progress." }, { status: 401 });
-  const anilistId = validAnimeId(request.nextUrl.searchParams.get("anilistId"));
-  if (!anilistId) return NextResponse.json({ error: "A valid AniList anime ID is required." }, { status: 400 });
+  const rawId = request.nextUrl.searchParams.get("anilistId");
 
   try {
+    if (rawId === null) {
+      const result = await pool.query(
+        'SELECT "anilistId", episode, progress_seconds AS seconds, progress_updated_at AS "updatedAt" FROM watch_progress WHERE "userId" = $1 ORDER BY progress_updated_at DESC LIMIT 100',
+        [user]
+      );
+      return NextResponse.json({ items: result.rows }, {
+        headers: { "Cache-Control": "private, no-store" }
+      });
+    }
+    const anilistId = validAnimeId(rawId);
+    if (!anilistId) return NextResponse.json({ error: "A valid AniList anime ID is required." }, { status: 400 });
     const result = await pool.query(
       'SELECT episode, progress_seconds AS seconds, progress_updated_at AS "updatedAt" FROM watch_progress WHERE "userId" = $1 AND "anilistId" = $2',
       [user, anilistId]
@@ -94,11 +104,16 @@ export async function DELETE(request: NextRequest) {
   if (!pool) return unavailable();
   const user = await userId();
   if (!user) return NextResponse.json({ error: "Sign in to sync watch progress." }, { status: 401 });
-  const anilistId = validAnimeId(request.nextUrl.searchParams.get("anilistId"));
-  if (!anilistId) return NextResponse.json({ error: "A valid AniList anime ID is required." }, { status: 400 });
+  const rawId = request.nextUrl.searchParams.get("anilistId");
+  const anilistId = rawId === null ? null : validAnimeId(rawId);
+  if (rawId !== null && !anilistId) return NextResponse.json({ error: "A valid AniList anime ID is required." }, { status: 400 });
 
   try {
-    await pool.query('DELETE FROM watch_progress WHERE "userId" = $1 AND "anilistId" = $2', [user, anilistId]);
+    if (anilistId) {
+      await pool.query('DELETE FROM watch_progress WHERE "userId" = $1 AND "anilistId" = $2', [user, anilistId]);
+    } else {
+      await pool.query('DELETE FROM watch_progress WHERE "userId" = $1', [user]);
+    }
     return NextResponse.json({ success: true }, { headers: { "Cache-Control": "private, no-store" } });
   } catch {
     return NextResponse.json({ error: "Could not clear synced watch progress." }, { status: 500 });
