@@ -14,6 +14,7 @@ export default function SiteFooter() {
           <Link href="/popular">Popular</Link>
           <Link href="/seasonal">This season</Link>
           <Link href="/upcoming">Coming next</Link>
+          <Link href="/top">Top rated</Link>
           <Link href="/login">Your account</Link>
         </nav>
         <div className="site-footer-bottom">
