@@ -70,3 +70,15 @@ CREATE TABLE IF NOT EXISTS favorite_anime (
   UNIQUE("userId", "anilistId")
 );
 CREATE INDEX IF NOT EXISTS favorite_anime_user_created_idx ON favorite_anime("userId", created_at DESC);
+
+-- One private 1–10 personal score per user and anime.
+CREATE TABLE IF NOT EXISTS anime_ratings (
+  id BIGSERIAL PRIMARY KEY,
+  "userId" TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  "anilistId" INTEGER NOT NULL,
+  rating SMALLINT NOT NULL CHECK (rating BETWEEN 1 AND 10),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE("userId", "anilistId")
+);
+CREATE INDEX IF NOT EXISTS anime_ratings_user_updated_idx ON anime_ratings("userId", updated_at DESC);
