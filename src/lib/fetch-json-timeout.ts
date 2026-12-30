@@ -9,7 +9,7 @@ export type TimedJsonResponse = {
  */
 export async function fetchJsonWithTimeout(
   input: string | URL,
-  init: RequestInit = {},
+  init: RequestInit & { next?: { revalidate?: number | false; tags?: string[] } } = {},
   timeoutMs = 10_000
 ): Promise<TimedJsonResponse> {
   if (!Number.isFinite(timeoutMs) || timeoutMs < 1 || timeoutMs > 120_000) {
