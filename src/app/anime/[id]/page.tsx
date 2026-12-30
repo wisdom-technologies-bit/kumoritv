@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, Star } from "lucide-react";
 import EpisodeBrowser from "@/components/episode-browser";
+import WatchlistButton from "@/components/watchlist-button";
 
 type Anime={id:number;title:{romaji:string;english?:string|null};description?:string|null;coverImage:{extraLarge:string;large:string};bannerImage?:string|null;averageScore?:number|null;episodes?:number|null;format?:string|null;genres:string[];seasonYear?:number|null};
 
@@ -24,6 +25,7 @@ export default async function AnimePage({params}:{params:Promise<{id:string}>}) 
           <div className="meta"><Star size={13} style={{display:"inline",verticalAlign:"middle"}}/> {anime.averageScore?(anime.averageScore/10).toFixed(1):"Not rated"} · {anime.format||"Anime"} · {anime.episodes??"?"} episodes · {anime.seasonYear||""}</div>
           <p className="detail-description">{anime.description?.replace(/<[^>]+>/g," ")||"No synopsis available."}</p>
           <div className="detail-genres">{anime.genres.map(g=><span className="genre" key={g}>{g}</span>)}</div>
+          <WatchlistButton animeId={anime.id}/>
           <p className="meta detail-note">Episode availability depends on provider coverage and regional rights.</p>
         </div>
       </div>
