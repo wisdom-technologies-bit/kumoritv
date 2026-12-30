@@ -24,7 +24,7 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 - [~] 15. All-time top anime page. (Dedicated /top route fetches AniList SCORE_DESC results, displays a responsive ranked poster grid with score badges and metadata, and includes timeout/error fallback; primary and footer navigation link to it. Awaiting production build and live-data verification.)
 - [~] 16. Recently updated anime page. (Dedicated /updated route fetches AniList UPDATED_AT_DESC results, displays ranked posters with catalogue update dates and metadata, and includes timeout/error fallback; primary and footer navigation link to it. Awaiting production build and live-data verification.)
 - [~] 17. Recently released anime page. (Dedicated /released route fetches AniList currently RELEASING titles sorted by START_DATE_DESC, displays premiere dates, airing labels, scores and posters, and includes timeout/error fallback; primary and footer navigation link to it. Awaiting production build and live-data verification.)
-- [ ] 18. Genre browsing.
+- [~] 18. Genre browsing. (Added /genres directory with 19 genre links and dynamic /genres/[genre] AniList results pages, ranked by popularity with responsive poster grids, metadata, caching, timeout handling and friendly fallbacks; header and footer navigation updated. Awaiting production build and live-data verification.)
 - [ ] 19. Format browsing: TV, movie, OVA and special.
 - [ ] 20. Advanced catalogue filters.
 - [ ] 21. Search suggestions.
