@@ -1,11 +1,33 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, Star } from "lucide-react";
-type Anime={id:number;title:{romaji:string;english?:string|null;native?:string|null};description?:string|null;coverImage:{extraLarge:string;large:string};bannerImage?:string|null;averageScore?:number|null;episodes?:number|null;format?:string|null;status?:string|null;genres:string[];seasonYear?:number|null;studios:{nodes:{name:string}[]}};
+import EpisodeBrowser from "@/components/episode-browser";
+
+type Anime={id:number;title:{romaji:string;english?:string|null};description?:string|null;coverImage:{extraLarge:string;large:string};bannerImage?:string|null;averageScore?:number|null;episodes?:number|null;format?:string|null;genres:string[];seasonYear?:number|null};
+
 export default async function AnimePage({params}:{params:Promise<{id:string}>}) {
- const {id}=await params;let anime:Anime|null=null;
- try{const query=`query($id:Int){Media(id:$id,type:ANIME,isAdult:false){id title{romaji english native} description(asHtml:false) coverImage{extraLarge large} bannerImage averageScore episodes format status genres seasonYear studios{nodes{name}}}}`;const r=await fetch("https://graphql.anilist.co",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({query,variables:{id:Number(id)}}),next:{revalidate:1800}});if(r.ok){const j=await r.json();anime=j.data?.Media||null}}catch{}
- if(!anime)return <main className="shell"><Link href="/" className="meta">← Back home</Link><h1>Anime not found</h1></main>;
- return <main className="shell"><header className="topbar glass"><Link className="brand" href="/">kumori<i>tv.</i></Link><Link href="/" className="meta"><ArrowLeft size={14} style={{display:"inline",verticalAlign:"middle"}}/> Discover</Link></header>
- <section className="glass" style={{marginTop:24,borderRadius:26,overflow:"hidden"}}>{anime.bannerImage&&<div style={{height:230,backgroundImage:`linear-gradient(0deg,#10121c,transparent),url(${anime.bannerImage})`,backgroundSize:"cover",backgroundPosition:"center"}}/>}<div style={{padding:"clamp(20px,4vw,45px)",display:"grid",gridTemplateColumns:"minmax(130px,220px) 1fr",gap:28}}><Image src={anime.coverImage.extraLarge||anime.coverImage.large} alt={anime.title.english||anime.title.romaji} width={440} height={620} style={{width:"100%",height:"auto",borderRadius:16,marginTop:anime.bannerImage?-100:0,boxShadow:"0 15px 40px #0008"}}/><div><div className="eyebrow">KUMORITV · ANIME GUIDE</div><h1 style={{fontFamily:"Space Grotesk",fontSize:"clamp(28px,4vw,48px)",lineHeight:1.1}}>{anime.title.english||anime.title.romaji}</h1><div className="meta"><Star size={13} style={{display:"inline",verticalAlign:"middle"}}/> {anime.averageScore?(anime.averageScore/10).toFixed(1):"Not rated"} · {anime.format||"Anime"} · {anime.episodes??"?"} episodes · {anime.seasonYear||""}</div><p style={{color:"#d0cedb",lineHeight:1.8,fontSize:14}}>{anime.description?.replace(/<[^>]+>/g," ")||"No synopsis available."}</p><div style={{display:"flex",gap:7,flexWrap:"wrap"}}>{anime.genres.map(g=><span className="genre" key={g}>{g}</span>)}</div><p className="meta" style={{marginTop:24}}>Episode availability depends on provider coverage and regional rights.</p></div></div></section></main>
+  const {id}=await params;
+  let anime:Anime|null=null;
+  try{
+    const query=`query($id:Int){Media(id:$id,type:ANIME,isAdult:false){id title{romaji english} description(asHtml:false) coverImage{extraLarge large} bannerImage averageScore episodes format genres seasonYear}}`;
+    const response=await fetch("https://graphql.anilist.co",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({query,variables:{id:Number(id)}}),next:{revalidate:1800}});
+    if(response.ok){const json=await response.json();anime=json.data?.Media||null;}
+  }catch{}
+  if(!anime)return <main className="shell"><Link href="/" className="meta">← Back home</Link><h1>Anime not found</h1></main>;
+  return <main className="shell">
+    <header className="topbar glass"><Link className="brand" href="/">kumori<i>tv.</i></Link><Link href="/" className="meta"><ArrowLeft size={14} style={{display:"inline",verticalAlign:"middle"}}/> Discover</Link></header>
+    <section className="glass detail-panel">
+      {anime.bannerImage&&<div className="detail-banner" style={{backgroundImage:`linear-gradient(0deg,#10121c,transparent),url(${anime.bannerImage})`}}/>}
+      <div className="detail-content">
+        <Image src={anime.coverImage.extraLarge||anime.coverImage.large} alt={anime.title.english||anime.title.romaji} width={440} height={620} className="detail-poster"/>
+        <div><div className="eyebrow">KUMORITV · ANIME GUIDE</div><h1 className="detail-title">{anime.title.english||anime.title.romaji}</h1>
+          <div className="meta"><Star size={13} style={{display:"inline",verticalAlign:"middle"}}/> {anime.averageScore?(anime.averageScore/10).toFixed(1):"Not rated"} · {anime.format||"Anime"} · {anime.episodes??"?"} episodes · {anime.seasonYear||""}</div>
+          <p className="detail-description">{anime.description?.replace(/<[^>]+>/g," ")||"No synopsis available."}</p>
+          <div className="detail-genres">{anime.genres.map(g=><span className="genre" key={g}>{g}</span>)}</div>
+          <p className="meta detail-note">Episode availability depends on provider coverage and regional rights.</p>
+        </div>
+      </div>
+    </section>
+    <EpisodeBrowser animeId={anime.id}/>
+  </main>;
 }
