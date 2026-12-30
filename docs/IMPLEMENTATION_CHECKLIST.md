@@ -47,7 +47,7 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 - [~] 36. Skip-intro support. (Added an in-player Skip intro action during playback, with a configurable 1:00–5:00 target that is remembered on the device. The control appears only while the video is before the configured point and long enough to seek there. Intro timing is user-configured rather than inferred from provider metadata. Production build and real-stream seeking verification remain pending.)
 - [~] 37. Skip-outro support. (Added a configurable in-player Skip outro action shown when the remaining video duration reaches the selected 0:30–4:00 threshold. The action seeks close to the end so normal completion and auto-play-next can proceed. Production build and real-stream seeking verification remain pending.)
 - [~] 38. Subtitle selection. (Added a player subtitle-language selector for subtitle tracks exposed by HLS.js or the browser's native TextTrack API, including an Off option and default-track selection. Production build and stream-specific subtitle verification remain pending.)
-- [ ] 39. Subtitle display and styling controls.
+- [~] 39. Subtitle display and styling controls. (Added Small/Medium/Large caption sizing and Dark/Transparent caption backgrounds using the video cue styling API. Preferences persist in browser storage and controls appear when subtitle tracks are available. Fixed the Item 43 resume effect ordering that blocked TypeScript compilation. Production build and browser/provider verification remain pending.)
 - [ ] 40. Fullscreen support.
 - [ ] 41. Picture-in-picture support.
 - [ ] 42. Playback speed controls.
@@ -177,3 +177,6 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 
 
 - Item 38 adds subtitle language selection. The player lists tracks exposed by HLS.js or the browser native text-track API, supports turning subtitles Off, and selects a provider-marked default track when available. Track availability depends on the stream provider supplying subtitle metadata. Production build and real-stream subtitle verification remain pending.
+
+
+- Item 39 adds subtitle appearance controls for supported text tracks. Viewers can choose small, medium or large captions and a dark or transparent caption background; choices persist locally between visits. The styling uses the browser video cue pseudo-element, so exact rendering can vary by browser and subtitle format. Production build and device/browser verification remain pending.
