@@ -115,7 +115,7 @@ export async function DELETE(request: NextRequest) {
       [userId, anilistId]
     );
     return NextResponse.json(
-      { success: true, removed: result.rowCount > 0 },
+      { success: true, removed: result.rows.length > 0 },
       { headers: { "Cache-Control": "private, no-store" } }
     );
   } catch {
