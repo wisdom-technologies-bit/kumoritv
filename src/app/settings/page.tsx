@@ -24,7 +24,9 @@ async function savePreferences(formData: FormData) {
 
   const audio = String(formData.get("audio") ?? "");
   const quality = String(formData.get("quality") ?? "");
-  if (!["sub", "dub"].includes(audio) || !["auto", "1080p", "720p", "480p", "360p"].includes(quality)) {
+  const allowedGenres = ["Action", "Adventure", "Comedy", "Drama", "Ecchi", "Fantasy", "Horror", "Mahou Shoujo", "Mecha", "Music", "Mystery", "Psychological", "Romance", "Sci-Fi", "Slice of Life", "Sports", "Supernatural", "Thriller"]; 
+  const genres = formData.getAll("genres").map(String);
+  if (!["sub", "dub"].includes(audio) || !["auto", "1080p", "720p", "480p", "360p"].includes(quality) || genres.some((genre) => !allowedGenres.includes(genre)) || genres.length > allowedGenres.length) {
     redirect("/settings?error=invalid");
   }
   if (!process.env.DATABASE_URL) redirect("/settings?error=database");
@@ -32,8 +34,8 @@ async function savePreferences(formData: FormData) {
   const db = new Pool({ connectionString: process.env.DATABASE_URL });
   try {
     await db.query(
-      'INSERT INTO user_preferences ("userId", preferred_audio, preferred_quality, updated_at) VALUES ($1, $2, $3, NOW()) ON CONFLICT ("userId") DO UPDATE SET preferred_audio = EXCLUDED.preferred_audio, preferred_quality = EXCLUDED.preferred_quality, updated_at = NOW()',
-      [userId, audio, quality]
+      'INSERT INTO user_preferences ("userId", preferred_audio, preferred_quality, preferred_genres, updated_at) VALUES ($1, $2, $3, $4, NOW()) ON CONFLICT ("userId") DO UPDATE SET preferred_audio = EXCLUDED.preferred_audio, preferred_quality = EXCLUDED.preferred_quality, preferred_genres = EXCLUDED.preferred_genres, updated_at = NOW()',
+      [userId, audio, quality, genres]
     );
   } catch {
     redirect("/settings?error=database");
@@ -55,18 +57,20 @@ export default async function AccountSettingsPage({ searchParams }: SettingsPage
   const params = await searchParams;
   let audio = "sub";
   let quality = "auto";
+  let genres: string[] = [];
   let databaseReady = Boolean(pool);
 
   if (pool && session.user.id) {
     try {
       const result = await pool.query(
-        'SELECT preferred_audio, preferred_quality FROM user_preferences WHERE "userId" = $1 LIMIT 1',
+        'SELECT preferred_audio, preferred_quality, preferred_genres FROM user_preferences WHERE "userId" = $1 LIMIT 1',
         [session.user.id]
       );
       if (result.rows[0]) {
         audio = result.rows[0].preferred_audio === "dub" ? "dub" : "sub";
         const storedQuality = String(result.rows[0].preferred_quality ?? "auto");
         quality = ["auto", "1080p", "720p", "480p", "360p"].includes(storedQuality) ? storedQuality : "auto";
+        genres = Array.isArray(result.rows[0].preferred_genres) ? result.rows[0].preferred_genres.map(String) : [];
       }
     } catch {
       databaseReady = false;
@@ -121,6 +125,18 @@ export default async function AccountSettingsPage({ searchParams }: SettingsPage
                 <option value="360p">360p</option>
               </select>
             </label>
+            <fieldset className="settings-genre-fieldset">
+              <legend>Preferred anime genres</legend>
+              <p className="settings-help">Choose the genres you enjoy. You can select more than one or leave them all unchecked.</p>
+              <div className="settings-genre-grid">
+                {["Action", "Adventure", "Comedy", "Drama", "Ecchi", "Fantasy", "Horror", "Mahou Shoujo", "Mecha", "Music", "Mystery", "Psychological", "Romance", "Sci-Fi", "Slice of Life", "Sports", "Supernatural", "Thriller"].map((genre) => (
+                  <label className="settings-genre-option" key={genre}>
+                    <input type="checkbox" name="genres" value={genre} defaultChecked={genres.includes(genre)} />
+                    <span>{genre}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
             <button className="btn primary settings-save" type="submit" disabled={!databaseReady}>Save preferences</button>
             {!databaseReady && <p className="settings-help" role="status">Connect Neon and apply db/schema.sql to save preferences across devices.</p>}
           </form>
