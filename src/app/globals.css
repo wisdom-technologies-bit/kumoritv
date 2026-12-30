@@ -698,3 +698,11 @@ img,video,svg{max-width:100%}
 
 /* Item 72 — continue-watching recency and history affordance */
 .continue-history-link{font-size:12px;color:var(--pink);font-weight:600;white-space:nowrap}.continue-history-link:hover{color:var(--mint)}.continue-updated{font-size:10px;color:var(--mint);margin:7px 0 0}.continue-copy .continue-resume{margin-top:8px}@media(max-width:420px){.continue-history-link{font-size:11px}.continue-card{grid-template-columns:76px minmax(0,1fr)}.continue-poster{height:104px}}
+
+.settings-genre-fieldset{border:1px solid var(--line,rgba(255,255,255,.12));border-radius:14px;padding:14px;margin:4px 0 12px;min-width:0}
+.settings-genre-fieldset legend{font-weight:650;padding:0 6px}
+.settings-genre-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.settings-genre-option{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--line,rgba(255,255,255,.1));border-radius:10px;cursor:pointer;font-size:.88rem}
+.settings-genre-option input{accent-color:var(--pink);width:16px;height:16px;flex:0 0 auto}
+.settings-genre-option:focus-within{outline:2px solid var(--pink);outline-offset:2px}
+@media(max-width:620px){.settings-genre-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.settings-genre-option{font-size:.82rem;padding:8px}}
