@@ -39,7 +39,7 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 - [~] 28. Sub and dub selection. (Added explicit Japanese/Sub and English/Dub controls with accessible pressed states, persisted the selected audio track in browser-local storage, and made track changes clear stale stream/error state. The chosen track is passed to the server stream resolver; production build and live playback verification remain pending.)
 - [~] 29. Quality selection. (Added Auto/Best, 1080p, 720p, 480p and 360p choices in the playback panel; the selected quality is sent to the server resolver, validated against a strict allowlist and forwarded to ani-api. Changing quality clears the old stream so the next play resolves the requested rendition. Production build and live provider quality support remain to be verified.)
 - [~] 30. HLS playback reliability. (Added bounded HLS.js network retry and media recovery, tuned manifest/level/fragment request timeouts and retry limits, added native playback error reporting, guarded asynchronous engine startup, and cleaned up listeners/player resources on source changes. Production build and real-stream fault testing remain pending.)
-- [ ] 31. Native playback fallback.
+- [~] 31. Native playback fallback. (Expanded native HLS capability detection across common MIME types, prefers browser-native HLS when available, and handles HLS.js dynamic-import failure and unsupported-engine cases with clear fallback errors. Production build and device/browser playback verification remain pending.)
 - [ ] 32. Player loading and error states.
 - [ ] 33. Next-episode navigation.
 - [ ] 34. Previous-episode navigation.
@@ -149,3 +149,5 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 - Item 29 adds a quality selector (Auto/Best, 1080p, 720p, 480p and 360p), validates the requested quality server-side and forwards it to ani-api; changing quality clears the currently loaded stream. The live provider's supported quality options and production build are not yet verified.
 
 - Item 30 hardens HLS.js playback with bounded network retries, media recovery, request timeout/retry configuration, native video error reporting, safe asynchronous initialization and complete player cleanup on stream changes. Production build and live-stream fault testing remain pending.
+
+- Item 31 adds native HLS fallback detection for common playlist MIME types, selects native playback when supported, and reports actionable errors if neither native playback nor HLS.js is available. Browser/device verification and production build remain pending.
