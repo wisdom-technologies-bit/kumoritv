@@ -59,6 +59,7 @@ Use the pooled Neon connection string for the serverless app. Never expose `DATA
 ## API integrations
 - AniList GraphQL supplies the main public catalogue; adult titles are excluded from queries.
 - `src/lib/services.ts` wraps the Anivexa mapping, episode and watch service endpoints.
+- `GET /api/watch-progress?anilistId=...`, `POST /api/watch-progress`, and `DELETE /api/watch-progress?anilistId=...` provide authenticated, per-user Neon watch-progress sync. The player keeps browser-local progress as an offline/unauthenticated fallback and syncs when a signed-in session and database are available.
 - The server-side stream route resolves AniList `idMal` through `GET /v1/streams/mal/{malId}/episode/{episode}?audio=sub|dub&quality=best`. It validates AniList/episode IDs and audio, applies a 12-second timeout to AniList and ani-api requests, maps upstream errors to safe client responses, and only returns HTTPS HLS playlist URLs. `ANI_API_KEY` is sent only from the server in the `X-API-Key` header. Anivexa provides episode discovery.
 - Adult content services are not exposed in the general catalogue or navigation. Any future adult area must be separately gated and limited to lawful, authorized material.
 
