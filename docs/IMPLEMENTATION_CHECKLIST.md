@@ -50,7 +50,7 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 - [~] 39. Subtitle display and styling controls. (Added Small/Medium/Large caption sizing and Dark/Transparent caption backgrounds using the video cue styling API. Preferences persist in browser storage and controls appear when subtitle tracks are available. Fixed the Item 43 resume effect ordering that blocked TypeScript compilation. Production build and browser/provider verification remain pending.)
 - [~] 40. Fullscreen support. (Added a custom accessible fullscreen toggle using the Fullscreen API, synchronizes its state with Escape/browser controls, and expands the player video to the viewport with responsive overlay controls. Production build and browser/device verification remain pending.)
 - [~] 41. Picture-in-picture support. (Added a capability-detected picture-in-picture button using the standard browser API, with enter/exit state synchronization and clear failure feedback. Unsupported browsers do not expose the control. Production build and browser/device verification remain pending.)
-- [ ] 42. Playback speed controls.
+- [~] 42. Playback speed controls. (Added 0.5×, 0.75×, 1×, 1.25×, 1.5×, 1.75× and 2× selection, applies the rate to the active video and again after media metadata loads, and remembers the choice in browser storage. Production build and real-stream/browser verification remain pending.)
 - [~] 43. Resume playback from saved progress. (Added browser-local continue-watching state, a Resume episode action and authenticated Neon sync for signed-in users through GET/POST/DELETE `/api/watch-progress`. Progress saves every five seconds, restores the latest episode/position, and clears on completion. Apply the updated `db/schema.sql`; production build and multi-device/live-stream verification remain pending.)
 - [ ] 44. Remember the selected audio preference.
 - [ ] 45. Handle expired or unavailable stream links.
@@ -186,3 +186,6 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 
 
 - Item 41 adds picture-in-picture playback for browsers exposing the standard Picture-in-Picture API. The control is capability-gated and tracks browser enter/leave events; production build and cross-browser/device verification remain pending.
+
+
+- Item 42 adds a responsive in-player playback-speed selector with seven rate options. The selected rate is applied immediately and reapplied after media metadata loads; preference is persisted locally. Production build and real-stream/browser verification remain pending.
