@@ -7,7 +7,7 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 ## 1. Core platform and navigation
 - [~] 01. Finish the responsive global layout. (Responsive breakpoints and overflow/focus hardening pushed; awaiting production build and device verification.)
 - [~] 02. Build a polished desktop navigation bar. (Shared navigation component, active route states and responsive search/account controls pushed; awaiting production build and visual verification.)
-- [ ] 03. Build a mobile navigation menu.
+- [~] 03. Build a mobile navigation menu. (Accessible menu toggle and collapsible mobile link panel pushed; awaiting production build and device/keyboard verification.)
 - [ ] 04. Add a consistent footer.
 - [ ] 05. Add loading skeletons across the site.
 - [ ] 06. Add friendly error pages.
@@ -123,6 +123,7 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 ## Progress notes
 - Existing catalogue, detail and playback work is present in the repository, but those items remain unchecked until the relevant behaviour is verified.
 - Item 02 is partially implemented in the shared SiteHeader component and applied to the home, browse and anime detail pages; build/device verification is still pending.
+- Item 03 adds a mobile-only menu toggle with expanded state, accessible labels and collapsible navigation links; build/device/keyboard verification is pending.
 - Watchlist API and detail-page control have been pushed; items 57–58 remain unchecked until a successful build and authenticated database-backed test.
 - Start order is sequential: item 01 first, then item 02, and so on. Dependencies may be implemented together, but the tracker remains numbered.
 
