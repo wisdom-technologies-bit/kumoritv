@@ -65,7 +65,7 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 - [~] 52. Account settings page. (Added an authenticated `/settings` page with account identity, saved Sub/Dub and video-quality defaults, Neon-backed preference updates using `user_preferences`, success/error feedback, and sign-out/back navigation. The shared header links signed-in viewers to Settings. Production build, applied-schema and authenticated save/reload verification remain pending.)
 - [~] 53. User profile page. (Added a protected `/profile` route with Auth.js account identity/avatar, library summary counts from the signed-in user's Neon watchlist and watch-progress rows, links to watchlist/settings/browse, responsive dark-glass styling, and a clear fallback when database statistics are unavailable. Added a Profile link to the authenticated shared header. Build and authenticated database/browser verification remain pending.)
 - [~] 54. Profile avatar management. (Added an authenticated `/api/profile/avatar` endpoint for upload/removal, validates JPEG/PNG/WebP/GIF signatures and enforces a 256 KB limit, stores the image on the signed-in user's Auth.js `users.image` record, and adds profile-page preview/change/remove controls with accessible feedback. Production build, real Neon persistence and browser upload testing remain pending.)
-- [ ] 55. Session management.
+- [~] 55. Session management. (Added authenticated session listing and per-session revocation plus a revoke-all-other-sessions action in Account Settings. Session tokens are never returned to the browser, and the current session is protected from revocation. Persistent controls require Neon database-backed Auth.js sessions; JWT-only mode displays the limitation. Production build, live database and multi-device verification remain pending.)
 - [ ] 56. Protected routes and authorization checks.
 
 ## 5. Personal anime library
@@ -195,3 +195,6 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 - Item 45 adds explicit expired-link handling: upstream authorization/gone responses are normalized to a refreshable 410 response, while native video and unrecoverable HLS errors offer a Refresh stream action that resolves a new playlist for the selected episode. Live provider behaviour and production build remain unverified.
 
 - Item 46 adds a dedicated passwordless registration route. New users submit a validated email address and complete account creation through the existing Auth.js email verification flow; existing users can use the same link flow to sign in. The login page now links to registration. Production build, Resend delivery and database-backed account lifecycle tests remain pending.
+
+
+- Item 55 adds `/api/profile/sessions` and a responsive SessionManager to `/settings`. The API scopes every read/delete to the authenticated user, identifies the current Auth.js cookie session without exposing its token, prevents deleting the current session, and supports revoking all other active sessions. Production build and multi-device tests remain pending.
