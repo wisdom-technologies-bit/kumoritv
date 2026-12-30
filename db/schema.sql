@@ -91,3 +91,7 @@ ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS preferred_theme TEXT NOT N
 -- Account-level playback defaults.
 ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS preferred_playback_speed NUMERIC(3,2) NOT NULL DEFAULT 1;
 ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS autoplay_next BOOLEAN NOT NULL DEFAULT TRUE;
+
+-- Optional email notification preferences; security notices remain mandatory.
+ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS email_episode_updates BOOLEAN NOT NULL DEFAULT TRUE;
+ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS email_product_updates BOOLEAN NOT NULL DEFAULT FALSE;
