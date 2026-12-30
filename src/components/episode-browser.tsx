@@ -8,7 +8,7 @@ type Provider={meta?:{title?:string;malId?:number};episodes?:Record<string,Episo
 type Stream={master_url?:string;proxied_master_url?:string;provider?:string;quality_selected?:string};
 type SavedProgress={episode:number;seconds:number;updatedAt:number};
 
-export default function formatPlaybackTime(seconds:number){const value=Math.max(0,Math.floor(seconds));return `${Math.floor(value/60)}:${String(value%60).padStart(2,"0")}`;}
+function formatPlaybackTime(seconds:number){const value=Math.max(0,Math.floor(seconds));return `${Math.floor(value/60)}:${String(value%60).padStart(2,"0")}`;}
 
 export default function EpisodeBrowser({animeId}:{animeId:number}) {
   const [data,setData]=useState<Record<string,Provider>|null>(null);
@@ -190,6 +190,10 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
       }
     };
     const onEnded=()=>{
+      try{window.localStorage.removeItem(`kumoritv:watch-progress:${animeId}`);}catch{
+        // Episode completion must not depend on browser storage.
+      }
+      setSavedProgress(null);
       const upcoming=nextEpisodeRef.current;
       if(!cancelled&&autoPlayNextRef.current&&upcoming!==undefined){
         setEpisode(upcoming);
