@@ -169,8 +169,8 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
       const seconds=activeVideo.currentTime;
       setPlaybackTime(seconds);
       if(!Number.isFinite(seconds)||seconds<0||activeVideo.paused)return;
-      if(seconds-lastProgressSaveRef.current<5)return;
-      lastProgressSaveRef.current=seconds;
+      if(Date.now()-lastProgressSaveRef.current<5000)return;
+      lastProgressSaveRef.current=Date.now();
       const progress={episode,seconds,updatedAt:Date.now()};
       try{
         window.localStorage.setItem(`kumoritv:watch-progress:${animeId}`,JSON.stringify(progress));
