@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { Star, CalendarDays, Clock3, Heart, Users, ExternalLink } from "lucide-react";
 import SiteHeader from "@/components/site-header";
-import EpisodeBrowser from "@/components/episode-browser";
 import WatchlistButton from "@/components/watchlist-button";
 import FavoriteButton from "@/components/favorite-button";
 import PersonalRating from "@/components/personal-rating";
@@ -115,7 +114,7 @@ export default async function AnimePage({ params }: { params: Promise<{ id: stri
             </div>
             <p className="detail-description">{cleanDescription || "No synopsis available for this title."}</p>
             <div className="detail-genres">{anime.genres.map((genre) => <Link className="genre" href={`/genres/${encodeURIComponent(genre.toLowerCase())}`} key={genre}>{genre}</Link>)}</div>
-            <div className="detail-actions"><WatchlistButton animeId={anime.id} /><FavoriteButton animeId={anime.id} />
+            <div className="detail-actions"><Link className="btn primary" href={`/watch/${anime.id}`}>Watch now</Link><WatchlistButton animeId={anime.id} /><FavoriteButton animeId={anime.id} />
             <PersonalRating animeId={anime.id} /></div>
             <div className="detail-stats">
               <div><CalendarDays size={16} /><span><b>{start || "TBA"}</b><small>Premiere{end ? ` · Ended ${end}` : ""}</small></span></div>
@@ -143,7 +142,6 @@ export default async function AnimePage({ params }: { params: Promise<{ id: stri
           {anime.externalLinks.length > 0 && <section className="detail-info-card"><h2>Official and reference links</h2><div className="detail-external-links">{anime.externalLinks.slice(0, 8).map((link) => <a href={link.url} key={link.id} target="_blank" rel="noopener noreferrer">{link.site}<ExternalLink size={12} /></a>)}</div></section>}
         </div>
       </section>
-      <EpisodeBrowser animeId={anime.id} />
       {(() => {
         const recommendations = anime.recommendations.nodes
           .map((entry) => entry.mediaRecommendation)
