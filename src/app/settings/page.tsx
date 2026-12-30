@@ -25,9 +25,11 @@ async function savePreferences(formData: FormData) {
   const audio = String(formData.get("audio") ?? "");
   const quality = String(formData.get("quality") ?? "");
   const theme = String(formData.get("theme") ?? "system");
+  const playbackSpeed = Number(formData.get("playbackSpeed") ?? 1);
+  const autoPlayNext = formData.get("autoPlayNext") === "on";
   const allowedGenres = ["Action", "Adventure", "Comedy", "Drama", "Ecchi", "Fantasy", "Horror", "Mahou Shoujo", "Mecha", "Music", "Mystery", "Psychological", "Romance", "Sci-Fi", "Slice of Life", "Sports", "Supernatural", "Thriller"]; 
   const genres = formData.getAll("genres").map(String);
-  if (!["sub", "dub"].includes(audio) || !["auto", "1080p", "720p", "480p", "360p"].includes(quality) || !["dark", "light", "system"].includes(theme) || genres.some((genre) => !allowedGenres.includes(genre)) || genres.length > allowedGenres.length) {
+  if (!["sub", "dub"].includes(audio) || !["auto", "1080p", "720p", "480p", "360p"].includes(quality) || !["dark", "light", "system"].includes(theme) || ![0.5, 0.75, 1, 1.25, 1.5, 1.75, 2].includes(playbackSpeed) || genres.some((genre) => !allowedGenres.includes(genre)) || genres.length > allowedGenres.length) {
     redirect("/settings?error=invalid");
   }
   if (!process.env.DATABASE_URL) redirect("/settings?error=database");
@@ -35,8 +37,8 @@ async function savePreferences(formData: FormData) {
   const db = new Pool({ connectionString: process.env.DATABASE_URL });
   try {
     await db.query(
-      'INSERT INTO user_preferences ("userId", preferred_audio, preferred_quality, preferred_genres, preferred_theme, updated_at) VALUES ($1, $2, $3, $4, $5, NOW()) ON CONFLICT ("userId") DO UPDATE SET preferred_audio = EXCLUDED.preferred_audio, preferred_quality = EXCLUDED.preferred_quality, preferred_genres = EXCLUDED.preferred_genres, preferred_theme = EXCLUDED.preferred_theme, updated_at = NOW()',
-      [userId, audio, quality, genres, theme]
+      'INSERT INTO user_preferences ("userId", preferred_audio, preferred_quality, preferred_genres, preferred_theme, preferred_playback_speed, autoplay_next, updated_at) VALUES ($1, $2, $3, $4, $5, $6, $7, NOW()) ON CONFLICT ("userId") DO UPDATE SET preferred_audio = EXCLUDED.preferred_audio, preferred_quality = EXCLUDED.preferred_quality, preferred_genres = EXCLUDED.preferred_genres, preferred_theme = EXCLUDED.preferred_theme, preferred_playback_speed = EXCLUDED.preferred_playback_speed, autoplay_next = EXCLUDED.autoplay_next, updated_at = NOW()',
+      [userId, audio, quality, genres, theme, playbackSpeed, autoPlayNext]
     );
   } catch {
     redirect("/settings?error=database");
@@ -59,13 +61,15 @@ export default async function AccountSettingsPage({ searchParams }: SettingsPage
   let audio = "sub";
   let quality = "auto";
   let theme = "system";
+  let playbackSpeed = 1;
+  let autoPlayNext = true;
   let genres: string[] = [];
   let databaseReady = Boolean(pool);
 
   if (pool && session.user.id) {
     try {
       const result = await pool.query(
-        'SELECT preferred_audio, preferred_quality, preferred_genres, preferred_theme FROM user_preferences WHERE "userId" = $1 LIMIT 1',
+        'SELECT preferred_audio, preferred_quality, preferred_genres, preferred_theme, preferred_playback_speed, autoplay_next FROM user_preferences WHERE "userId" = $1 LIMIT 1',
         [session.user.id]
       );
       if (result.rows[0]) {
@@ -75,6 +79,9 @@ export default async function AccountSettingsPage({ searchParams }: SettingsPage
         genres = Array.isArray(result.rows[0].preferred_genres) ? result.rows[0].preferred_genres.map(String) : [];
         const storedTheme = String(result.rows[0].preferred_theme ?? "system");
         theme = ["dark", "light", "system"].includes(storedTheme) ? storedTheme : "system";
+        const storedSpeed = Number(result.rows[0].preferred_playback_speed ?? 1);
+        playbackSpeed = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2].includes(storedSpeed) ? storedSpeed : 1;
+        autoPlayNext = result.rows[0].autoplay_next !== false;
       }
     } catch {
       databaseReady = false;
@@ -127,6 +134,12 @@ export default async function AccountSettingsPage({ searchParams }: SettingsPage
                 <option value="light">Light</option>
               </select>
             </label>
+            <label>Default playback speed
+              <select name="playbackSpeed" defaultValue={String(playbackSpeed)}>
+                {[0.5, 0.75, 1, 1.25, 1.5, 1.75, 2].map((speed) => <option key={speed} value={speed}>{speed}×</option>)}
+              </select>
+            </label>
+            <label className="settings-genre-option"><input type="checkbox" name="autoPlayNext" defaultChecked={autoPlayNext}/><span>Automatically play the next episode</span></label>
             <label>Preferred video quality
               <select name="quality" defaultValue={quality}>
                 <option value="auto">Auto / Best available</option>
