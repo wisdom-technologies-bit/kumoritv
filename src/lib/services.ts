@@ -1,4 +1,4 @@
-import { fetchJsonWithTimeout } from "@/lib/fetch-json-timeout";
+import { fetchJsonWithRetry } from "@/lib/fetch-json-timeout";
 
 const ANIVEXA = process.env.ANIVEXA_API_URL;
 const ANI_API = process.env.ANI_API_URL;
@@ -9,7 +9,7 @@ function serviceUrl(base: string | undefined, path: string) {
 }
 
 async function serviceFetch<T>(url: string): Promise<T> {
-  const { response, data } = await fetchJsonWithTimeout(url, {
+  const { response, data } = await fetchJsonWithRetry(url, {
     headers: { accept: "application/json" },
     next: { revalidate: 120 },
   }, 12_000);
