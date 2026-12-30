@@ -1,8 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Pool } from "@neondatabase/serverless";
 import { auth } from "@/auth";
+import AvatarManager from "@/components/avatar-manager";
 
 export const dynamic = "force-dynamic";
 
@@ -65,20 +65,16 @@ export default async function ProfilePage() {
   return (
     <main className="shell account-settings-page profile-page">
       <section className="profile-hero glass">
-        <div className="profile-avatar">
-          {session.user.image
-            ? <Image src={session.user.image} alt={`${displayName} profile avatar`} width={112} height={112} unoptimized />
-            : <span>{initial}</span>}
-        </div>
         <div className="profile-identity">
           <p className="eyebrow">KUMORITV MEMBER</p>
           <h1>{displayName}</h1>
           <p>{session.user.email || "Connected account"}</p>
           <div className="profile-actions">
-            <Link className="btn primary" href="/settings">Edit account settings</Link>
+            <Link className="btn" href="/settings">Edit account settings</Link>
             <Link className="btn" href="/browse">Explore anime</Link>
           </div>
         </div>
+        <AvatarManager initialImage={session.user.image ?? null} initial={initial} displayName={displayName} />
       </section>
 
       <section className="profile-stats-section">
