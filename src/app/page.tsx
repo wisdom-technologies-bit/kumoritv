@@ -3,6 +3,10 @@ import Link from "next/link";
 import { Play, ArrowUpRight, Sparkles } from "lucide-react";
 import SiteHeader from "@/components/site-header";
 import ContinueWatching from "@/components/continue-watching";
+import { auth } from "@/auth";
+import { Pool } from "@neondatabase/serverless";
+
+const pool = process.env.DATABASE_URL ? new Pool({ connectionString: process.env.DATABASE_URL }) : null;
 
 type Anime = {
   id: number;
@@ -44,14 +48,22 @@ function AnimeRail({ title, subtitle, items }: { title: string; subtitle: string
 }
 
 export default async function HomePage() {
-  const catalog = await getCatalog();
+  const [catalog, session] = await Promise.all([getCatalog(), auth()]);
+  const userId = session?.user?.id;
+  let libraryCount = 0;
+  if (pool && userId) {
+    try {
+      const result = await pool.query('SELECT COUNT(*)::int AS count FROM watchlist WHERE "userId" = $1', [userId]);
+      libraryCount = Number(result.rows[0]?.count ?? 0);
+    } catch { libraryCount = 0; }
+  }
   const featured = catalog?.trending.media[0];
   return <main className="shell">
     <SiteHeader active="discover" />
-    <section className="hero"><div className="hero-copy"><div className="eyebrow"><Sparkles size={13} style={{display:"inline",verticalAlign:"middle"}}/> YOUR NEXT WORLD AWAITS</div>
+    <section className="hero"><div className="hero-copy"><div className="eyebrow"><Sparkles size={13} style={{display:"inline",verticalAlign:"middle"}}/> {userId ? `WELCOME BACK${session?.user?.name ? `, ${session.user.name.split(" ")[0].toUpperCase()}` : ""}` : "YOUR NEXT WORLD AWAITS"}</div>
       <h1>{featured?.title.english || featured?.title.romaji || "Find your"}<br/><span style={{color:"var(--pink)"}}>kind of wonder.</span></h1>
-      <p>{featured?.description?.replace(/<[^>]*>/g,"").slice(0,190) || "A little magic, a little mayhem, and stories that stay with you. Settle in and find the anime you didn't know you needed."}</p>
-      <div className="actions"><Link className="btn primary" href={featured ? `/anime/${featured.id}` : "/browse"}><Play size={14} fill="currentColor" style={{display:"inline",verticalAlign:"middle"}}/> Explore anime</Link><Link className="btn" href="/browse">Browse collection <ArrowUpRight size={14} style={{display:"inline",verticalAlign:"middle"}}/></Link></div>
+      <p>{userId ? (libraryCount ? `Your anime journey is waiting. You have ${libraryCount} ${libraryCount === 1 ? "title" : "titles"} in your library — pick up where you left off or discover something new.` : "Welcome to your personal anime corner. Start building your library and discover your next favourite story.") : (featured?.description?.replace(/<[^>]*>/g,"").slice(0,190) || "A little magic, a little mayhem, and stories that stay with you. Settle in and find the anime you didn't know you needed.")}</p>
+      <div className="actions">{userId ? <Link className="btn primary" href="/watchlist">Your library ({libraryCount})</Link> : null}<Link className={`btn ${userId ? "" : "primary"}`} href={featured ? `/anime/${featured.id}` : "/browse"}><Play size={14} fill="currentColor" style={{display:"inline",verticalAlign:"middle"}}/> Explore anime</Link><Link className="btn" href="/browse">Browse collection <ArrowUpRight size={14} style={{display:"inline",verticalAlign:"middle"}}/></Link></div>
     </div></section>
     <ContinueWatching />
     <AnimeRail title="In the conversation" subtitle="The shows everyone's talking about" items={catalog?.trending.media || []}/>
