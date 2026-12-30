@@ -66,7 +66,7 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 - [~] 53. User profile page. (Added a protected `/profile` route with Auth.js account identity/avatar, library summary counts from the signed-in user's Neon watchlist and watch-progress rows, links to watchlist/settings/browse, responsive dark-glass styling, and a clear fallback when database statistics are unavailable. Added a Profile link to the authenticated shared header. Build and authenticated database/browser verification remain pending.)
 - [~] 54. Profile avatar management. (Added an authenticated `/api/profile/avatar` endpoint for upload/removal, validates JPEG/PNG/WebP/GIF signatures and enforces a 256 KB limit, stores the image on the signed-in user's Auth.js `users.image` record, and adds profile-page preview/change/remove controls with accessible feedback. Production build, real Neon persistence and browser upload testing remain pending.)
 - [~] 55. Session management. (Added authenticated session listing and per-session revocation plus a revoke-all-other-sessions action in Account Settings. Session tokens are never returned to the browser, and the current session is protected from revocation. Persistent controls require Neon database-backed Auth.js sessions; JWT-only mode displays the limitation. Production build, live database and multi-device verification remain pending.)
-- [ ] 56. Protected routes and authorization checks.
+- [~] 56. Protected routes and authorization checks. (Verified server-side Auth.js guards on `/profile` and `/settings`, and user-scoped authentication checks on watchlist, watch-progress, avatar and session APIs. Added a shared same-origin mutation guard to watchlist, watch-progress, avatar and session-revocation endpoints; cross-origin browser requests are rejected. Production build, authenticated/unauthenticated route tests and CSRF/security verification remain pending.)
 
 ## 5. Personal anime library
 - [ ] 57. Add anime to a watchlist.
@@ -198,3 +198,6 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 
 
 - Item 55 adds `/api/profile/sessions` and a responsive SessionManager to `/settings`. The API scopes every read/delete to the authenticated user, identifies the current Auth.js cookie session without exposing its token, prevents deleting the current session, and supports revoking all other active sessions. Production build and multi-device tests remain pending.
+
+
+- Item 56 centralizes authenticated API identity and same-origin mutation checks in `src/lib/api-auth.ts`. Account pages continue to enforce server-side redirects, and account data APIs scope database operations to the authenticated user's ID. Browser mutations with a mismatched Origin or `Sec-Fetch-Site: cross-site` are rejected. Full production security testing remains pending.
