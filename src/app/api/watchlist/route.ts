@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { Pool } from "@neondatabase/serverless";
 import { auth } from "@/auth";
 import { isSameOriginMutation } from "@/lib/api-auth";
+import { enumValue, positiveSafeInteger, readJsonObject } from "@/lib/api-validation";
 
 export const dynamic = "force-dynamic";
 
@@ -70,21 +71,12 @@ export async function POST(request: NextRequest) {
   const userId = await currentUser();
   if (!userId) return NextResponse.json({ error: "Sign in to update your watchlist." }, { status: 401 });
 
-  let body: { anilistId?: unknown; status?: unknown };
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 });
-  }
-
-  const anilistId = Number(body.anilistId);
-  const status = body.status === undefined ? "PLANNING" : body.status;
-  if (!Number.isSafeInteger(anilistId) || anilistId < 1) {
-    return NextResponse.json({ error: "A valid AniList anime ID is required." }, { status: 400 });
-  }
-  if (typeof status !== "string" || !STATUSES.includes(status as WatchStatus)) {
-    return NextResponse.json({ error: "Invalid watchlist status." }, { status: 400 });
-  }
+  const body = await readJsonObject(request);
+  if (!body) return NextResponse.json({ error: "Request body must be a valid JSON object." }, { status: 400 });
+  const anilistId = positiveSafeInteger(body.anilistId);
+  const status = body.status === undefined ? "PLANNING" : enumValue(body.status, STATUSES);
+  if (anilistId === null) return NextResponse.json({ error: "A valid AniList anime ID is required." }, { status: 400 });
+  if (status === null) return NextResponse.json({ error: "Invalid watchlist status." }, { status: 400 });
 
   try {
     const result = await pool.query(
