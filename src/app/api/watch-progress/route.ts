@@ -31,6 +31,8 @@ export async function GET(request: NextRequest) {
   const rate = await consumeRateLimit(pool, "watch-progress:" + user, 60, 60_000);
   if (!rate.allowed) return NextResponse.json({ error: "Too many requests. Please try again shortly." }, { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds), "Cache-Control": "no-store" } });
   if (!user) return NextResponse.json({ error: "Sign in to sync watch progress." }, { status: 401 });
+  const rate = await consumeRateLimit(pool, "watch-progress:" + user, 60, 60_000);
+  if (!rate.allowed) return NextResponse.json({ error: "Too many requests. Please try again shortly." }, { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds), "Cache-Control": "no-store" } });
   const rawId = request.nextUrl.searchParams.get("anilistId");
 
   try {
@@ -64,6 +66,8 @@ export async function POST(request: NextRequest) {
   const rate = await consumeRateLimit(pool, "watch-progress:" + user, 60, 60_000);
   if (!rate.allowed) return NextResponse.json({ error: "Too many requests. Please try again shortly." }, { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds), "Cache-Control": "no-store" } });
   if (!user) return NextResponse.json({ error: "Sign in to sync watch progress." }, { status: 401 });
+  const rate = await consumeRateLimit(pool, "watch-progress:" + user, 60, 60_000);
+  if (!rate.allowed) return NextResponse.json({ error: "Too many requests. Please try again shortly." }, { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds), "Cache-Control": "no-store" } });
 
   const body = await readJsonObject(request);
   if (!body) return NextResponse.json({ error: "Request body must be a valid JSON object." }, { status: 400 });
@@ -104,6 +108,8 @@ export async function DELETE(request: NextRequest) {
   const rate = await consumeRateLimit(pool, "watch-progress:" + user, 60, 60_000);
   if (!rate.allowed) return NextResponse.json({ error: "Too many requests. Please try again shortly." }, { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds), "Cache-Control": "no-store" } });
   if (!user) return NextResponse.json({ error: "Sign in to sync watch progress." }, { status: 401 });
+  const rate = await consumeRateLimit(pool, "watch-progress:" + user, 60, 60_000);
+  if (!rate.allowed) return NextResponse.json({ error: "Too many requests. Please try again shortly." }, { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds), "Cache-Control": "no-store" } });
   const rawId = request.nextUrl.searchParams.get("anilistId");
   const anilistId = rawId === null ? null : validAnimeId(rawId);
   if (rawId !== null && !anilistId) return NextResponse.json({ error: "A valid AniList anime ID is required." }, { status: 400 });
