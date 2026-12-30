@@ -42,7 +42,7 @@ function AniList(): OAuthConfig<AniListProfile> {
     },
     userinfo: {
       url: "https://graphql.anilist.co",
-      async request({ tokens }) {
+      async request({ tokens }: { tokens: { access_token?: string } }) {
         const response = await fetch("https://graphql.anilist.co", {
           method: "POST",
           headers: {
