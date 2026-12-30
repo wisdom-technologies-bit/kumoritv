@@ -483,3 +483,10 @@ img,video,svg{max-width:100%}
 .audio-tabs button{font-size:12px;font-weight:600;transition:background .18s,color .18s}
 .audio-tabs button:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
 .audio-track-hint{margin:7px 2px 0;color:var(--muted);font-size:10px}
+
+
+/* Item 29 — playback quality selector */
+.quality-control{display:grid;gap:7px;margin-top:15px}
+.quality-control>span{color:var(--muted);font-size:9px;font-weight:700;letter-spacing:1.5px}
+.quality-control select{width:100%;min-height:40px;border:1px solid var(--line);border-radius:11px;padding:9px 12px;background:#10121d;color:var(--text);font:500 12px 'DM Sans';cursor:pointer}
+.quality-control select:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
