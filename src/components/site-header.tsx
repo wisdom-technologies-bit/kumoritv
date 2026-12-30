@@ -23,6 +23,7 @@ export default async function SiteHeader({ active = "discover", query = "" }: Si
       <SearchSuggestions query={query} />
       {session?.user ? (
         <>
+          <Link className="icon-btn account-link" href="/history" aria-label="Recently watched history">History</Link>
           <Link className="icon-btn account-link" href="/profile" aria-label="Your profile">Profile</Link>
           <Link className="icon-btn account-link" href="/settings" aria-label="Account settings">Settings</Link>
           <form action={handleSignOut}>
