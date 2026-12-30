@@ -13,6 +13,7 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
   const [error,setError]=useState("");
   const [audio,setAudio]=useState<"sub"|"dub">("sub");
   const [audioPreferenceReady,setAudioPreferenceReady]=useState(false);
+  const [quality,setQuality]=useState<"best"|"1080p"|"720p"|"480p"|"360p">("best");
   const [episode,setEpisode]=useState(1);
   const [stream,setStream]=useState<Stream|null>(null);
   const [resolving,setResolving]=useState(false);
@@ -60,7 +61,7 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
   async function play(){
     setResolving(true);setStream(null);setStreamError("");
     try{
-      const response=await fetch(`/api/anime/${animeId}/stream?episode=${episode}&audio=${audio}`);
+      const response=await fetch(`/api/anime/${animeId}/stream?episode=${episode}&audio=${audio}&quality=${quality}`);
       const json=await response.json();
       if(!response.ok)throw new Error(json.error||"No playable stream was found.");
       if(!json.proxied_master_url&&!json.master_url)throw new Error("No HLS playlist was returned.");
@@ -102,6 +103,7 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
             <button type="button" className={audio==="dub"?"selected":""} aria-pressed={audio==="dub"} onClick={()=>{if(audio!=="dub"){setAudio("dub");setStream(null);setStreamError("");}}}>English · Dub</button>
           </div>
           <p className="audio-track-hint">Your selection is remembered on this device.</p>
+        <label className="quality-control"><span>VIDEO QUALITY</span><select value={quality} onChange={(event)=>{setQuality(event.target.value as typeof quality);setStream(null);setStreamError("");}} aria-label="Preferred video quality"><option value="best">Auto · Best available</option><option value="1080p">1080p · Full HD</option><option value="720p">720p · HD</option><option value="480p">480p · SD</option><option value="360p">360p · Data saver</option></select></label>
         </div>
         {loading?<p className="watch-message"><LoaderCircle className="spin" size={16}/> Finding episodes…</p>:error?<p className="watch-error"><AlertCircle size={16}/>{error}</p>:<><p className="watch-caption">{providers} source providers · {episodes.length} episodes listed</p>{availableProviders.length>0&&<div className="episode-sources" aria-label={`Available ${audio} sources`}>{availableProviders.map(([name,provider])=><span key={name} title={provider.meta?.title||name}>{providerLabel(name)} · {provider.episodes?.[audio]?.length??0}</span>)}</div>}{episodes.length?<div className="episode-grid">{episodes.map(n=><button key={n} className={episode===n?"episode-button selected":"episode-button"} onClick={()=>{setEpisode(n);setStream(null);}}>{n}</button>)}</div>:<p className="watch-message">No {audio} episodes found for this title.</p>}</>}
         <button className="btn primary watch-play" disabled={resolving||loading||!episodes.includes(episode)} onClick={()=>void play()}>{resolving?<LoaderCircle className="spin" size={15}/>:<Play size={15} fill="currentColor"/>}{resolving?"Finding a stream…":`Play episode ${episode}`}</button>
