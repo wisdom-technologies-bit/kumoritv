@@ -45,7 +45,7 @@ export default function SearchSuggestions({query=""}:{query?:string}){
         <Image src={item.image} alt="" width={38} height={54}/>
         <span><strong>{item.title}</strong><small>{item.format||"Anime"}{item.year?` · ${item.year}`:""}</small></span>
       </Link>)}
-      <button type="submit" form="kumori-header-search" className="suggestion-all" onClick={()=>setOpen(false)}>See all results for “{value.trim()}”</button>
+      <Link className="suggestion-all" href={"/browse?q="+encodeURIComponent(value.trim())} onClick={()=>setOpen(false)}>See all results for “{value.trim()}”</Link>
     </div>}
   </div>;
 }
