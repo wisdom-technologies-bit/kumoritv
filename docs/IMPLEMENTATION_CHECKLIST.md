@@ -49,7 +49,7 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 - [~] 38. Subtitle selection. (Added a player subtitle-language selector for subtitle tracks exposed by HLS.js or the browser's native TextTrack API, including an Off option and default-track selection. Production build and stream-specific subtitle verification remain pending.)
 - [~] 39. Subtitle display and styling controls. (Added Small/Medium/Large caption sizing and Dark/Transparent caption backgrounds using the video cue styling API. Preferences persist in browser storage and controls appear when subtitle tracks are available. Fixed the Item 43 resume effect ordering that blocked TypeScript compilation. Production build and browser/provider verification remain pending.)
 - [~] 40. Fullscreen support. (Added a custom accessible fullscreen toggle using the Fullscreen API, synchronizes its state with Escape/browser controls, and expands the player video to the viewport with responsive overlay controls. Production build and browser/device verification remain pending.)
-- [ ] 41. Picture-in-picture support.
+- [~] 41. Picture-in-picture support. (Added a capability-detected picture-in-picture button using the standard browser API, with enter/exit state synchronization and clear failure feedback. Unsupported browsers do not expose the control. Production build and browser/device verification remain pending.)
 - [ ] 42. Playback speed controls.
 - [~] 43. Resume playback from saved progress. (Added browser-local continue-watching state, a Resume episode action and authenticated Neon sync for signed-in users through GET/POST/DELETE `/api/watch-progress`. Progress saves every five seconds, restores the latest episode/position, and clears on completion. Apply the updated `db/schema.sql`; production build and multi-device/live-stream verification remain pending.)
 - [ ] 44. Remember the selected audio preference.
@@ -183,3 +183,6 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 
 
 - Item 40 adds a player-stage fullscreen toggle with keyboard-accessible labeling, fullscreenchange synchronization and viewport-sized video styling. Browser/device support varies; production build and fullscreen/Escape verification remain pending.
+
+
+- Item 41 adds picture-in-picture playback for browsers exposing the standard Picture-in-Picture API. The control is capability-gated and tracks browser enter/leave events; production build and cross-browser/device verification remain pending.
