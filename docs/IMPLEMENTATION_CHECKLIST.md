@@ -105,7 +105,7 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 - [~] 86. Add consistent API error responses. (Added shared response helpers with stable string `error` messages plus machine-readable `code` values, consistent no-store headers, and standard status handling for bad requests, authentication, forbidden origins, rate limits, unavailable services and internal failures. Applied them across favourites, ratings, watchlist and watch-progress APIs. Wider API-route audit and CI verification remain pending.)
 - [~] 87. Add external-service timeouts. (Added a shared JSON fetch helper that enforces deadlines through response-body parsing; applied a 12-second timeout to Anivexa service calls and a 10-second timeout to the AniList catalogue endpoint. Existing stream resolution and AniList suggestion/sync requests already had explicit 12-second/7-second timeouts. Full upstream-call audit and CI/runtime verification remain pending.)
 - [~] 88. Add safe retry and fallback behaviour (bounded retries for read-only Anivexa and AniList catalogue requests; transient failures only; runtime/CI and broader fallback verification pending).
-- [ ] 89. Add caching for AniList metadata.
+- [~] 89. Add caching for AniList metadata. (Anime detail GraphQL responses now use a 30-minute Next.js data cache with background revalidation and bounded transient-failure retries; catalogue and search-suggestion endpoints already use 15-minute and 60-second shared-cache windows respectively. Cache-hit/runtime verification remains pending.)
 - [ ] 90. Add health checks for connected services.
 
 ## 8. Security, testing and launch quality
