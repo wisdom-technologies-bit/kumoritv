@@ -68,7 +68,7 @@ export default function WatchlistButton({ animeId }: Props) {
       if (!response.ok) throw new Error(result.error || "Could not update your watchlist.");
       if (item) {
         setItem(null);
-        toast("Removed from your watchlist.", "success");
+        toast(result.removed === false ? "This anime was already removed." : "Removed from your watchlist.", result.removed === false ? "info" : "success");
       } else {
         setItem(result.item ?? { anilistId: animeId, status: "PLANNING" });
         toast("Added to your watchlist.", "success");
