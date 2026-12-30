@@ -6,6 +6,9 @@ import { AlertCircle, LoaderCircle, Play, RefreshCw } from "lucide-react";
 type Episode={number:number;id?:string;title?:string};
 type Provider={meta?:{title?:string;malId?:number};episodes?:Record<string,Episode[]>;error?:string};
 type Stream={master_url?:string;proxied_master_url?:string;provider?:string;quality_selected?:string};
+type SavedProgress={episode:number;seconds:number;updatedAt:number};
+
+export default function formatPlaybackTime(seconds:number){const value=Math.max(0,Math.floor(seconds));return `${Math.floor(value/60)}:${String(value%60).padStart(2,"0")}`;}
 
 export default function EpisodeBrowser({animeId}:{animeId:number}) {
   const [data,setData]=useState<Record<string,Provider>|null>(null);
@@ -24,6 +27,10 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
   const [introSkipSeconds,setIntroSkipSeconds]=useState(90);
   const [outroSkipSeconds,setOutroSkipSeconds]=useState(60);
   const [playbackTime,setPlaybackTime]=useState(0);
+  const [savedProgress,setSavedProgress]=useState<SavedProgress|null>(null);
+  const [progressReady,setProgressReady]=useState(false);
+  const lastProgressSaveRef=useRef(0);
+  const pendingResumeRef=useRef<number|null>(null);
   const nextEpisodeRef=useRef<number|undefined>(undefined);
   const autoPlayNextRef=useRef(true);
   const videoRef=useRef<HTMLVideoElement>(null);
@@ -39,6 +46,27 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
     finally{setLoading(false);}
   },[animeId]);
   useEffect(()=>{void loadEpisodes();},[loadEpisodes]);
+
+  useEffect(()=>{
+    try{
+      const raw=window.localStorage.getItem(`kumoritv:watch-progress:${animeId}`);
+      if(raw){
+        const saved=JSON.parse(raw) as Partial<SavedProgress>;
+        if(Number.isSafeInteger(saved.episode)&&Number(saved.episode)>0&&Number.isFinite(saved.seconds)&&Number(saved.seconds)>=0&&Number.isFinite(saved.updatedAt)){
+          setSavedProgress({episode:Number(saved.episode),seconds:Number(saved.seconds),updatedAt:Number(saved.updatedAt)});
+        }
+      }
+    }catch{
+      // Continue watching is optional when storage is unavailable or malformed.
+    }finally{
+      setProgressReady(true);
+    }
+  },[animeId]);
+
+  useEffect(()=>{
+    if(!progressReady||!episodes.length||!savedProgress)return;
+    if(episodes.includes(savedProgress.episode))setEpisode(savedProgress.episode);
+  },[episodes,progressReady,savedProgress]);
 
   useEffect(()=>{
     try {
@@ -136,7 +164,31 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
     const onPlaying=()=>{if(!cancelled){setPlayerState("playing");setStreamError("");}};
     const onCanPlay=()=>{if(!cancelled)setPlayerState("ready");};
     const onLoadStart=()=>{if(!cancelled)setPlayerState("attaching");};
-    const onTimeUpdate=()=>{if(!cancelled)setPlaybackTime(activeVideo.currentTime);};
+    const onTimeUpdate=()=>{
+      if(cancelled)return;
+      const seconds=activeVideo.currentTime;
+      setPlaybackTime(seconds);
+      if(!Number.isFinite(seconds)||seconds<0||activeVideo.paused)return;
+      if(seconds-lastProgressSaveRef.current<5)return;
+      lastProgressSaveRef.current=seconds;
+      const progress={episode,seconds,updatedAt:Date.now()};
+      try{
+        window.localStorage.setItem(`kumoritv:watch-progress:${animeId}`,JSON.stringify(progress));
+        setSavedProgress(progress);
+      }catch{
+        // Playback continues even when browser storage is unavailable.
+      }
+    };
+    const onLoadedMetadata=()=>{
+      if(cancelled)return;
+      const resumeAt=pendingResumeRef.current;
+      if(resumeAt===null)return;
+      pendingResumeRef.current=null;
+      if(Number.isFinite(activeVideo.duration)&&resumeAt<activeVideo.duration-10){
+        activeVideo.currentTime=resumeAt;
+        setPlaybackTime(resumeAt);
+      }
+    };
     const onEnded=()=>{
       const upcoming=nextEpisodeRef.current;
       if(!cancelled&&autoPlayNextRef.current&&upcoming!==undefined){
@@ -153,6 +205,7 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
     activeVideo.addEventListener("loadstart",onLoadStart);
     activeVideo.addEventListener("ended",onEnded);
     activeVideo.addEventListener("timeupdate",onTimeUpdate);
+    activeVideo.addEventListener("loadedmetadata",onLoadedMetadata);
     async function attach(){
       try{
         const nativeMimeTypes=["application/vnd.apple.mpegurl","application/x-mpegURL","audio/mpegurl"];
@@ -225,12 +278,13 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
       activeVideo.removeEventListener("loadstart",onLoadStart);
       activeVideo.removeEventListener("ended",onEnded);
       activeVideo.removeEventListener("timeupdate",onTimeUpdate);
+      activeVideo.removeEventListener("loadedmetadata",onLoadedMetadata);
       hls?.destroy();
       activeVideo.pause();
       activeVideo.removeAttribute("src");
       activeVideo.load();
     };
-  },[stream]);
+  },[stream,episode,animeId]);
 
   const previousEpisode=[...episodes].reverse().find((number)=>number<episode);
   const nextEpisode=episodes.find((number)=>number>episode);
@@ -256,6 +310,7 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
         <label className="intro-skip-setting"><span>SKIP INTRO AT</span><select value={introSkipSeconds} onChange={(event)=>setIntroSkipSeconds(Number(event.target.value))} aria-label="Intro skip position"><option value={60}>1:00</option><option value={75}>1:15</option><option value={90}>1:30</option><option value={105}>1:45</option><option value={120}>2:00</option><option value={150}>2:30</option><option value={180}>3:00</option><option value={240}>4:00</option><option value={300}>5:00</option></select></label>
         <label className="intro-skip-setting"><span>SKIP OUTRO WHEN LEFT</span><select value={outroSkipSeconds} onChange={(event)=>setOutroSkipSeconds(Number(event.target.value))} aria-label="Outro skip threshold"><option value={30}>0:30</option><option value={45}>0:45</option><option value={60}>1:00</option><option value={75}>1:15</option><option value={90}>1:30</option><option value={120}>2:00</option><option value={150}>2:30</option><option value={180}>3:00</option><option value={240}>4:00</option></select></label>
         <label className="autoplay-toggle"><input type="checkbox" checked={autoPlayNext} onChange={(event)=>setAutoPlayNext(event.target.checked)}/><span>Auto-play next episode</span></label>
+        {savedProgress&&savedProgress.seconds>=10&&episodes.includes(savedProgress.episode)&&<div className="resume-progress"><span>CONTINUE WATCHING · EPISODE {savedProgress.episode} · {formatPlaybackTime(savedProgress.seconds)}</span><button type="button" className="btn resume-play" disabled={resolving} onClick={()=>{setEpisode(savedProgress.episode);pendingResumeRef.current=savedProgress.seconds;void play(savedProgress.episode);}}>Resume episode</button></div>}
         <div className="watch-actions"><button type="button" className="btn watch-previous" disabled={resolving||!previousEpisode} onClick={()=>{if(previousEpisode){setEpisode(previousEpisode);void play(previousEpisode);}}} aria-label={previousEpisode?`Play previous episode, episode ${previousEpisode}`:"No previous episode available"}><span aria-hidden="true">←</span> Previous episode</button><button className="btn primary watch-play" disabled={resolving||loading||!episodes.includes(episode)} onClick={()=>void play()}>{resolving?<LoaderCircle className="spin" size={15}/>:<Play size={15} fill="currentColor"/>}{resolving?"Finding a stream…":`Play episode ${episode}`}</button><button type="button" className="btn watch-next" disabled={resolving||!nextEpisode} onClick={()=>{if(nextEpisode){setEpisode(nextEpisode);void play(nextEpisode);}}} aria-label={nextEpisode?`Play next episode, episode ${nextEpisode}`:"No next episode available"}>Next episode <span aria-hidden="true">→</span></button></div>
         {streamError&&<p className="watch-error"><AlertCircle size={16}/>{streamError}</p>}
       </div>
