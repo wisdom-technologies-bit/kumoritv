@@ -57,7 +57,7 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 
 ## 4. Accounts and authentication
 - [~] 46. Finish registration and sign-in flows. (Added a dedicated `/register` page with validated passwordless email registration through the existing Auth.js Resend provider, secure verification-link messaging, and navigation between registration and sign-in. Existing OAuth/email sign-in actions remain on `/login`. Build, email delivery and first-time/existing-user verification remain pending.)
-- [ ] 47. Google sign-in.
+- [~] 47. Google sign-in. (Auth.js Google provider is configured, `/login` exposes a server-action Continue with Google flow, and successful authentication redirects to the homepage. Added Google Cloud OAuth client setup, production/local callback URLs, environment-variable names and deployment/test guidance to README. Google Cloud credentials, consent-screen status, live OAuth callback, new/existing account behaviour and production build still require verification.)
 - [ ] 48. Discord sign-in.
 - [ ] 49. AniList OAuth sign-in.
 - [ ] 50. Email sign-in.
