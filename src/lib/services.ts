@@ -7,9 +7,19 @@ function serviceUrl(base: string | undefined, path: string) {
 }
 
 async function serviceFetch<T>(url: string): Promise<T> {
-  const response = await fetch(url, { next: { revalidate: 120 } });
-  if (!response.ok) throw new Error(`Anime provider returned ${response.status}`);
-  return response.json() as Promise<T>;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 12000);
+  try {
+    const response = await fetch(url, {
+      signal: controller.signal,
+      headers: { accept: "application/json" },
+      next: { revalidate: 120 },
+    });
+    if (!response.ok) throw new Error(`Anime provider returned ${response.status}`);
+    return await response.json() as T;
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 
 export const anivexa = {
