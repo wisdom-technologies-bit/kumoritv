@@ -92,3 +92,12 @@ The `/login` page invokes Auth.js server-side using provider ID `google` and red
 4. Redeploy after changing production variables, then test the Continue with Discord flow with both a new account and an account that already exists.
 
 The `/login` page invokes the configured Auth.js `discord` provider server-side and redirects successful sign-ins to `/`. Keep the client secret server-side and never expose it through a `NEXT_PUBLIC_` variable.
+
+## AniList OAuth setup
+
+1. Sign in to AniList and open its API client registration page at `https://anilist.co/settings/developer`.
+2. Register an OAuth application for KumoriTV and set its redirect URI to exactly `https://kumoritv.top/api/auth/callback/anilist`. For local development, use `http://localhost:3000/api/auth/callback/anilist` in a separate local client or configure the redirect supported by your registered client.
+3. Copy the client ID to `AUTH_ANILIST_ID` and the client secret to `AUTH_ANILIST_SECRET` in Enzonic's encrypted production environment and `.env.local` for local development.
+4. Redeploy after updating production variables, then test the Continue with AniList flow and verify the returned AniList username/avatar on the session-backed account.
+
+The custom Auth.js provider exchanges the authorization code at AniList's OAuth token endpoint, then queries the AniList GraphQL `Viewer` profile. Profile lookup has a timeout and validates the returned viewer before accepting it. AniList does not provide a public email through this profile query, so account identity is based on the AniList OAuth provider/account ID. Keep the client secret server-side.
