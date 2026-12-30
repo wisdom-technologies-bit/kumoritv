@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Pool } from "@neondatabase/serverless";
 import { auth } from "@/auth";
+import { isSameOriginMutation } from "@/lib/api-auth";
 
 export const dynamic = "force-dynamic";
 
@@ -43,6 +44,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  if (!isSameOriginMutation(request)) return NextResponse.json({ error: "Request origin rejected." }, { status: 403 });
   if (!pool) return unavailable();
   const user = await userId();
   if (!user) return NextResponse.json({ error: "Sign in to sync watch progress." }, { status: 401 });
@@ -88,6 +90,7 @@ export async function POST(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
+  if (!isSameOriginMutation(request)) return NextResponse.json({ error: "Request origin rejected." }, { status: 403 });
   if (!pool) return unavailable();
   const user = await userId();
   if (!user) return NextResponse.json({ error: "Sign in to sync watch progress." }, { status: 401 });
