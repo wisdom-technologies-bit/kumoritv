@@ -23,7 +23,7 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 - [~] 14. Upcoming-season anime page. (Dedicated /upcoming route calculates the next calendar season/year, fetches announced AniList titles sorted by popularity, and reuses the responsive seasonal poster grid with timeout/error fallback; primary and footer navigation link to it. Awaiting production build and live-data verification.)
 - [~] 15. All-time top anime page. (Dedicated /top route fetches AniList SCORE_DESC results, displays a responsive ranked poster grid with score badges and metadata, and includes timeout/error fallback; primary and footer navigation link to it. Awaiting production build and live-data verification.)
 - [~] 16. Recently updated anime page. (Dedicated /updated route fetches AniList UPDATED_AT_DESC results, displays ranked posters with catalogue update dates and metadata, and includes timeout/error fallback; primary and footer navigation link to it. Awaiting production build and live-data verification.)
-- [ ] 17. Recently released anime page.
+- [~] 17. Recently released anime page. (Dedicated /released route fetches AniList currently RELEASING titles sorted by START_DATE_DESC, displays premiere dates, airing labels, scores and posters, and includes timeout/error fallback; primary and footer navigation link to it. Awaiting production build and live-data verification.)
 - [ ] 18. Genre browsing.
 - [ ] 19. Format browsing: TV, movie, OVA and special.
 - [ ] 20. Advanced catalogue filters.
