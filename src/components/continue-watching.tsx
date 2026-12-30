@@ -8,7 +8,7 @@ type Anime = { id: number; title: { romaji: string; english?: string | null }; c
 
 const pool = process.env.DATABASE_URL ? new Pool({ connectionString: process.env.DATABASE_URL }) : null;
 
-function timeLabel(value: number) {
+function timeAgo(value: number | string) {\n  const raw = typeof value === "number" ? value : Date.parse(value);\n  const timestamp = Number.isFinite(raw) ? raw : Number(value);\n  if (!Number.isFinite(timestamp) || timestamp <= 0) return "Recently watched";\n  const date = timestamp < 1e12 ? timestamp * 1000 : timestamp;\n  const minutes = Math.max(0, Math.floor((Date.now() - date) / 60000));\n  if (minutes < 1) return "Just now";\n  if (minutes < 60) return `${minutes}m ago`;\n  const hours = Math.floor(minutes / 60);\n  if (hours < 24) return `${hours}h ago`;\n  const days = Math.floor(hours / 24);\n  return days < 7 ? `${days}d ago` : new Date(date).toLocaleDateString();\n}\n\nfunction timeLabel(value: number) {
   const seconds = Math.max(0, Math.floor(value));
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
@@ -54,7 +54,7 @@ export default async function ContinueWatching() {
   if (!items.length) return null;
 
   return <section className="section continue-watching" aria-labelledby="continue-watching-title">
-    <div className="section-head"><div><h2 id="continue-watching-title">Continue watching</h2><p className="sub">Pick up right where you left off</p></div></div>
+    <div className="section-head"><div><h2 id="continue-watching-title">Continue watching</h2><p className="sub">Pick up right where you left off</p></div><Link className="continue-history-link" href="/history">View history →</Link></div>
     <div className="continue-rail">{items.map(({ row, anime }) => {
       const title = anime.title.english || anime.title.romaji;
       return <article className="continue-card glass" key={anime.id}>
@@ -62,7 +62,7 @@ export default async function ContinueWatching() {
           <Image src={anime.coverImage.extraLarge || anime.coverImage.large} alt="" width={320} height={450} className="continue-poster"/>
           <span className="continue-play">▶</span>
         </Link>
-        <div className="continue-copy"><Link href={`/watch/${anime.id}`}><h3>{title}</h3></Link><p className="meta">Episode {row.episode}{anime.episodes ? ` of ${anime.episodes}` : ""} · {timeLabel(Number(row.seconds))}</p><Link className="continue-resume" href={`/watch/${anime.id}`}>Resume <span aria-hidden="true">→</span></Link></div>
+        <div className="continue-copy"><Link href={`/watch/${anime.id}`}><h3>{title}</h3></Link><p className="meta">Episode {row.episode}{anime.episodes ? ` of ${anime.episodes}` : ""} · {timeLabel(Number(row.seconds))}</p><p className="continue-updated" aria-label={`Last watched ${timeAgo(row.updatedAt)}`}>{timeAgo(row.updatedAt)}</p><Link className="continue-resume" href={`/watch/${anime.id}`}>Resume <span aria-hidden="true">→</span></Link></div>
       </article>;
     })}</div>
   </section>;
