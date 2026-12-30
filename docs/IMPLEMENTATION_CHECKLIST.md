@@ -20,7 +20,7 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 - [~] 11. Trending anime page. (Dedicated /trending route with AniList trending query, responsive ranked poster grid, metadata, cache revalidation, timeout handling and catalogue fallback added; awaiting build and live catalogue verification.)
 - [~] 12. Popular anime page. (Dedicated /popular route with AniList POPULARITY_DESC query, responsive ranked poster grid, metadata, ten-minute cache revalidation, timeout handling and catalogue fallback added; footer navigation links to Popular. Awaiting build and live catalogue verification.)
 - [~] 13. Current-season anime page. (Dedicated /seasonal route calculates the current UTC season/year, fetches the seasonal AniList catalogue sorted by popularity, and renders a responsive ranked grid with timeout/error fallback; header and footer link to the route. Awaiting build and live-data verification.)
-- [ ] 14. Upcoming-season anime page.
+- [~] 14. Upcoming-season anime page. (Dedicated /upcoming route calculates the next calendar season/year, fetches announced AniList titles sorted by popularity, and reuses the responsive seasonal poster grid with timeout/error fallback; primary and footer navigation link to it. Awaiting production build and live-data verification.)
 - [ ] 15. All-time top anime page.
 - [ ] 16. Recently updated anime page.
 - [ ] 17. Recently released anime page.
