@@ -21,6 +21,8 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
   const [playerState,setPlayerState]=useState<"idle"|"attaching"|"waiting"|"ready"|"playing">("idle");
   const [autoPlayNext,setAutoPlayNext]=useState(true);
   const [autoPlayPreferenceReady,setAutoPlayPreferenceReady]=useState(false);
+  const [introSkipSeconds,setIntroSkipSeconds]=useState(90);
+  const [playbackTime,setPlaybackTime]=useState(0);
   const nextEpisodeRef=useRef<number|undefined>(undefined);
   const autoPlayNextRef=useRef(true);
   const videoRef=useRef<HTMLVideoElement>(null);
@@ -84,7 +86,7 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
   },[data,audio]);
 
   async function play(episodeNumber=episode){
-    setResolving(true);setStream(null);setStreamError("");setPlayerState("idle");
+    setResolving(true);setStream(null);setStreamError("");setPlayerState("idle");setPlaybackTime(0);
     try{
       const response=await fetch(`/api/anime/${animeId}/stream?episode=${episodeNumber}&audio=${audio}&quality=${quality}`);
       const json=await response.json();
@@ -116,6 +118,7 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
     const onPlaying=()=>{if(!cancelled){setPlayerState("playing");setStreamError("");}};
     const onCanPlay=()=>{if(!cancelled)setPlayerState("ready");};
     const onLoadStart=()=>{if(!cancelled)setPlayerState("attaching");};
+    const onTimeUpdate=()=>{if(!cancelled)setPlaybackTime(activeVideo.currentTime);};
     const onEnded=()=>{
       const upcoming=nextEpisodeRef.current;
       if(!cancelled&&autoPlayNextRef.current&&upcoming!==undefined){
@@ -131,6 +134,7 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
     activeVideo.addEventListener("loadedmetadata",onCanPlay);
     activeVideo.addEventListener("loadstart",onLoadStart);
     activeVideo.addEventListener("ended",onEnded);
+    activeVideo.addEventListener("timeupdate",onTimeUpdate);
     async function attach(){
       try{
         const nativeMimeTypes=["application/vnd.apple.mpegurl","application/x-mpegURL","audio/mpegurl"];
@@ -202,6 +206,7 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
       activeVideo.removeEventListener("loadedmetadata",onCanPlay);
       activeVideo.removeEventListener("loadstart",onLoadStart);
       activeVideo.removeEventListener("ended",onEnded);
+      activeVideo.removeEventListener("timeupdate",onTimeUpdate);
       hls?.destroy();
       activeVideo.pause();
       activeVideo.removeAttribute("src");
@@ -230,11 +235,12 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
         <label className="quality-control"><span>VIDEO QUALITY</span><select value={quality} onChange={(event)=>{setQuality(event.target.value as typeof quality);setStream(null);setStreamError("");}} aria-label="Preferred video quality"><option value="best">Auto · Best available</option><option value="1080p">1080p · Full HD</option><option value="720p">720p · HD</option><option value="480p">480p · SD</option><option value="360p">360p · Data saver</option></select></label>
         </div>
         {loading?<p className="watch-message"><LoaderCircle className="spin" size={16}/> Finding episodes…</p>:error?<p className="watch-error"><AlertCircle size={16}/>{error}</p>:<><p className="watch-caption">{providers} source providers · {episodes.length} episodes listed</p>{availableProviders.length>0&&<div className="episode-sources" aria-label={`Available ${audio} sources`}>{availableProviders.map(([name,provider])=><span key={name} title={provider.meta?.title||name}>{providerLabel(name)} · {provider.episodes?.[audio]?.length??0}</span>)}</div>}{episodes.length?<div className="episode-grid">{episodes.map(n=><button key={n} className={episode===n?"episode-button selected":"episode-button"} onClick={()=>{setEpisode(n);setStream(null);}}>{n}</button>)}</div>:<p className="watch-message">No {audio} episodes found for this title.</p>}</>}
+        <label className="intro-skip-setting"><span>SKIP INTRO AT</span><select value={introSkipSeconds} onChange={(event)=>setIntroSkipSeconds(Number(event.target.value))} aria-label="Intro skip position"><option value={60}>1:00</option><option value={75}>1:15</option><option value={90}>1:30</option><option value={105}>1:45</option><option value={120}>2:00</option><option value={150}>2:30</option><option value={180}>3:00</option><option value={240}>4:00</option><option value={300}>5:00</option></select></label>
         <label className="autoplay-toggle"><input type="checkbox" checked={autoPlayNext} onChange={(event)=>setAutoPlayNext(event.target.checked)}/><span>Auto-play next episode</span></label>
         <div className="watch-actions"><button type="button" className="btn watch-previous" disabled={resolving||!previousEpisode} onClick={()=>{if(previousEpisode){setEpisode(previousEpisode);void play(previousEpisode);}}} aria-label={previousEpisode?`Play previous episode, episode ${previousEpisode}`:"No previous episode available"}><span aria-hidden="true">←</span> Previous episode</button><button className="btn primary watch-play" disabled={resolving||loading||!episodes.includes(episode)} onClick={()=>void play()}>{resolving?<LoaderCircle className="spin" size={15}/>:<Play size={15} fill="currentColor"/>}{resolving?"Finding a stream…":`Play episode ${episode}`}</button><button type="button" className="btn watch-next" disabled={resolving||!nextEpisode} onClick={()=>{if(nextEpisode){setEpisode(nextEpisode);void play(nextEpisode);}}} aria-label={nextEpisode?`Play next episode, episode ${nextEpisode}`:"No next episode available"}>Next episode <span aria-hidden="true">→</span></button></div>
         {streamError&&<p className="watch-error"><AlertCircle size={16}/>{streamError}</p>}
       </div>
-      <div className="player-wrap">{stream?<><div className="player-stage"><video ref={videoRef} controls playsInline preload="metadata" className="kumori-player"/>{(playerState==="attaching"||playerState==="waiting")&&!streamError&&<div className="player-status" role="status" aria-live="polite"><LoaderCircle className="spin" size={20}/><span>{playerState==="attaching"?"Preparing video…":"Buffering stream…"}</span></div>}{streamError&&<div className="player-failure" role="alert"><AlertCircle size={20}/><strong>Playback interrupted</strong><span>{streamError}</span><button type="button" className="btn primary" onClick={()=>void play()} disabled={resolving}>{resolving?"Retrying…":"Retry playback"}</button></div>}</div><div className="player-meta">{stream.provider||"Stream"} · {stream.quality_selected||"Auto quality"}{playerState==="playing"&&<span className="player-live-state"> · Playing</span>}</div></>:<div className="player-empty"><div className="player-play"><Play size={25} fill="currentColor"/></div><strong>Your next episode goes here</strong><span>Pick an episode, then press play.</span></div>}</div>
+      <div className="player-wrap">{stream?<><div className="player-stage"><video ref={videoRef} controls playsInline preload="metadata" className="kumori-player"/>{playerState==="playing"&&playbackTime<introSkipSeconds&&Number.isFinite(videoRef.current?.duration)&&Number(videoRef.current?.duration)>introSkipSeconds&&<button type="button" className="skip-intro-button" onClick={()=>{const video=videoRef.current;if(video){video.currentTime=introSkipSeconds;setPlaybackTime(introSkipSeconds);}}}>Skip intro <span aria-hidden="true">»</span></button>}{(playerState==="attaching"||playerState==="waiting")&&!streamError&&<div className="player-status" role="status" aria-live="polite"><LoaderCircle className="spin" size={20}/><span>{playerState==="attaching"?"Preparing video…":"Buffering stream…"}</span></div>}{streamError&&<div className="player-failure" role="alert"><AlertCircle size={20}/><strong>Playback interrupted</strong><span>{streamError}</span><button type="button" className="btn primary" onClick={()=>void play()} disabled={resolving}>{resolving?"Retrying…":"Retry playback"}</button></div>}</div><div className="player-meta">{stream.provider||"Stream"} · {stream.quality_selected||"Auto quality"}{playerState==="playing"&&<span className="player-live-state"> · Playing</span>}</div></>:<div className="player-empty"><div className="player-play"><Play size={25} fill="currentColor"/></div><strong>Your next episode goes here</strong><span>Pick an episode, then press play.</span></div>}</div>
     </div>
   </section>;
 }
