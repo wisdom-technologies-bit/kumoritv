@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Menu, Search, UserRound, X } from "lucide-react";
 
 type SiteHeaderProps = {
-  active?: "discover" | "trending" | "seasonal" | "upcoming" | "top" | "updated" | "explore";
+  active?: "discover" | "trending" | "seasonal" | "upcoming" | "top" | "updated" | "released" | "explore";
   query?: string;
 };
 
@@ -16,6 +16,7 @@ const links = [
   { label: "Upcoming", href: "/upcoming", key: "upcoming" },
   { label: "Top anime", href: "/top", key: "top" },
   { label: "Updated", href: "/updated", key: "updated" },
+  { label: "Released", href: "/released", key: "released" },
   { label: "Explore", href: "/browse", key: "explore" },
 ] as const;
 
