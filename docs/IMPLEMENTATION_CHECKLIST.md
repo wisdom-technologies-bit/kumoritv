@@ -99,7 +99,7 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 ## 7. Database, APIs and reliability
 - [~] 81. Review and finalize Neon database schema. (Reviewed the Auth.js, watchlist, progress, favourites, ratings and account-preference tables; retained idempotent `CREATE TABLE IF NOT EXISTS` / `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` upgrades and added database-level allowlist checks for audio, quality, theme, speed and subtitle preferences. Existing rows are protected from migration-time failures via `NOT VALID`; production Neon execution and data audit remain pending.)
 - [~] 82. Add database migrations. (Added ordered, re-runnable `db/migrations/001_account_preferences.sql` for account preference columns and database checks, plus `db/migrations/README.md` documenting baseline requirements, application order and migration tracking. Actual execution against Neon and deployment-runner integration remain pending.)
-- [ ] 83. Add indexes for frequently queried data.
+- [~] 83. Add indexes for frequently queried data. (Added indexes for Auth.js account/session user lookups and watchlist queries by user, status and creation time to both the fresh-install schema and the ordered `002_user_query_indexes.sql` migration. Query-plan review on production Neon remains pending.)
 - [ ] 84. Add proper API validation.
 - [ ] 85. Add API rate limiting.
 - [ ] 86. Add consistent API error responses.
