@@ -12,7 +12,7 @@ export async function GET() {
   if (!pool) return NextResponse.json({ error: "Database is not configured." }, { status: 503 });
   try {
     const result = await pool.query(
-      'SELECT preferred_audio, preferred_theme, preferred_quality, preferred_playback_speed, autoplay_next, email_episode_updates, email_product_updates FROM user_preferences WHERE "userId" = $1 LIMIT 1',
+      'SELECT preferred_audio, preferred_theme, preferred_quality, preferred_playback_speed, autoplay_next, email_episode_updates, email_product_updates, subtitle_size, subtitle_background FROM user_preferences WHERE "userId" = $1 LIMIT 1',
       [userId]
     );
     const preferredAudio = result.rows[0]?.preferred_audio === "dub" ? "dub" : "sub";
@@ -23,7 +23,9 @@ export async function GET() {
     const autoPlayNext = result.rows[0]?.autoplay_next !== false;
     const emailEpisodeUpdates = result.rows[0]?.email_episode_updates !== false;
     const emailProductUpdates = result.rows[0]?.email_product_updates === true;
-    return NextResponse.json({ preferredAudio, theme, preferredQuality, playbackSpeed, autoPlayNext, notifications: { emailEpisodeUpdates, emailProductUpdates } }, { headers: { "Cache-Control": "private, no-store" } });
+    const subtitleSize = ["small", "medium", "large"].includes(String(result.rows[0]?.subtitle_size)) ? String(result.rows[0].subtitle_size) : "medium";
+    const subtitleBackground = ["dark", "clear"].includes(String(result.rows[0]?.subtitle_background)) ? String(result.rows[0].subtitle_background) : "dark";
+    return NextResponse.json({ preferredAudio, theme, preferredQuality, playbackSpeed, autoPlayNext, subtitleSize, subtitleBackground, notifications: { emailEpisodeUpdates, emailProductUpdates } }, { headers: { "Cache-Control": "private, no-store" } });
   } catch {
     return NextResponse.json({ error: "Could not load playback preferences." }, { status: 500 });
   }
