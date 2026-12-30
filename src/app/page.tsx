@@ -4,6 +4,7 @@ import { Play, ArrowUpRight, Sparkles } from "lucide-react";
 import SiteHeader from "@/components/site-header";
 import ContinueWatching from "@/components/continue-watching";
 import RecommendedAnime from "@/components/recommended-anime";
+import RecentlyViewedAnime from "@/components/recently-viewed-anime";
 import { auth } from "@/auth";
 import { Pool } from "@neondatabase/serverless";
 
@@ -68,6 +69,7 @@ export default async function HomePage() {
     </div></section>
     <ContinueWatching />
     <RecommendedAnime />
+    <RecentlyViewedAnime />
     <AnimeRail title="In the conversation" subtitle="The shows everyone's talking about" items={catalog?.trending.media || []}/>
     <AnimeRail title="Popular right now" subtitle="Fan favourites worth your time" items={catalog?.popular.media || []}/>
     <AnimeRail title="This season" subtitle="Fresh episodes and new beginnings" items={catalog?.seasonal.media || []}/>
