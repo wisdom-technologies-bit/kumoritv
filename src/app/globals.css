@@ -518,3 +518,9 @@ img,video,svg{max-width:100%}
 .watch-previous{border-color:rgba(169,155,255,.28);background:rgba(169,155,255,.08)}
 .watch-previous:disabled{opacity:.4;cursor:not-allowed;transform:none}
 @media(max-width:560px){.watch-actions{grid-template-columns:1fr 1fr}.watch-actions .watch-play{grid-column:1/-1;grid-row:1}.watch-actions .watch-previous,.watch-actions .watch-next{min-height:40px}}
+
+
+/* Item 35 — user-controlled automatic episode progression */
+.autoplay-toggle{display:flex;align-items:center;gap:9px;margin:0 0 12px;color:#d5d2df;font-size:11px;cursor:pointer;user-select:none}
+.autoplay-toggle input{width:16px;height:16px;margin:0;accent-color:var(--pink);cursor:pointer}
+.autoplay-toggle input:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
