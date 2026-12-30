@@ -3,6 +3,7 @@ import Image from "next/image";
 import { redirect } from "next/navigation";
 import { Pool } from "@neondatabase/serverless";
 import { auth, signOut } from "@/auth";
+import { SessionManager } from "@/components/session-manager";
 
 export const dynamic = "force-dynamic";
 
@@ -128,7 +129,9 @@ export default async function AccountSettingsPage({ searchParams }: SettingsPage
       <section className="settings-card glass settings-security">
         <p className="eyebrow">SECURITY</p>
         <h2>Account access</h2>
-        <p className="settings-help">Sign out of this KumoriTV session on this device.</p>
+        <p className="settings-help">Review active sign-ins and revoke access from devices you no longer use.</p>
+        <SessionManager />
+        <p className="settings-help">You can also end the current session on this device.</p>
         <div className="settings-actions">
           <Link className="btn" href="/">Back to browsing</Link>
           <form action={logout}><button className="btn settings-signout" type="submit">Sign out</button></form>
