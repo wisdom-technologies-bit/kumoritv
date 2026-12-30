@@ -55,6 +55,5 @@ export default async function HomePage() {
     <AnimeRail title="In the conversation" subtitle="The shows everyone's talking about" items={catalog?.trending.media || []}/>
     <AnimeRail title="Popular right now" subtitle="Fan favourites worth your time" items={catalog?.popular.media || []}/>
     <AnimeRail title="This season" subtitle="Fresh episodes and new beginnings" items={catalog?.seasonal.media || []}/>
-    <footer className="footer"><span>© {new Date().getFullYear()} KumoriTV. Made for the love of anime.</span><span>Discover responsibly · Support official releases</span></footer>
   </main>;
 }
