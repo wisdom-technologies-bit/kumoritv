@@ -97,7 +97,7 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 - [~] 80. Remember user preferences across devices. (Extended account-backed Neon preferences to include subtitle text size and caption background; Account Settings now saves both, the authenticated no-store preferences API returns them, and the watch player applies them on signed-in devices while retaining browser-local fallback. Added schema columns; production build, Neon migration and multi-device verification remain pending.)
 
 ## 7. Database, APIs and reliability
-- [ ] 81. Review and finalize Neon database schema.
+- [~] 81. Review and finalize Neon database schema. (Reviewed the Auth.js, watchlist, progress, favourites, ratings and account-preference tables; retained idempotent `CREATE TABLE IF NOT EXISTS` / `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` upgrades and added database-level allowlist checks for audio, quality, theme, speed and subtitle preferences. Existing rows are protected from migration-time failures via `NOT VALID`; production Neon execution and data audit remain pending.)
 - [ ] 82. Add database migrations.
 - [ ] 83. Add indexes for frequently queried data.
 - [ ] 84. Add proper API validation.
