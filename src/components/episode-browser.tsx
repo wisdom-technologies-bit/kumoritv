@@ -48,19 +48,43 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
   useEffect(()=>{void loadEpisodes();},[loadEpisodes]);
 
   useEffect(()=>{
-    try{
-      const raw=window.localStorage.getItem(`kumoritv:watch-progress:${animeId}`);
-      if(raw){
-        const saved=JSON.parse(raw) as Partial<SavedProgress>;
-        if(Number.isSafeInteger(saved.episode)&&Number(saved.episode)>0&&Number.isFinite(saved.seconds)&&Number(saved.seconds)>=0&&Number.isFinite(saved.updatedAt)){
-          setSavedProgress({episode:Number(saved.episode),seconds:Number(saved.seconds),updatedAt:Number(saved.updatedAt)});
+    let cancelled=false;
+    const loadProgress=async()=>{
+      let local:SavedProgress|null=null;
+      try{
+        const raw=window.localStorage.getItem(`kumoritv:watch-progress:${animeId}`);
+        if(raw){
+          const saved=JSON.parse(raw) as Partial<SavedProgress>;
+          if(Number.isSafeInteger(saved.episode)&&Number(saved.episode)>0&&Number.isFinite(saved.seconds)&&Number(saved.seconds)>=0&&Number.isFinite(saved.updatedAt)){
+            local={episode:Number(saved.episode),seconds:Number(saved.seconds),updatedAt:Number(saved.updatedAt)};
+          }
         }
+      }catch{
+        // Continue watching is optional when storage is unavailable or malformed.
       }
-    }catch{
-      // Continue watching is optional when storage is unavailable or malformed.
-    }finally{
+      let latest=local;
+      try{
+        const response=await fetch(`/api/watch-progress?anilistId=${animeId}`,{cache:"no-store"});
+        if(response.ok){
+          const json=await response.json();
+          const remote=json.progress;
+          if(remote){
+            const synced={episode:Number(remote.episode),seconds:Number(remote.seconds),updatedAt:Number(remote.updatedAt)};
+            if(Number.isSafeInteger(synced.episode)&&synced.episode>0&&Number.isFinite(synced.seconds)&&synced.seconds>=0&&Number.isFinite(synced.updatedAt)&&(!latest||synced.updatedAt>latest.updatedAt))latest=synced;
+          }
+        }
+      }catch{
+        // Local progress remains available if sync is offline or unauthenticated.
+      }
+      if(cancelled)return;
+      if(latest){
+        setSavedProgress(latest);
+        try{window.localStorage.setItem(`kumoritv:watch-progress:${animeId}`,JSON.stringify(latest));}catch{}
+      }
       setProgressReady(true);
-    }
+    };
+    void loadProgress();
+    return()=>{cancelled=true;};
   },[animeId]);
 
   useEffect(()=>{
@@ -172,12 +196,16 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
       if(Date.now()-lastProgressSaveRef.current<5000)return;
       lastProgressSaveRef.current=Date.now();
       const progress={episode,seconds,updatedAt:Date.now()};
-      try{
-        window.localStorage.setItem(`kumoritv:watch-progress:${animeId}`,JSON.stringify(progress));
-        setSavedProgress(progress);
-      }catch{
-        // Playback continues even when browser storage is unavailable.
+      setSavedProgress(progress);
+      try{window.localStorage.setItem(`kumoritv:watch-progress:${animeId}`,JSON.stringify(progress));}catch{
+        // Browser-local persistence is optional.
       }
+      void fetch("/api/watch-progress",{
+        method:"POST",
+        headers:{"content-type":"application/json"},
+        body:JSON.stringify({anilistId:animeId,...progress}),
+        keepalive:true
+      }).catch(()=>{ /* Local progress remains available offline. */ });
     };
     const onLoadedMetadata=()=>{
       if(cancelled)return;
@@ -194,6 +222,7 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
         // Episode completion must not depend on browser storage.
       }
       setSavedProgress(null);
+      void fetch(`/api/watch-progress?anilistId=${animeId}`,{method:"DELETE"}).catch(()=>{});
       const upcoming=nextEpisodeRef.current;
       if(!cancelled&&autoPlayNextRef.current&&upcoming!==undefined){
         setEpisode(upcoming);
