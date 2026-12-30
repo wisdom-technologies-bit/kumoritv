@@ -54,7 +54,7 @@ export default async function ContinueWatching() {
   if (!items.length) return null;
 
   return <section className="section continue-watching" aria-labelledby="continue-watching-title">
-    <div className="section-head"><div><h2 id="continue-watching-title">Continue watching</h2><p className="sub">Pick up right where you left off</p></div><Link className="continue-history-link" href="/history">Watch history</Link></div>
+    <div className="section-head"><div><h2 id="continue-watching-title">Continue watching</h2><p className="sub">Pick up right where you left off</p></div></div>
     <div className="continue-rail">{items.map(({ row, anime }) => {
       const title = anime.title.english || anime.title.romaji;
       return <article className="continue-card glass" key={anime.id}>
