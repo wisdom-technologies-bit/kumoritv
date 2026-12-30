@@ -1,3 +1,5 @@
+import { fetchJsonWithTimeout } from "@/lib/fetch-json-timeout";
+
 const ANIVEXA = process.env.ANIVEXA_API_URL;
 const ANI_API = process.env.ANI_API_URL;
 
@@ -7,19 +9,13 @@ function serviceUrl(base: string | undefined, path: string) {
 }
 
 async function serviceFetch<T>(url: string): Promise<T> {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 12000);
-  try {
-    const response = await fetch(url, {
-      signal: controller.signal,
-      headers: { accept: "application/json" },
-      next: { revalidate: 120 },
-    });
-    if (!response.ok) throw new Error(`Anime provider returned ${response.status}`);
-    return await response.json() as T;
-  } finally {
-    clearTimeout(timeout);
-  }
+  const { response, data } = await fetchJsonWithTimeout(url, {
+    headers: { accept: "application/json" },
+    next: { revalidate: 120 },
+  }, 12_000);
+  if (!response.ok) throw new Error(`Anime provider returned ${response.status}`);
+  if (data === null) throw new Error("Anime provider returned invalid JSON.");
+  return data as T;
 }
 
 export const anivexa = {
