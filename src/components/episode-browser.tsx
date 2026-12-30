@@ -86,15 +86,24 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
     activeVideo.addEventListener("error",onNativeError);
     async function attach(){
       try{
-        if(activeVideo.canPlayType("application/vnd.apple.mpegurl")){
+        const nativeMimeTypes=["application/vnd.apple.mpegurl","application/x-mpegURL","audio/mpegurl"];
+        const canUseNativeHls=nativeMimeTypes.some((mime)=>activeVideo.canPlayType(mime)!=="");
+        if(canUseNativeHls){
           activeVideo.src=activeSource;
           activeVideo.load();
           return;
         }
-        const Hls=(await import("hls.js")).default;
+        let Hls:typeof import("hls.js").default;
+        try{
+          Hls=(await import("hls.js")).default;
+        }catch{
+          if(cancelled)return;
+          setStreamError("The HLS playback engine could not be loaded, and native HLS is unavailable in this browser.");
+          return;
+        }
         if(cancelled)return;
         if(!Hls.isSupported()){
-          setStreamError("HLS playback is not supported by this browser.");
+          setStreamError("Neither native HLS nor the HLS playback engine is supported by this browser.");
           return;
         }
         hls=new Hls({
