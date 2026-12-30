@@ -38,6 +38,7 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
   const [progressReady,setProgressReady]=useState(false);
   const lastProgressSaveRef=useRef(0);
   const pendingResumeRef=useRef<number|null>(null);
+  const latestProgressRef=useRef<SavedProgress|null>(null);
   const nextEpisodeRef=useRef<number|undefined>(undefined);
   const autoPlayNextRef=useRef(true);
   const videoRef=useRef<HTMLVideoElement>(null);
@@ -315,6 +316,7 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
       if(Date.now()-lastProgressSaveRef.current<5000)return;
       lastProgressSaveRef.current=Date.now();
       const progress={episode,seconds,updatedAt:Date.now()};
+      latestProgressRef.current=progress;
       setSavedProgress(progress);
       try{window.localStorage.setItem(`kumoritv:watch-progress:${animeId}`,JSON.stringify(progress));}catch{
         // Browser-local persistence is optional.
@@ -325,6 +327,15 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
         body:JSON.stringify({anilistId:animeId,...progress}),
         keepalive:true
       }).catch(()=>{ /* Local progress remains available offline. */ });
+    };
+    const onPause=()=>{
+      const seconds=activeVideo.currentTime;
+      if(!Number.isFinite(seconds)||seconds<5||!Number.isFinite(activeVideo.duration)||seconds>=activeVideo.duration-5)return;
+      const progress={episode,seconds,updatedAt:Date.now()};
+      latestProgressRef.current=progress;
+      setSavedProgress(progress);
+      try{window.localStorage.setItem(`kumoritv:watch-progress:${animeId}`,JSON.stringify(progress));}catch{}
+      void fetch("/api/watch-progress",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({anilistId:animeId,...progress}),keepalive:true}).catch(()=>{});
     };
     const onLoadedMetadata=()=>{
       if(cancelled)return;
@@ -356,6 +367,7 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
     activeVideo.addEventListener("loadedmetadata",onCanPlay);
     activeVideo.addEventListener("loadstart",onLoadStart);
     activeVideo.addEventListener("ended",onEnded);
+    activeVideo.addEventListener("pause",onPause);
     activeVideo.addEventListener("timeupdate",onTimeUpdate);
     activeVideo.addEventListener("loadedmetadata",onLoadedMetadata);
     activeVideo.addEventListener("loadedmetadata",readNativeSubtitleTracks);
@@ -450,6 +462,7 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
       activeVideo.removeEventListener("loadedmetadata",onCanPlay);
       activeVideo.removeEventListener("loadstart",onLoadStart);
       activeVideo.removeEventListener("ended",onEnded);
+      activeVideo.removeEventListener("pause",onPause);
       activeVideo.removeEventListener("timeupdate",onTimeUpdate);
       activeVideo.removeEventListener("loadedmetadata",onLoadedMetadata);
       activeVideo.removeEventListener("loadedmetadata",readNativeSubtitleTracks);
