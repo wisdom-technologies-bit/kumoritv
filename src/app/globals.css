@@ -583,3 +583,12 @@ img,video,svg{max-width:100%}
 .player-pip-button:hover{background:rgba(169,155,255,.22);border-color:#a99bff88}
 .player-pip-button:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
 @media(max-width:600px){.player-pip-button{right:53px;top:9px;width:36px;height:36px}}
+
+
+/* Item 42 — playback speed selector */
+.player-speed-control{position:absolute;left:14px;top:14px;z-index:4;display:flex;align-items:center;gap:8px;padding:7px 9px;border:1px solid #ffffff35;border-radius:11px;background:rgba(8,9,16,.82);color:#e9e6f0;backdrop-filter:blur(12px)}
+.player-speed-control span{color:#b9b4c6;font-size:9px;font-weight:800;letter-spacing:1px}
+.player-speed-control select{min-width:76px;border:0;background:transparent;color:#fff;font:600 11px 'DM Sans';cursor:pointer}
+.player-speed-control select option{background:#171522;color:#fff}
+.player-speed-control select:focus-visible{outline:2px solid var(--mint);outline-offset:3px;border-radius:4px}
+@media(max-width:600px){.player-speed-control{left:9px;top:9px;padding:6px 7px;gap:5px}.player-speed-control select{min-width:68px;font-size:10px}}
