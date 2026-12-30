@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Search, X } from "lucide-react";
@@ -53,7 +53,7 @@ export default function SearchSuggestions({query=""}:{query?:string}){
     setHistory(next);
     try{window.localStorage.setItem(HISTORY_KEY,JSON.stringify(next));}catch{/* Storage may be disabled. */}
   }
-  function submitSearch(event:FormEvent<HTMLFormElement>){
+  function submitSearch(){
     saveSearch(value);
     setOpen(false);
   }
@@ -71,7 +71,7 @@ export default function SearchSuggestions({query=""}:{query?:string}){
   return <div className="search site-search suggestion-search" ref={root}>
     <Search size={16} aria-hidden="true"/>
     <form action="/browse" role="search" onSubmit={submitSearch}>
-      <input name="q" value={value} onChange={event=>{setValue(event.target.value);setOpen(true);}} onFocus={()=>setOpen(true)} placeholder="Find your next anime…" aria-label="Search anime" aria-autocomplete="list" aria-expanded={open} aria-controls="kumori-search-suggestions"/>
+      <input name="q" value={value} onChange={event=>{setValue(event.target.value);setOpen(true);}} onFocus={()=>setOpen(true)} placeholder="Find your next anime…" aria-label="Search anime" aria-autocomplete="list" aria-controls="kumori-search-suggestions"/>
     </form>
     {open&&<div className="suggestion-panel" id="kumori-search-suggestions">
       {hasTerm?<div role="listbox" aria-label="Anime search suggestions">
