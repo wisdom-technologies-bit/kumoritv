@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { Pool } from "@neondatabase/serverless";
 import { auth } from "@/auth";
 import { isSameOriginMutation } from "@/lib/api-auth";
+import { boundedInteger, positiveSafeInteger, readJsonObject } from "@/lib/api-validation";
 
 export const dynamic = "force-dynamic";
 const pool = process.env.DATABASE_URL ? new Pool({ connectionString: process.env.DATABASE_URL }) : null;
@@ -31,12 +32,12 @@ export async function POST(request: NextRequest) {
   if (!pool) return unavailable();
   const user = await userId();
   if (!user) return NextResponse.json({ error: "Sign in to save a rating." }, { status: 401 });
-  let body: { anilistId?: unknown; rating?: unknown };
-  try { body = await request.json(); } catch { return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 }); }
-  const id = Number(body.anilistId);
-  const rating = Number(body.rating);
-  if (!Number.isSafeInteger(id) || id < 1) return NextResponse.json({ error: "A valid AniList anime ID is required." }, { status: 400 });
-  if (!Number.isInteger(rating) || rating < 1 || rating > 10) return NextResponse.json({ error: "Rating must be a whole number from 1 to 10." }, { status: 400 });
+  const body = await readJsonObject(request);
+  if (!body) return NextResponse.json({ error: "Request body must be a valid JSON object." }, { status: 400 });
+  const id = positiveSafeInteger(body.anilistId);
+  const rating = boundedInteger(body.rating, 1, 10);
+  if (id === null) return NextResponse.json({ error: "A valid AniList anime ID is required." }, { status: 400 });
+  if (rating === null) return NextResponse.json({ error: "Rating must be a whole number from 1 to 10." }, { status: 400 });
   try {
     const result = await pool.query('INSERT INTO anime_ratings ("userId", "anilistId", rating) VALUES ($1, $2, $3) ON CONFLICT ("userId", "anilistId") DO UPDATE SET rating = EXCLUDED.rating, updated_at = NOW() RETURNING "anilistId" AS "anilistId", rating, updated_at', [user, id, rating]);
     return NextResponse.json({ item: result.rows[0] }, { headers: { "Cache-Control": "private, no-store" } });
