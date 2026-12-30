@@ -26,6 +26,23 @@ export async function GET(request: NextRequest) {
   const userId = await currentUser();
   if (!userId) return NextResponse.json({ error: "Sign in to view your watchlist." }, { status: 401 });
 
+  const rawAnimeId = request.nextUrl.searchParams.get("anilistId");
+  if (rawAnimeId !== null) {
+    const animeId = Number(rawAnimeId);
+    if (!Number.isSafeInteger(animeId) || animeId < 1) {
+      return NextResponse.json({ error: "A valid AniList anime ID is required." }, { status: 400 });
+    }
+    try {
+      const result = await pool.query(
+        'SELECT "anilistId" AS "anilistId", status, created_at FROM watchlist WHERE "userId" = $1 AND "anilistId" = $2 LIMIT 1',
+        [userId, animeId]
+      );
+      return NextResponse.json({ item: result.rows[0] ?? null }, { headers: { "Cache-Control": "private, no-store" } });
+    } catch {
+      return NextResponse.json({ error: "Could not check this title in your watchlist." }, { status: 500 });
+    }
+  }
+
   const status = request.nextUrl.searchParams.get("status");
   if (status && !STATUSES.includes(status as WatchStatus)) {
     return NextResponse.json({ error: "Invalid watchlist status." }, { status: 400 });
