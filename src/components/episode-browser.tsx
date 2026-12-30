@@ -7,6 +7,7 @@ type Episode={number:number;id?:string;title?:string};
 type Provider={meta?:{title?:string;malId?:number};episodes?:Record<string,Episode[]>;error?:string};
 type Stream={master_url?:string;proxied_master_url?:string;provider?:string;quality_selected?:string};
 type SavedProgress={episode:number;seconds:number;updatedAt:number};
+type SubtitleTrack={id:number;label:string;language:string;isDefault?:boolean};
 
 function formatPlaybackTime(seconds:number){const value=Math.max(0,Math.floor(seconds));return `${Math.floor(value/60)}:${String(value%60).padStart(2,"0")}`;}
 
@@ -27,6 +28,8 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
   const [introSkipSeconds,setIntroSkipSeconds]=useState(90);
   const [outroSkipSeconds,setOutroSkipSeconds]=useState(60);
   const [playbackTime,setPlaybackTime]=useState(0);
+  const [subtitleTracks,setSubtitleTracks]=useState<SubtitleTrack[]>([]);
+  const [selectedSubtitleTrack,setSelectedSubtitleTrack]=useState(-1);
   const [savedProgress,setSavedProgress]=useState<SavedProgress|null>(null);
   const [progressReady,setProgressReady]=useState(false);
   const lastProgressSaveRef=useRef(0);
@@ -34,6 +37,7 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
   const nextEpisodeRef=useRef<number|undefined>(undefined);
   const autoPlayNextRef=useRef(true);
   const videoRef=useRef<HTMLVideoElement>(null);
+  const hlsRef=useRef<import("hls.js").default|null>(null);
 
   const loadEpisodes=useCallback(async()=>{
     setLoading(true);setError("");
@@ -175,6 +179,8 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
     const activeVideo:HTMLVideoElement=video;
     const activeSource:string=source;
     let hls:import("hls.js").default|undefined;
+    setSubtitleTracks([]);
+    setSelectedSubtitleTrack(-1);
     let cancelled=false;
     let networkRetries=0;
     let mediaRetries=0;
@@ -188,6 +194,15 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
     const onPlaying=()=>{if(!cancelled){setPlayerState("playing");setStreamError("");}};
     const onCanPlay=()=>{if(!cancelled)setPlayerState("ready");};
     const onLoadStart=()=>{if(!cancelled)setPlayerState("attaching");};
+    const readNativeSubtitleTracks=()=>{
+      if(cancelled)return;
+      const tracks=Array.from(activeVideo.textTracks);
+      const available=tracks.map((track,id)=>({id,label:track.label||track.language||"Subtitle "+(id+1),language:track.language||"",isDefault:track.mode==="showing"}));
+      setSubtitleTracks(available);
+      const active=tracks.findIndex((track)=>track.mode==="showing");
+      if(active>=0)setSelectedSubtitleTrack(active);
+    };
+    const onNativeTextTrackAdded=()=>readNativeSubtitleTracks();
     const onTimeUpdate=()=>{
       if(cancelled)return;
       const seconds=activeVideo.currentTime;
@@ -239,6 +254,8 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
     activeVideo.addEventListener("ended",onEnded);
     activeVideo.addEventListener("timeupdate",onTimeUpdate);
     activeVideo.addEventListener("loadedmetadata",onLoadedMetadata);
+    activeVideo.addEventListener("loadedmetadata",readNativeSubtitleTracks);
+    activeVideo.textTracks.addEventListener("addtrack",onNativeTextTrackAdded);
     async function attach(){
       try{
         const nativeMimeTypes=["application/vnd.apple.mpegurl","application/x-mpegURL","audio/mpegurl"];
@@ -278,6 +295,25 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
           levelLoadingRetryDelay:1000,
           fragLoadingRetryDelay:1000,
         });
+        hlsRef.current=hls;
+        hls.on(Hls.Events.SUBTITLE_TRACKS_UPDATED,(_event,data)=>{
+          if(cancelled)return;
+          const available=data.subtitleTracks.map((track)=>({
+            id:track.id,
+            label:track.name||track.lang||"Subtitle "+(track.id+1),
+            language:track.lang||"",
+            isDefault:Boolean(track.default)
+          }));
+          setSubtitleTracks(available);
+          const preferred=available.find((track)=>track.isDefault);
+          if(preferred){
+            setSelectedSubtitleTrack(preferred.id);
+            if(hls)hls.subtitleTrack=preferred.id;
+          }
+        });
+        hls.on(Hls.Events.SUBTITLE_TRACK_SWITCH,(_event,data)=>{
+          if(!cancelled)setSelectedSubtitleTrack(data.id);
+        });
         hls.on(Hls.Events.ERROR,(_event,data)=>{
           if(cancelled||!data.fatal)return;
           if(data.type===Hls.ErrorTypes.NETWORK_ERROR&&networkRetries<2){
@@ -312,6 +348,9 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
       activeVideo.removeEventListener("ended",onEnded);
       activeVideo.removeEventListener("timeupdate",onTimeUpdate);
       activeVideo.removeEventListener("loadedmetadata",onLoadedMetadata);
+      activeVideo.removeEventListener("loadedmetadata",readNativeSubtitleTracks);
+      activeVideo.textTracks.removeEventListener("addtrack",onNativeTextTrackAdded);
+      if(hlsRef.current===hls)hlsRef.current=null;
       hls?.destroy();
       activeVideo.pause();
       activeVideo.removeAttribute("src");
@@ -347,7 +386,7 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
         <div className="watch-actions"><button type="button" className="btn watch-previous" disabled={resolving||!previousEpisode} onClick={()=>{if(previousEpisode){setEpisode(previousEpisode);void play(previousEpisode);}}} aria-label={previousEpisode?`Play previous episode, episode ${previousEpisode}`:"No previous episode available"}><span aria-hidden="true">←</span> Previous episode</button><button className="btn primary watch-play" disabled={resolving||loading||!episodes.includes(episode)} onClick={()=>void play()}>{resolving?<LoaderCircle className="spin" size={15}/>:<Play size={15} fill="currentColor"/>}{resolving?"Finding a stream…":`Play episode ${episode}`}</button><button type="button" className="btn watch-next" disabled={resolving||!nextEpisode} onClick={()=>{if(nextEpisode){setEpisode(nextEpisode);void play(nextEpisode);}}} aria-label={nextEpisode?`Play next episode, episode ${nextEpisode}`:"No next episode available"}>Next episode <span aria-hidden="true">→</span></button></div>
         {streamError&&<p className="watch-error"><AlertCircle size={16}/>{streamError}</p>}
       </div>
-      <div className="player-wrap">{stream?<><div className="player-stage"><video ref={videoRef} controls playsInline preload="metadata" className="kumori-player"/>{playerState==="playing"&&typeof videoRef.current?.duration==="number"&&Number.isFinite(videoRef.current.duration)&&videoRef.current.duration>0&&videoRef.current.duration-playbackTime<=outroSkipSeconds&&videoRef.current.duration-playbackTime>1&&<button type="button" className="skip-intro-button skip-outro-button" onClick={()=>{const video=videoRef.current;if(video&&Number.isFinite(video.duration)){video.currentTime=Math.max(0,video.duration-0.25);setPlaybackTime(video.currentTime);}}}>Skip outro <span aria-hidden="true">»</span></button>}{playerState==="playing"&&playbackTime<introSkipSeconds&&typeof videoRef.current?.duration==="number"&&Number.isFinite(videoRef.current.duration)&&videoRef.current.duration>introSkipSeconds&&<button type="button" className="skip-intro-button" onClick={()=>{const video=videoRef.current;if(video){video.currentTime=introSkipSeconds;setPlaybackTime(introSkipSeconds);}}}>Skip intro <span aria-hidden="true">»</span></button>}{(playerState==="attaching"||playerState==="waiting")&&!streamError&&<div className="player-status" role="status" aria-live="polite"><LoaderCircle className="spin" size={20}/><span>{playerState==="attaching"?"Preparing video…":"Buffering stream…"}</span></div>}{streamError&&<div className="player-failure" role="alert"><AlertCircle size={20}/><strong>Playback interrupted</strong><span>{streamError}</span><button type="button" className="btn primary" onClick={()=>void play()} disabled={resolving}>{resolving?"Retrying…":"Retry playback"}</button></div>}</div><div className="player-meta">{stream.provider||"Stream"} · {stream.quality_selected||"Auto quality"}{playerState==="playing"&&<span className="player-live-state"> · Playing</span>}</div></>:<div className="player-empty"><div className="player-play"><Play size={25} fill="currentColor"/></div><strong>Your next episode goes here</strong><span>Pick an episode, then press play.</span></div>}</div>
+      <div className="player-wrap">{stream?<><div className="player-stage"><video ref={videoRef} controls playsInline preload="metadata" className="kumori-player"/>{subtitleTracks.length>0&&<label className="subtitle-track-control"><span>SUBTITLES</span><select value={selectedSubtitleTrack} onChange={(event)=>{const id=Number(event.target.value);setSelectedSubtitleTrack(id);if(hlsRef.current){hlsRef.current.subtitleTrack=id;}else if(videoRef.current){Array.from(videoRef.current.textTracks).forEach((track,index)=>{track.mode=index===id?"showing":"disabled";});}}} aria-label="Subtitle language"><option value={-1}>Off</option>{subtitleTracks.map((track)=><option key={track.id} value={track.id}>{track.label}{track.language&&track.label.toLowerCase()!==track.language.toLowerCase()?" · "+track.language:""}</option>)}</select></label>}{playerState==="playing"&&typeof videoRef.current?.duration==="number"&&Number.isFinite(videoRef.current.duration)&&videoRef.current.duration>0&&videoRef.current.duration-playbackTime<=outroSkipSeconds&&videoRef.current.duration-playbackTime>1&&<button type="button" className="skip-intro-button skip-outro-button" onClick={()=>{const video=videoRef.current;if(video&&Number.isFinite(video.duration)){video.currentTime=Math.max(0,video.duration-0.25);setPlaybackTime(video.currentTime);}}}>Skip outro <span aria-hidden="true">»</span></button>}{playerState==="playing"&&playbackTime<introSkipSeconds&&typeof videoRef.current?.duration==="number"&&Number.isFinite(videoRef.current.duration)&&videoRef.current.duration>introSkipSeconds&&<button type="button" className="skip-intro-button" onClick={()=>{const video=videoRef.current;if(video){video.currentTime=introSkipSeconds;setPlaybackTime(introSkipSeconds);}}}>Skip intro <span aria-hidden="true">»</span></button>}{(playerState==="attaching"||playerState==="waiting")&&!streamError&&<div className="player-status" role="status" aria-live="polite"><LoaderCircle className="spin" size={20}/><span>{playerState==="attaching"?"Preparing video…":"Buffering stream…"}</span></div>}{streamError&&<div className="player-failure" role="alert"><AlertCircle size={20}/><strong>Playback interrupted</strong><span>{streamError}</span><button type="button" className="btn primary" onClick={()=>void play()} disabled={resolving}>{resolving?"Retrying…":"Retry playback"}</button></div>}</div><div className="player-meta">{stream.provider||"Stream"} · {stream.quality_selected||"Auto quality"}{playerState==="playing"&&<span className="player-live-state"> · Playing</span>}</div></>:<div className="player-empty"><div className="player-play"><Play size={25} fill="currentColor"/></div><strong>Your next episode goes here</strong><span>Pick an episode, then press play.</span></div>}</div>
     </div>
   </section>;
 }
