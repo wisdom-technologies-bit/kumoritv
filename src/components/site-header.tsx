@@ -46,10 +46,7 @@ export default function SiteHeader({ active = "discover", query = "" }: SiteHead
             onClick={() => setMenuOpen(false)}>{link.label}</Link>
         ))}
       </nav>
-      <form className="search site-search" action="/browse" role="search">
-        <Search size={16} aria-hidden="true" />
-        <input name="q" defaultValue={query} placeholder="Find your next anime…" aria-label="Search anime" />
-      </form>
+      <SearchSuggestions query={query} />
       <Link className="icon-btn account-link" href="/login" aria-label="Sign in to KumoriTV" onClick={() => setMenuOpen(false)}>
         <UserRound size={19} aria-hidden="true" />
         <span>Sign in</span>
