@@ -545,3 +545,9 @@ img,video,svg{max-width:100%}
 .resume-play{flex:0 0 auto;min-height:34px;padding:8px 12px;border-color:rgba(169,155,255,.35);background:rgba(169,155,255,.14);font-size:11px}
 .resume-play:disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:420px){.resume-progress{align-items:flex-start;flex-direction:column}.resume-play{width:100%}}
+
+
+/* Item 38 — subtitle language selector */
+.subtitle-track-control{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0 14px;color:var(--muted);font-size:9px;font-weight:700;letter-spacing:1.2px}
+.subtitle-track-control select{min-width:132px;max-width:65%;border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#10121d;color:var(--text);font:600 11px 'DM Sans';letter-spacing:0}
+.subtitle-track-control select:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
