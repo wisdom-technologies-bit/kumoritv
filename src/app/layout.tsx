@@ -3,6 +3,7 @@ import "./globals.css";
 import "./design-system.css";
 import SiteFooter from "@/components/site-footer";
 import { ToastProvider } from "@/components/toast-provider";
+import ThemeProvider from "@/components/theme-provider";
 
 export const metadata: Metadata = {
   title: { default: "KumoriTV — Find your kind of wonder", template: "%s · KumoriTV" },
@@ -18,5 +19,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><body><ToastProvider>{children}<SiteFooter /></ToastProvider></body></html>;
+  return <html lang="en"><body><ThemeProvider><ToastProvider>{children}<SiteFooter /></ToastProvider></ThemeProvider></body></html>;
 }
