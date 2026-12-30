@@ -2,6 +2,8 @@ import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
 import Discord from "next-auth/providers/discord";
 import Resend from "next-auth/providers/resend";
+import { NeonAdapter } from "@auth/neon-adapter";
+import { Pool } from "@neondatabase/serverless";
 import type { OAuthConfig } from "next-auth/providers";
 
 type AniListProfile = {
@@ -53,14 +55,12 @@ function AniList(): OAuthConfig<AniListProfile> {
   };
 }
 
+const pool = process.env.DATABASE_URL
+  ? new Pool({ connectionString: process.env.DATABASE_URL })
+  : null;
+
 export const { handlers, auth, signIn, signOut } = NextAuth({
-  adapter: process.env.DATABASE_URL
-    ? (await import("@auth/neon-adapter")).NeonAdapter(
-        (await import("@neondatabase/serverless")).Pool({
-          connectionString: process.env.DATABASE_URL
-        })
-      )
-    : undefined,
+  adapter: pool ? NeonAdapter(pool) : undefined,
   providers: [
     Google,
     Discord,
