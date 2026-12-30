@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
 
 const ANILIST_ENDPOINT = "https://graphql.anilist.co";
-
 const query = `
-query KumoriHome {
+query KumoriHome($season: MediaSeason, $year: Int) {
   trending: Page(page: 1, perPage: 12) {
     media(sort: TRENDING_DESC, type: ANIME, isAdult: false) {
       id idMal title { romaji english native } description(asHtml: false)
@@ -19,19 +18,27 @@ query KumoriHome {
     }
   }
   seasonal: Page(page: 1, perPage: 12) {
-    media(sort: POPULARITY_DESC, type: ANIME, season: WINTER, seasonYear: 2026, isAdult: false) {
+    media(sort: POPULARITY_DESC, type: ANIME, season: $season, seasonYear: $year, isAdult: false) {
       id idMal title { romaji english native } description(asHtml: false)
       coverImage { extraLarge large color } averageScore episodes format status seasonYear genres
     }
   }
 }`;
 
+function currentSeason(date: Date) {
+  const month = date.getUTCMonth() + 1;
+  if (month <= 3) return { season: "WINTER", year: date.getUTCFullYear() };
+  if (month <= 6) return { season: "SPRING", year: date.getUTCFullYear() };
+  if (month <= 9) return { season: "SUMMER", year: date.getUTCFullYear() };
+  return { season: "FALL", year: date.getUTCFullYear() };
+}
+
 export async function GET() {
   try {
     const response = await fetch(ANILIST_ENDPOINT, {
       method: "POST",
       headers: { "content-type": "application/json", accept: "application/json" },
-      body: JSON.stringify({ query }),
+      body: JSON.stringify({ query, variables: currentSeason(new Date()) }),
       next: { revalidate: 900 }
     });
     if (!response.ok) {
