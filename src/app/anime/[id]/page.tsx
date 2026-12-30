@@ -30,6 +30,7 @@ type Anime = {
   studios: { nodes: { id: number; name: string; isAnimationStudio: boolean }[] };
   tags: { id: number; name: string; rank: number; isMediaSpoiler: boolean; isGeneralSpoiler: boolean }[];
   externalLinks: { id: number; site: string; url: string; type?: string | null }[];
+  recommendations: { nodes: { mediaRecommendation: { id: number; title: { romaji: string; english?: string | null }; coverImage: { large: string; extraLarge: string }; averageScore?: number | null; format?: string | null; seasonYear?: number | null } | null }[] };
 };
 
 const ANILIST_QUERY = `query($id:Int){
@@ -42,6 +43,7 @@ const ANILIST_QUERY = `query($id:Int){
     studios(isMain:true){nodes{id name isAnimationStudio}}
     tags{ id name rank isMediaSpoiler isGeneralSpoiler }
     externalLinks{id site url type}
+    recommendations(sort:RATING_DESC,perPage:12){nodes{mediaRecommendation{id title{romaji english} coverImage{large extraLarge} averageScore format seasonYear}}}
   }
 }`;
 
@@ -139,6 +141,23 @@ export default async function AnimePage({ params }: { params: Promise<{ id: stri
         </div>
       </section>
       <EpisodeBrowser animeId={anime.id} />
+      {(() => {
+        const recommendations = anime.recommendations.nodes
+          .map((entry) => entry.mediaRecommendation)
+          .filter((item): item is NonNullable<typeof item> => Boolean(item && item.id !== anime.id))
+          .slice(0, 12);
+        return recommendations.length > 0 ? (
+          <section className="section detail-recommendations">
+            <div className="section-head"><div><div className="eyebrow">MORE TO EXPLORE</div><h2>Recommended anime</h2><p className="sub">Titles suggested by AniList based on community recommendations.</p></div></div>
+            <div className="detail-recommendation-grid">
+              {recommendations.map((item) => <Link href={`/anime/${item.id}`} className="detail-recommendation-card" key={item.id}>
+                <Image src={item.coverImage.extraLarge || item.coverImage.large} alt={item.title.english || item.title.romaji} width={240} height={340} />
+                <div className="detail-recommendation-copy"><h3>{item.title.english || item.title.romaji}</h3><p>{item.averageScore ? `★ ${(item.averageScore / 10).toFixed(1)}` : "Not rated"} · {readable(item.format)}{item.seasonYear ? ` · ${item.seasonYear}` : ""}</p></div>
+              </Link>)}
+            </div>
+          </section>
+        ) : null;
+      })()}
       <p className="meta detail-note">Catalogue metadata provided by AniList. Episode availability depends on provider coverage and regional rights.</p>
     </main>
   );
