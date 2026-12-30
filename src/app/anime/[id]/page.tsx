@@ -1,36 +1,145 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Star } from "lucide-react";
+import { Star, CalendarDays, Clock3, Heart, Users, ExternalLink } from "lucide-react";
 import SiteHeader from "@/components/site-header";
 import EpisodeBrowser from "@/components/episode-browser";
 import WatchlistButton from "@/components/watchlist-button";
 
-type Anime={id:number;title:{romaji:string;english?:string|null};description?:string|null;coverImage:{extraLarge:string;large:string};bannerImage?:string|null;averageScore?:number|null;episodes?:number|null;format?:string|null;genres:string[];seasonYear?:number|null};
+type Anime = {
+  id: number;
+  title: { romaji: string; english?: string | null; native?: string | null };
+  synonyms: string[];
+  description?: string | null;
+  coverImage: { extraLarge: string; large: string };
+  bannerImage?: string | null;
+  averageScore?: number | null;
+  meanScore?: number | null;
+  popularity?: number | null;
+  favourites?: number | null;
+  episodes?: number | null;
+  duration?: number | null;
+  format?: string | null;
+  status?: string | null;
+  source?: string | null;
+  countryOfOrigin?: string | null;
+  season?: string | null;
+  seasonYear?: number | null;
+  startDate?: { year?: number | null; month?: number | null; day?: number | null } | null;
+  endDate?: { year?: number | null; month?: number | null; day?: number | null } | null;
+  genres: string[];
+  studios: { nodes: { id: number; name: string; isAnimationStudio: boolean }[] };
+  tags: { id: number; name: string; rank: number; isMediaSpoiler: boolean; isGeneralSpoiler: boolean }[];
+  externalLinks: { id: number; site: string; url: string; type?: string | null }[];
+};
 
-export default async function AnimePage({params}:{params:Promise<{id:string}>}) {
-  const {id}=await params;
-  let anime:Anime|null=null;
-  try{
-    const query=`query($id:Int){Media(id:$id,type:ANIME,isAdult:false){id title{romaji english} description(asHtml:false) coverImage{extraLarge large} bannerImage averageScore episodes format genres seasonYear}}`;
-    const response=await fetch("https://graphql.anilist.co",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({query,variables:{id:Number(id)}}),next:{revalidate:1800}});
-    if(response.ok){const json=await response.json();anime=json.data?.Media||null;}
-  }catch{}
-  if(!anime)return <main className="shell"><Link href="/" className="meta">← Back home</Link><h1>Anime not found</h1></main>;
-  return <main className="shell">
-    <SiteHeader active="discover" />
-    <section className="glass detail-panel">
-      {anime.bannerImage&&<div className="detail-banner" style={{backgroundImage:`linear-gradient(0deg,#10121c,transparent),url(${anime.bannerImage})`}}/>}
-      <div className="detail-content">
-        <Image src={anime.coverImage.extraLarge||anime.coverImage.large} alt={anime.title.english||anime.title.romaji} width={440} height={620} className="detail-poster"/>
-        <div><div className="eyebrow">KUMORITV · ANIME GUIDE</div><h1 className="detail-title">{anime.title.english||anime.title.romaji}</h1>
-          <div className="meta"><Star size={13} style={{display:"inline",verticalAlign:"middle"}}/> {anime.averageScore?(anime.averageScore/10).toFixed(1):"Not rated"} · {anime.format||"Anime"} · {anime.episodes??"?"} episodes · {anime.seasonYear||""}</div>
-          <p className="detail-description">{anime.description?.replace(/<[^>]+>/g," ")||"No synopsis available."}</p>
-          <div className="detail-genres">{anime.genres.map(g=><span className="genre" key={g}>{g}</span>)}</div>
-          <WatchlistButton animeId={anime.id}/>
-          <p className="meta detail-note">Episode availability depends on provider coverage and regional rights.</p>
+const ANILIST_QUERY = `query($id:Int){
+  Media(id:$id,type:ANIME,isAdult:false){
+    id title{romaji english native} synonyms description(asHtml:false)
+    coverImage{extraLarge large} bannerImage
+    averageScore meanScore popularity favourites episodes duration format status source
+    countryOfOrigin season seasonYear startDate{year month day} endDate{year month day}
+    genres
+    studios(isMain:true){nodes{id name isAnimationStudio}}
+    tags{ id name rank isMediaSpoiler isGeneralSpoiler }
+    externalLinks{id site url type}
+  }
+}`;
+
+function formatDate(date: Anime["startDate"]) {
+  if (!date?.year) return null;
+  const month = date.month ? String(date.month).padStart(2, "0") : null;
+  const day = date.day ? String(date.day).padStart(2, "0") : null;
+  return [date.year, month, day].filter(Boolean).join("-");
+}
+
+function readable(value?: string | null) {
+  if (!value) return "Not listed";
+  return value.replaceAll("_", " ").toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
+export default async function AnimePage({ params }: { params: Promise<{ id: string }> }) {
+  const { id: rawId } = await params;
+  const id = Number(rawId);
+  if (!Number.isSafeInteger(id) || id < 1) {
+    return <main className="shell"><SiteHeader active="discover" /><section className="glass detail-empty"><h1>Anime not found</h1><p className="meta">That catalogue ID is not valid.</p><Link className="btn primary" href="/browse">Explore anime</Link></section></main>;
+  }
+
+  let anime: Anime | null = null;
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 9000);
+    try {
+      const response = await fetch("https://graphql.anilist.co", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ query: ANILIST_QUERY, variables: { id } }),
+        signal: controller.signal,
+        next: { revalidate: 1800 },
+      });
+      if (response.ok) {
+        const json = await response.json();
+        anime = json.data?.Media ?? null;
+      }
+    } finally {
+      clearTimeout(timeout);
+    }
+  } catch {
+    anime = null;
+  }
+
+  if (!anime) return <main className="shell"><SiteHeader active="discover" /><section className="glass detail-empty"><h1>Anime details unavailable</h1><p className="meta">We couldn’t load this title from the catalogue. Please try again shortly.</p><div className="actions"><Link className="btn primary" href="/browse">Browse anime</Link><Link className="btn" href="/">Home</Link></div></section></main>;
+
+  const title = anime.title.english || anime.title.romaji;
+  const start = formatDate(anime.startDate);
+  const end = formatDate(anime.endDate);
+  const cleanDescription = anime.description?.replace(/<[^>]*>/g, " ").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+
+  return (
+    <main className="shell">
+      <SiteHeader active="discover" />
+      <section className="glass detail-panel">
+        {anime.bannerImage && <div className="detail-banner" style={{ backgroundImage: `linear-gradient(0deg,#10121c,transparent),url(${anime.bannerImage})` }} />}
+        <div className="detail-content">
+          <Image src={anime.coverImage.extraLarge || anime.coverImage.large} alt={title} width={440} height={620} className="detail-poster" priority />
+          <div className="detail-main">
+            <div className="eyebrow">KUMORITV · ANIME GUIDE</div>
+            <h1 className="detail-title">{title}</h1>
+            {anime.title.native && <p className="detail-native-title">{anime.title.native}</p>}
+            <div className="detail-scoreline">
+              <span><Star size={14} /> {anime.averageScore ? (anime.averageScore / 10).toFixed(1) : "Not rated"}</span>
+              <span>{readable(anime.format)}</span><span>{readable(anime.status)}</span>
+            </div>
+            <p className="detail-description">{cleanDescription || "No synopsis available for this title."}</p>
+            <div className="detail-genres">{anime.genres.map((genre) => <Link className="genre" href={`/genres/${encodeURIComponent(genre.toLowerCase())}`} key={genre}>{genre}</Link>)}</div>
+            <WatchlistButton animeId={anime.id} />
+            <div className="detail-stats">
+              <div><CalendarDays size={16} /><span><b>{start || "TBA"}</b><small>Premiere{end ? ` · Ended ${end}` : ""}</small></span></div>
+              <div><Clock3 size={16} /><span><b>{anime.duration ? `${anime.duration} min` : "Unknown"}</b><small>Per episode</small></span></div>
+              <div><Users size={16} /><span><b>{anime.episodes ?? "TBA"}</b><small>Episodes</small></span></div>
+              <div><Heart size={16} /><span><b>{anime.favourites?.toLocaleString() ?? "—"}</b><small>Favourites</small></span></div>
+            </div>
+          </div>
         </div>
-      </div>
-    </section>
-    <EpisodeBrowser animeId={anime.id}/>
-  </main>;
+        <div className="detail-information">
+          <section className="detail-info-card"><h2>Series information</h2><dl>
+            <div><dt>Format</dt><dd>{readable(anime.format)}</dd></div>
+            <div><dt>Status</dt><dd>{readable(anime.status)}</dd></div>
+            <div><dt>Season</dt><dd>{anime.season ? `${readable(anime.season)} ${anime.seasonYear ?? ""}` : "Not listed"}</dd></div>
+            <div><dt>Source</dt><dd>{readable(anime.source)}</dd></div>
+            <div><dt>Origin</dt><dd>{anime.countryOfOrigin || "Not listed"}</dd></div>
+            <div><dt>Mean score</dt><dd>{anime.meanScore ? `${(anime.meanScore / 10).toFixed(1)} / 10` : "Not rated"}</dd></div>
+            <div><dt>Popularity</dt><dd>{anime.popularity?.toLocaleString() ?? "Not listed"}</dd></div>
+          </dl></section>
+          <section className="detail-info-card"><h2>Studios</h2>
+            {anime.studios.nodes.length ? <div className="detail-studio-list">{anime.studios.nodes.map((studio) => <span key={studio.id}>{studio.name}{studio.isAnimationStudio ? <small> Animation studio</small> : null}</span>)}</div> : <p className="meta">Studio information unavailable.</p>}
+          </section>
+          {anime.tags.length > 0 && <section className="detail-info-card detail-tags-card"><h2>Tags and themes</h2><div className="detail-tag-list">{anime.tags.filter((tag) => !tag.isMediaSpoiler && !tag.isGeneralSpoiler).sort((a, b) => b.rank - a.rank).slice(0, 18).map((tag) => <span key={tag.id}>{tag.name}</span>)}</div></section>}
+          {anime.synonyms.length > 0 && <section className="detail-info-card"><h2>Also known as</h2><p className="detail-synonyms">{anime.synonyms.slice(0, 8).join(" · ")}</p></section>}
+          {anime.externalLinks.length > 0 && <section className="detail-info-card"><h2>Official and reference links</h2><div className="detail-external-links">{anime.externalLinks.slice(0, 8).map((link) => <a href={link.url} key={link.id} target="_blank" rel="noopener noreferrer">{link.site}<ExternalLink size={12} /></a>)}</div></section>}
+        </div>
+      </section>
+      <EpisodeBrowser animeId={anime.id} />
+      <p className="meta detail-note">Catalogue metadata provided by AniList. Episode availability depends on provider coverage and regional rights.</p>
+    </main>
+  );
 }
