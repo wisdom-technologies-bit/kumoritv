@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { Pool } from "@neondatabase/serverless";
 import { auth, signOut } from "@/auth";
 import { SessionManager } from "@/components/session-manager";
+import AniListSync from "@/components/anilist-sync";
 
 export const dynamic = "force-dynamic";
 
@@ -125,6 +126,12 @@ export default async function AccountSettingsPage({ searchParams }: SettingsPage
           </form>
         </section>
       </div>
+
+      <section className="settings-card glass settings-security">
+        <p className="eyebrow">ANILIST</p>
+        <h2>Library synchronization</h2>
+        <AniListSync />
+      </section>
 
       <section className="settings-card glass settings-security">
         <p className="eyebrow">SECURITY</p>
