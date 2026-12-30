@@ -1,0 +1,98 @@
+import { NextRequest, NextResponse } from "next/server";
+import { Pool } from "@neondatabase/serverless";
+import { auth } from "@/auth";
+
+export const dynamic = "force-dynamic";
+
+const pool = process.env.DATABASE_URL
+  ? new Pool({ connectionString: process.env.DATABASE_URL })
+  : null;
+
+const STATUSES = ["CURRENT", "COMPLETED", "PLANNING", "PAUSED", "DROPPED"] as const;
+type WatchStatus = (typeof STATUSES)[number];
+
+function unavailable() {
+  return NextResponse.json({ error: "Database is not configured." }, { status: 503 });
+}
+
+async function currentUser() {
+  const session = await auth();
+  return session?.user?.id ?? null;
+}
+
+export async function GET(request: NextRequest) {
+  if (!pool) return unavailable();
+  const userId = await currentUser();
+  if (!userId) return NextResponse.json({ error: "Sign in to view your watchlist." }, { status: 401 });
+
+  const status = request.nextUrl.searchParams.get("status");
+  if (status && !STATUSES.includes(status as WatchStatus)) {
+    return NextResponse.json({ error: "Invalid watchlist status." }, { status: 400 });
+  }
+
+  try {
+    const result = status
+      ? await pool.query(
+          'SELECT "anilistId" AS "anilistId", status, created_at FROM watchlist WHERE "userId" = $1 AND status = $2 ORDER BY created_at DESC',
+          [userId, status]
+        )
+      : await pool.query(
+          'SELECT "anilistId" AS "anilistId", status, created_at FROM watchlist WHERE "userId" = $1 ORDER BY created_at DESC',
+          [userId]
+        );
+    return NextResponse.json({ items: result.rows }, { headers: { "Cache-Control": "private, no-store" } });
+  } catch {
+    return NextResponse.json({ error: "Could not load your watchlist." }, { status: 500 });
+  }
+}
+
+export async function POST(request: NextRequest) {
+  if (!pool) return unavailable();
+  const userId = await currentUser();
+  if (!userId) return NextResponse.json({ error: "Sign in to update your watchlist." }, { status: 401 });
+
+  let body: { anilistId?: unknown; status?: unknown };
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 });
+  }
+
+  const anilistId = Number(body.anilistId);
+  const status = body.status === undefined ? "PLANNING" : body.status;
+  if (!Number.isSafeInteger(anilistId) || anilistId < 1) {
+    return NextResponse.json({ error: "A valid AniList anime ID is required." }, { status: 400 });
+  }
+  if (typeof status !== "string" || !STATUSES.includes(status as WatchStatus)) {
+    return NextResponse.json({ error: "Invalid watchlist status." }, { status: 400 });
+  }
+
+  try {
+    const result = await pool.query(
+      'INSERT INTO watchlist ("userId", "anilistId", status) VALUES ($1, $2, $3) ON CONFLICT ("userId", "anilistId") DO UPDATE SET status = EXCLUDED.status RETURNING "anilistId" AS "anilistId", status, created_at',
+      [userId, anilistId, status]
+    );
+    return NextResponse.json({ item: result.rows[0] }, { status: 200, headers: { "Cache-Control": "private, no-store" } });
+  } catch {
+    return NextResponse.json({ error: "Could not save this anime to your watchlist." }, { status: 500 });
+  }
+}
+
+export async function DELETE(request: NextRequest) {
+  if (!pool) return unavailable();
+  const userId = await currentUser();
+  if (!userId) return NextResponse.json({ error: "Sign in to update your watchlist." }, { status: 401 });
+
+  const rawId = request.nextUrl.searchParams.get("anilistId");
+  const anilistId = Number(rawId);
+  if (!rawId || !Number.isSafeInteger(anilistId) || anilistId < 1) {
+    return NextResponse.json({ error: "A valid AniList anime ID is required." }, { status: 400 });
+  }
+
+  try {
+    await pool.query('DELETE FROM watchlist WHERE "userId" = $1 AND "anilistId" = $2', [userId, anilistId]);
+    return NextResponse.json({ success: true }, { headers: { "Cache-Control": "private, no-store" } });
+  } catch {
+    return NextResponse.json({ error: "Could not remove this anime from your watchlist." }, { status: 500 });
+  }
+}
