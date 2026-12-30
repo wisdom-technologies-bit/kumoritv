@@ -52,17 +52,18 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
     const video=videoRef.current;
     const source=stream?.proxied_master_url||stream?.master_url;
     if(!video||!source)return;
+    const activeVideo: HTMLVideoElement = video;
     let hls:import("hls.js").default|undefined;
     let cancelled=false;
     async function attach(){
-      if(video.canPlayType("application/vnd.apple.mpegurl")){video.src=source;return;}
+      if(activeVideo.canPlayType("application/vnd.apple.mpegurl")){activeVideo.src=source;return;}
       const Hls=(await import("hls.js")).default;
       if(cancelled)return;
-      if(Hls.isSupported()){hls=new Hls({enableWorker:true,backBufferLength:30});hls.loadSource(source);hls.attachMedia(video);}
+      if(Hls.isSupported()){hls=new Hls({enableWorker:true,backBufferLength:30});hls.loadSource(source);hls.attachMedia(activeVideo);}
       else setStreamError("HLS playback is not supported by this browser.");
     }
     void attach();
-    return()=>{cancelled=true;hls?.destroy();video.removeAttribute("src");video.load();};
+    return()=>{cancelled=true;hls?.destroy();activeVideo.removeAttribute("src");activeVideo.load();};
   },[stream]);
 
   const providers=Object.values(data??{}).filter(p=>(p.episodes?.[audio]?.length??0)>0).length;
