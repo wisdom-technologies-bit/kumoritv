@@ -52,7 +52,7 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 - [~] 41. Picture-in-picture support. (Added a capability-detected picture-in-picture button using the standard browser API, with enter/exit state synchronization and clear failure feedback. Unsupported browsers do not expose the control. Production build and browser/device verification remain pending.)
 - [~] 42. Playback speed controls. (Added 0.5×, 0.75×, 1×, 1.25×, 1.5×, 1.75× and 2× selection, applies the rate to the active video and again after media metadata loads, and remembers the choice in browser storage. Production build and real-stream/browser verification remain pending.)
 - [~] 43. Resume playback from saved progress. (Added browser-local continue-watching state, a Resume episode action and authenticated Neon sync for signed-in users through GET/POST/DELETE `/api/watch-progress`. Progress saves every five seconds, restores the latest episode/position, and clears on completion. Apply the updated `db/schema.sql`; production build and multi-device/live-stream verification remain pending.)
-- [ ] 44. Remember the selected audio preference.
+- [~] 44. Remember the selected audio preference. (Reconciled the existing Sub/Dub preference implementation: loads `kumoritv:preferred-audio` on mount, validates the stored value, and persists changes locally after preference initialization. Build and browser persistence/reload verification remain pending.)
 - [ ] 45. Handle expired or unavailable stream links.
 
 ## 4. Accounts and authentication
@@ -189,3 +189,5 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 
 
 - Item 42 adds a responsive in-player playback-speed selector with seven rate options. The selected rate is applied immediately and reapplied after media metadata loads; preference is persisted locally. Production build and real-stream/browser verification remain pending.
+
+- Item 44 reuses the preference persistence added with Item 28: the player restores the saved Sub/Dub selection from local storage and saves subsequent changes. This is device-local rather than cross-device synchronization; build and reload verification remain pending.
