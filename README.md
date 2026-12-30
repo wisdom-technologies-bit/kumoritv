@@ -83,3 +83,12 @@ Never commit `.env.local`, provider secrets, tokens or database connection strin
 
 The `/login` page invokes Auth.js server-side using provider ID `google` and redirects successful sign-ins to `/`. Auth.js manages the OAuth flow and session creation. Keep the client secret server-side; never use a `NEXT_PUBLIC_` variable for it.
 
+
+## Discord OAuth setup
+
+1. Create an application in the Discord Developer Portal and open its OAuth2 settings.
+2. Add `https://kumoritv.top/api/auth/callback/discord` as a redirect URI. For local development, also add `http://localhost:3000/api/auth/callback/discord`.
+3. Copy the application's Client ID to `AUTH_DISCORD_ID` and Client Secret to `AUTH_DISCORD_SECRET` in Enzonic's encrypted environment settings (and `.env.local` locally).
+4. Redeploy after changing production variables, then test the Continue with Discord flow with both a new account and an account that already exists.
+
+The `/login` page invokes the configured Auth.js `discord` provider server-side and redirects successful sign-ins to `/`. Keep the client secret server-side and never expose it through a `NEXT_PUBLIC_` variable.
