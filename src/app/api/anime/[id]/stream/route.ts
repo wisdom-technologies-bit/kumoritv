@@ -1,31 +1,134 @@
 import { NextResponse } from "next/server";
 
-const QUERY = `query($id:Int){Media(id:$id,type:ANIME,isAdult:false){idMal}}`;
+export const dynamic = "force-dynamic";
 
-export async function GET(request: Request, { params }: { params: Promise<{id:string}> }) {
-  const {id}=await params;
-  if(!/^\d+$/.test(id)) return NextResponse.json({error:"Invalid AniList ID."},{status:400});
-  const url=new URL(request.url);
-  const episode=Number(url.searchParams.get("episode"));
-  const audio=url.searchParams.get("audio")==="dub"?"dub":"sub";
-  if(!Number.isInteger(episode)||episode<1||episode>2000) return NextResponse.json({error:"A valid episode number is required."},{status:400});
-  const base=process.env.ANI_API_URL?.replace(/\/$/,"");
-  const key=process.env.ANI_API_KEY;
-  if(!base||!key) return NextResponse.json({error:"Stream service is not configured."},{status:503});
+const ANILIST_QUERY = `query($id:Int){Media(id:$id,type:ANIME,isAdult:false){id idMal}}`;
+const REQUEST_TIMEOUT_MS = 12000;
+
+type AniApiStream = {
+  master_url?: unknown;
+  proxied_master_url?: unknown;
+  provider?: unknown;
+  quality_selected?: unknown;
+  [key: string]: unknown;
+};
+
+function validStreamUrl(value: unknown): value is string {
+  if (typeof value !== "string" || value.length > 4096) return false;
   try {
-    const identity=await fetch("https://graphql.anilist.co",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({query:QUERY,variables:{id:Number(id)}}),cache:"no-store"});
-    if(!identity.ok) throw new Error("AniList lookup failed");
-    const result=await identity.json();
-    const malId=result.data?.Media?.idMal;
-    if(!malId) return NextResponse.json({error:"This title has no MAL mapping for stream lookup."},{status:404});
-    const target=new URL(`${base}/v1/streams/mal/${malId}/episode/${episode}`);
-    target.searchParams.set("audio",audio);
-    target.searchParams.set("quality","best");
-    const response=await fetch(target,{headers:{"X-API-Key":key,accept:"application/json"},cache:"no-store"});
-    const data=await response.json().catch(()=>null);
-    if(!response.ok) return NextResponse.json({error:data?.detail||data?.error||"No stream is available."},{status:response.status===404?404:502});
-    return NextResponse.json(data,{headers:{"Cache-Control":"private, no-store"}});
+    const url = new URL(value);
+    return url.protocol === "https:" && !url.username && !url.password;
   } catch {
-    return NextResponse.json({error:"Could not resolve a stream right now."},{status:502});
+    return false;
+  }
+}
+
+function errorMessage(data: unknown, fallback: string) {
+  if (!data || typeof data !== "object") return fallback;
+  const record = data as Record<string, unknown>;
+  for (const key of ["detail", "error", "message"]) {
+    const value = record[key];
+    if (typeof value === "string" && value.trim()) return value.trim().slice(0, 220);
+  }
+  return fallback;
+}
+
+async function fetchJson(url: string, init: RequestInit, timeoutMs = REQUEST_TIMEOUT_MS) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(url, { ...init, signal: controller.signal, cache: "no-store" });
+    const data: unknown = await response.json().catch(() => null);
+    return { response, data };
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  if (!/^\\d+$/.test(id) || !Number.isSafeInteger(Number(id)) || Number(id) < 1) {
+    return NextResponse.json({ error: "Invalid AniList ID." }, { status: 400 });
+  }
+
+  const requestUrl = new URL(request.url);
+  const episodeValue = requestUrl.searchParams.get("episode");
+  const episode = Number(episodeValue);
+  const audioValue = requestUrl.searchParams.get("audio") ?? "sub";
+  if (!episodeValue || !/^\\d+$/.test(episodeValue) || !Number.isSafeInteger(episode) || episode < 1 || episode > 5000) {
+    return NextResponse.json({ error: "A valid episode number is required." }, { status: 400 });
+  }
+  if (audioValue !== "sub" && audioValue !== "dub") {
+    return NextResponse.json({ error: "Audio must be either sub or dub." }, { status: 400 });
+  }
+
+  const base = process.env.ANI_API_URL?.replace(/\\/$/, "");
+  const key = process.env.ANI_API_KEY;
+  if (!base || !key) {
+    return NextResponse.json({ error: "Stream service is not configured." }, { status: 503 });
+  }
+
+  let apiBase: URL;
+  try {
+    apiBase = new URL(base);
+    if (apiBase.protocol !== "https:" && apiBase.hostname !== "localhost") throw new Error("Invalid service URL");
+  } catch {
+    return NextResponse.json({ error: "Stream service configuration is invalid." }, { status: 503 });
+  }
+
+  try {
+    const identity = await fetchJson("https://graphql.anilist.co", {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify({ query: ANILIST_QUERY, variables: { id: Number(id) } }),
+    });
+    if (!identity.response.ok) {
+      return NextResponse.json({ error: "Could not look up this anime's MAL mapping." }, { status: 502 });
+    }
+
+    const media = (identity.data as { data?: { Media?: { idMal?: number | null } } } | null)?.data?.Media;
+    const malId = media?.idMal;
+    if (!Number.isSafeInteger(malId) || !malId || malId < 1) {
+      return NextResponse.json({ error: "This title has no MAL mapping for stream lookup." }, { status: 404 });
+    }
+
+    const target = new URL(`/v1/streams/mal/${malId}/episode/${episode}`, apiBase);
+    target.searchParams.set("audio", audioValue);
+    target.searchParams.set("quality", "best");
+
+    const result = await fetchJson(target.toString(), {
+      headers: { "X-API-Key": key, accept: "application/json" },
+    });
+    if (!result.response.ok) {
+      const status = result.response.status === 404 ? 404 : result.response.status === 429 ? 429 : 502;
+      return NextResponse.json(
+        { error: errorMessage(result.data, status === 404 ? "No stream was found for this episode." : "The stream provider is temporarily unavailable.") },
+        { status, headers: { "Cache-Control": "private, no-store" } },
+      );
+    }
+
+    if (!result.data || typeof result.data !== "object" || Array.isArray(result.data)) {
+      return NextResponse.json({ error: "The stream provider returned an invalid response." }, { status: 502 });
+    }
+
+    const stream = result.data as AniApiStream;
+    const masterUrl = validStreamUrl(stream.master_url) ? stream.master_url : undefined;
+    const proxiedMasterUrl = validStreamUrl(stream.proxied_master_url) ? stream.proxied_master_url : undefined;
+    if (!masterUrl && !proxiedMasterUrl) {
+      return NextResponse.json({ error: "No secure HLS playlist was returned for this episode." }, { status: 502 });
+    }
+
+    return NextResponse.json({
+      ...(masterUrl ? { master_url: masterUrl } : {}),
+      ...(proxiedMasterUrl ? { proxied_master_url: proxiedMasterUrl } : {}),
+      provider: typeof stream.provider === "string" ? stream.provider.slice(0, 80) : "ani-api",
+      quality_selected: typeof stream.quality_selected === "string" ? stream.quality_selected.slice(0, 40) : "best",
+    }, { headers: { "Cache-Control": "private, no-store" } });
+  } catch (error) {
+    const timedOut = error instanceof Error && error.name === "AbortError";
+    return NextResponse.json(
+      { error: timedOut ? "Stream lookup timed out. Please try again." : "Could not resolve a stream right now." },
+      { status: 502, headers: { "Cache-Control": "private, no-store" } },
+    );
   }
 }
