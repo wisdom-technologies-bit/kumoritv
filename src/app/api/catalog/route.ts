@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { fetchJsonWithTimeout } from "@/lib/fetch-json-timeout";
+import { fetchJsonWithRetry } from "@/lib/fetch-json-timeout";
 
 const ANILIST_ENDPOINT = "https://graphql.anilist.co";
 const query = `
@@ -36,7 +36,7 @@ function currentSeason(date: Date) {
 
 export async function GET() {
   try {
-    const { response, data } = await fetchJsonWithTimeout(ANILIST_ENDPOINT, {
+    const { response, data } = await fetchJsonWithRetry(ANILIST_ENDPOINT, {
       method: "POST",
       headers: { "content-type": "application/json", accept: "application/json" },
       body: JSON.stringify({ query, variables: currentSeason(new Date()) }),
