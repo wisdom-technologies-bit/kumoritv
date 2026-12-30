@@ -95,3 +95,7 @@ ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS autoplay_next BOOLEAN NOT 
 -- Optional email notification preferences; security notices remain mandatory.
 ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS email_episode_updates BOOLEAN NOT NULL DEFAULT TRUE;
 ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS email_product_updates BOOLEAN NOT NULL DEFAULT FALSE;
+
+-- Subtitle appearance follows the signed-in account across devices.
+ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS subtitle_size TEXT NOT NULL DEFAULT 'medium';
+ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS subtitle_background TEXT NOT NULL DEFAULT 'dark';
