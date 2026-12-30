@@ -86,7 +86,7 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 
 ## 6. User experience and personalization
 - [~] 71. Personalized homepage. (Homepage now adapts its hero for authenticated viewers with a first-name welcome, live user-scoped Neon watchlist count, and a direct library action; signed-out visitors retain the discovery hero. Continue-watching remains integrated below the hero. Production build, live Neon count and authenticated/anonymous browser verification remain pending.)
-- [ ] 72. Continue-watching homepage rail.
+- [~] 72. Continue-watching homepage rail. (Enhanced the authenticated homepage rail with relative last-watched timestamps, a direct Recently watched history link, and tighter small-screen card sizing. Existing user-scoped progress lookup, AniList metadata mapping and /watch/[id] resume links remain in place. Production build, real progress timestamp rendering and responsive browser verification remain pending.)
 - [ ] 73. Recommended anime rail.
 - [ ] 74. Recently viewed anime rail.
 - [ ] 75. User-selected preferred genres.
