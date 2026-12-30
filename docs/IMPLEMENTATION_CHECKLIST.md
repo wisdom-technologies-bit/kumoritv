@@ -5,7 +5,7 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 **Status key:** [ ] Not verified · [x] Implemented and verified · [~] Partially implemented / needs verification
 
 ## 1. Core platform and navigation
-- [ ] 01. Finish the responsive global layout.
+- [~] 01. Finish the responsive global layout. (Responsive breakpoints and overflow/focus hardening pushed; awaiting production build and device verification.)
 - [ ] 02. Build a polished desktop navigation bar.
 - [ ] 03. Build a mobile navigation menu.
 - [ ] 04. Add a consistent footer.
@@ -124,3 +124,5 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 - Existing catalogue, detail and playback work is present in the repository, but those items remain unchecked until the relevant behaviour is verified.
 - Watchlist API and detail-page control have been pushed; items 57–58 remain unchecked until a successful build and authenticated database-backed test.
 - Start order is sequential: item 01 first, then item 02, and so on. Dependencies may be implemented together, but the tracker remains numbered.
+
+- Item 01 implementation commit: `31b5cb40d3c058370b40b114a36b1fdeb2bde84d`.
