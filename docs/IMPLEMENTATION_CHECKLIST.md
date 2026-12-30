@@ -44,7 +44,7 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 - [~] 33. Next-episode navigation. (Added a next-available-episode action that skips missing episode numbers, selects the next episode and resolves its stream directly; the action disables at the end of the available list. Production build and live playback verification remain pending.)
 - [~] 34. Previous-episode navigation. (Added a previous-available-episode action that skips missing episode numbers, selects the earlier episode and resolves its stream directly; the action disables at the beginning of the available list. Production build and live playback verification remain pending.)
 - [~] 35. Auto-play next episode. (Added an ended-event handler that advances to the next available episode, skips numbering gaps, and resolves its stream automatically. Added an accessible opt-out toggle with a browser-local preference that defaults to enabled. Production build, autoplay-policy and real-stream verification remain pending.)
-- [ ] 36. Skip-intro support.
+- [~] 36. Skip-intro support. (Added an in-player Skip intro action during playback, with a configurable 1:00–5:00 target that is remembered on the device. The control appears only while the video is before the configured point and long enough to seek there. Intro timing is user-configured rather than inferred from provider metadata. Production build and real-stream seeking verification remain pending.)
 - [ ] 37. Skip-outro support.
 - [ ] 38. Subtitle selection.
 - [ ] 39. Subtitle display and styling controls.
@@ -163,3 +163,6 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 
 
 - Item 35 adds configurable auto-play next episode. When playback ends, it advances to the next available episode and resolves the next stream; viewers can disable the behaviour with a preference persisted in browser storage. Production build, browser autoplay-policy and live-stream verification remain pending.
+
+
+- Item 36 adds a configurable in-player intro skip. Viewers can choose a 1:00–5:00 skip point; while playback is before that point and the video duration permits it, a Skip intro button seeks forward to the configured time. The setting is stored in browser-local storage. Intro timing is deliberately user-configured because the current episode API does not provide verified intro timestamps. Production build and live-stream seeking verification remain pending.
