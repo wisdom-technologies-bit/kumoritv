@@ -73,6 +73,8 @@ export async function POST(request: NextRequest) {
   if (!pool) return unavailable();
   const userId = await currentUser();
   if (!userId) return NextResponse.json({ error: "Sign in to update your watchlist." }, { status: 401 });
+  const rate = await consumeRateLimit(pool, "watchlist:" + userId, 60, 60_000);
+  if (!rate.allowed) return NextResponse.json({ error: "Too many requests. Please try again shortly." }, { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds), "Cache-Control": "no-store" } });
 
   const body = await readJsonObject(request);
   if (!body) return NextResponse.json({ error: "Request body must be a valid JSON object." }, { status: 400 });
@@ -97,6 +99,8 @@ export async function DELETE(request: NextRequest) {
   if (!pool) return unavailable();
   const userId = await currentUser();
   if (!userId) return NextResponse.json({ error: "Sign in to update your watchlist." }, { status: 401 });
+  const rate = await consumeRateLimit(pool, "watchlist:" + userId, 60, 60_000);
+  if (!rate.allowed) return NextResponse.json({ error: "Too many requests. Please try again shortly." }, { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds), "Cache-Control": "no-store" } });
 
   const rawId = request.nextUrl.searchParams.get("anilistId");
   const anilistId = Number(rawId);
