@@ -11,8 +11,8 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 - [~] 04. Add a consistent footer. (Shared responsive footer mounted in the root layout with discovery/account links; awaiting production build and route verification.)
 - [~] 05. Add loading skeletons across the site. (Root, browse and anime-detail route loading UIs added with responsive shimmer placeholders and reduced-motion support; awaiting production build and route verification.)
 - [~] 06. Add friendly error pages. (Shared retry/home error UI and route-specific boundaries added for homepage, browse and anime detail; awaiting production build and forced-error verification.)
-- [ ] 07. Add a custom 404 page.
-- [ ] 08. Add a global error boundary.
+- [~] 07. Add a custom 404 page. (Branded responsive 404 page with home and catalogue recovery links added; awaiting build and unknown-route verification.)
+- [~] 08. Add a global error boundary. (Root-level global-error.tsx added with standalone fallback UI, retry/home actions and error digest; awaiting build and forced-root-error verification.)
 - [ ] 09. Add toast notifications.
 - [ ] 10. Add a consistent dark glassmorphism design system.
 
@@ -128,6 +128,7 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 - Item 05 adds route-level loading skeletons for the homepage, browse results and anime detail pages, including reduced-motion handling; production build and route verification are pending.
 - Item 06 adds a reusable accessible error panel with retry and home actions, plus route-specific error boundaries; forced-error and production build verification are pending.
 - Item 07 adds a branded 404 page with home and browse recovery links; production build and unknown-route verification are pending.
+- Item 08 adds the root-level global error boundary, including standalone HTML/body markup, retry/home recovery and diagnostic error digest; production build and forced-root-error verification are pending.
 - Watchlist API and detail-page control have been pushed; items 57–58 remain unchecked until a successful build and authenticated database-backed test.
 - Start order is sequential: item 01 first, then item 02, and so on. Dependencies may be implemented together, but the tracker remains numbered.
 
