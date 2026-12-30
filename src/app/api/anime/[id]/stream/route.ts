@@ -55,11 +55,16 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   const episodeValue = requestUrl.searchParams.get("episode");
   const episode = Number(episodeValue);
   const audioValue = requestUrl.searchParams.get("audio") ?? "sub";
+  const qualityValue = requestUrl.searchParams.get("quality") ?? "best";
+  const allowedQualities = new Set(["best", "1080p", "720p", "480p", "360p"]);
   if (!episodeValue || !/^\d+$/.test(episodeValue) || !Number.isSafeInteger(episode) || episode < 1 || episode > 5000) {
     return NextResponse.json({ error: "A valid episode number is required." }, { status: 400 });
   }
   if (audioValue !== "sub" && audioValue !== "dub") {
     return NextResponse.json({ error: "Audio must be either sub or dub." }, { status: 400 });
+  }
+  if (!allowedQualities.has(qualityValue)) {
+    return NextResponse.json({ error: "Unsupported video quality." }, { status: 400 });
   }
 
   const base = process.env.ANI_API_URL?.replace(/\/$/, "");
@@ -94,7 +99,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 
     const target = new URL(`/v1/streams/mal/${malId}/episode/${episode}`, apiBase);
     target.searchParams.set("audio", audioValue);
-    target.searchParams.set("quality", "best");
+    target.searchParams.set("quality", qualityValue);
 
     const result = await fetchJson(target.toString(), {
       headers: { "X-API-Key": key, accept: "application/json" },
