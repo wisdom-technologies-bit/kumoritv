@@ -16,7 +16,7 @@ test("browse route loads and exposes catalogue content", async ({ page }) => {
 test("unknown routes show the branded not-found page", async ({ page }) => {
   const response = await page.goto("/this-route-should-not-exist");
   expect(response?.status()).toBe(404);
-  await expect(page.getByRole("heading", { name: /not found|lost|404/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /this page wandered off/i })).toBeVisible();
 });
 
 test("short catalogue suggestions return an empty result", async ({ request }) => {
