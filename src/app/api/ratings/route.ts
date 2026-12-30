@@ -35,6 +35,8 @@ export async function POST(request: NextRequest) {
   if (!pool) return unavailable();
   const user = await userId();
   if (!user) return NextResponse.json({ error: "Sign in to save a rating." }, { status: 401 });
+  const rate = await consumeRateLimit(pool, "ratings:" + user, 60, 60_000);
+  if (!rate.allowed) return NextResponse.json({ error: "Too many requests. Please try again shortly." }, { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds), "Cache-Control": "no-store" } });
   const body = await readJsonObject(request);
   if (!body) return NextResponse.json({ error: "Request body must be a valid JSON object." }, { status: 400 });
   const id = positiveSafeInteger(body.anilistId);
@@ -52,6 +54,8 @@ export async function DELETE(request: NextRequest) {
   if (!pool) return unavailable();
   const user = await userId();
   if (!user) return NextResponse.json({ error: "Sign in to remove a rating." }, { status: 401 });
+  const rate = await consumeRateLimit(pool, "ratings:" + user, 60, 60_000);
+  if (!rate.allowed) return NextResponse.json({ error: "Too many requests. Please try again shortly." }, { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds), "Cache-Control": "no-store" } });
   const id = validId(request.nextUrl.searchParams.get("anilistId"));
   if (!id) return NextResponse.json({ error: "A valid AniList anime ID is required." }, { status: 400 });
   try {
