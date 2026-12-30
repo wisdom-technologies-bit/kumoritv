@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import SiteFooter from "@/components/site-footer";
+import { ToastProvider } from "@/components/toast-provider";
 
 export const metadata: Metadata = {
   title: { default: "KumoriTV — Find your kind of wonder", template: "%s · KumoriTV" },
@@ -16,5 +17,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><body>{children}<SiteFooter /></body></html>;
+  return <html lang="en"><body><ToastProvider>{children}<SiteFooter /></ToastProvider></body></html>;
 }
