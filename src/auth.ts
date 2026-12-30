@@ -71,6 +71,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     })
   ],
   pages: { signIn: "/login", verifyRequest: "/login/verify" },
-  session: { strategy: "database" },
+  session: { strategy: pool ? "database" : "jwt" },
   trustHost: true
 });
