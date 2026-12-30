@@ -1,0 +1,126 @@
+# KumoriTV implementation checklist
+
+This is the source-of-truth tracker for the 100-item build plan. Check an item only after its implementation is committed and the relevant behaviour/build has been verified. A pushed commit alone is not proof of completion.
+
+**Status key:** [ ] Not verified · [x] Implemented and verified · [~] Partially implemented / needs verification
+
+## 1. Core platform and navigation
+- [ ] 01. Finish the responsive global layout.
+- [ ] 02. Build a polished desktop navigation bar.
+- [ ] 03. Build a mobile navigation menu.
+- [ ] 04. Add a consistent footer.
+- [ ] 05. Add loading skeletons across the site.
+- [ ] 06. Add friendly error pages.
+- [ ] 07. Add a custom 404 page.
+- [ ] 08. Add a global error boundary.
+- [ ] 09. Add toast notifications.
+- [ ] 10. Add a consistent dark glassmorphism design system.
+
+## 2. Anime discovery and catalogue
+- [ ] 11. Trending anime page.
+- [ ] 12. Popular anime page.
+- [ ] 13. Current-season anime page.
+- [ ] 14. Upcoming-season anime page.
+- [ ] 15. All-time top anime page.
+- [ ] 16. Recently updated anime page.
+- [ ] 17. Recently released anime page.
+- [ ] 18. Genre browsing.
+- [ ] 19. Format browsing: TV, movie, OVA and special.
+- [ ] 20. Advanced catalogue filters.
+- [ ] 21. Search suggestions.
+- [ ] 22. Search history.
+- [ ] 23. Search result pagination.
+- [ ] 24. Anime detail pages with complete AniList metadata.
+- [ ] 25. Related anime recommendations.
+
+## 3. Streaming and playback
+- [ ] 26. Finish Anivexa episode discovery integration.
+- [ ] 27. Finish ani-api stream resolution integration.
+- [ ] 28. Sub and dub selection.
+- [ ] 29. Quality selection.
+- [ ] 30. HLS playback reliability.
+- [ ] 31. Native playback fallback.
+- [ ] 32. Player loading and error states.
+- [ ] 33. Next-episode navigation.
+- [ ] 34. Previous-episode navigation.
+- [ ] 35. Auto-play next episode.
+- [ ] 36. Skip-intro support.
+- [ ] 37. Skip-outro support.
+- [ ] 38. Subtitle selection.
+- [ ] 39. Subtitle display and styling controls.
+- [ ] 40. Fullscreen support.
+- [ ] 41. Picture-in-picture support.
+- [ ] 42. Playback speed controls.
+- [ ] 43. Resume playback from saved progress.
+- [ ] 44. Remember the selected audio preference.
+- [ ] 45. Handle expired or unavailable stream links.
+
+## 4. Accounts and authentication
+- [ ] 46. Finish registration and sign-in flows.
+- [ ] 47. Google sign-in.
+- [ ] 48. Discord sign-in.
+- [ ] 49. AniList OAuth sign-in.
+- [ ] 50. Email sign-in.
+- [ ] 51. Sign-out functionality.
+- [ ] 52. Account settings page.
+- [ ] 53. User profile page.
+- [ ] 54. Profile avatar management.
+- [ ] 55. Session management.
+- [ ] 56. Protected routes and authorization checks.
+
+## 5. Personal anime library
+- [ ] 57. Add anime to a watchlist.
+- [ ] 58. Remove anime from a watchlist.
+- [ ] 59. Watching list.
+- [ ] 60. Completed list.
+- [ ] 61. Planning-to-watch list.
+- [ ] 62. On-hold list.
+- [ ] 63. Dropped list.
+- [ ] 64. Favourite anime.
+- [ ] 65. Personal ratings.
+- [ ] 66. Watchlist sorting and filtering.
+- [ ] 67. Watch progress tracking.
+- [ ] 68. Continue-watching section.
+- [ ] 69. Recently watched history.
+- [ ] 70. Synchronize supported library data with AniList.
+
+## 6. User experience and personalization
+- [ ] 71. Personalized homepage.
+- [ ] 72. Continue-watching homepage rail.
+- [ ] 73. Recommended anime rail.
+- [ ] 74. Recently viewed anime rail.
+- [ ] 75. User-selected preferred genres.
+- [ ] 76. User-selected preferred audio language.
+- [ ] 77. Theme preferences.
+- [ ] 78. Playback preferences.
+- [ ] 79. Notification preferences.
+- [ ] 80. Remember user preferences across devices.
+
+## 7. Database, APIs and reliability
+- [ ] 81. Review and finalize Neon database schema.
+- [ ] 82. Add database migrations.
+- [ ] 83. Add indexes for frequently queried data.
+- [ ] 84. Add proper API validation.
+- [ ] 85. Add API rate limiting.
+- [ ] 86. Add consistent API error responses.
+- [ ] 87. Add external-service timeouts.
+- [ ] 88. Add safe retry and fallback behaviour.
+- [ ] 89. Add caching for AniList metadata.
+- [ ] 90. Add health checks for connected services.
+
+## 8. Security, testing and launch quality
+- [ ] 91. Audit authentication and session security.
+- [ ] 92. Ensure API keys remain server-side.
+- [ ] 93. Add CSRF and request-origin protections where applicable.
+- [ ] 94. Validate and sanitize user-provided data.
+- [ ] 95. Add automated unit tests.
+- [ ] 96. Add API integration tests.
+- [ ] 97. Add end-to-end tests for key user journeys.
+- [ ] 98. Improve accessibility and keyboard navigation.
+- [ ] 99. Test mobile, tablet and desktop layouts.
+- [ ] 100. Complete production launch checks, monitoring and documentation.
+
+## Progress notes
+- Existing catalogue, detail and playback work is present in the repository, but those items remain unchecked until the relevant behaviour is verified.
+- Watchlist API and detail-page control have been pushed; items 57–58 remain unchecked until a successful build and authenticated database-backed test.
+- Start order is sequential: item 01 first, then item 02, and so on. Dependencies may be implemented together, but the tracker remains numbered.
