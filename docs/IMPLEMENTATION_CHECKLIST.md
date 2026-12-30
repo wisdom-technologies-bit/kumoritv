@@ -85,7 +85,7 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 - [~] 70. Synchronize supported library data with AniList. (Added an authenticated, same-origin protected POST endpoint that reads the signed-in user's stored AniList OAuth token from Auth.js accounts, then pushes up to 500 user-scoped KumoriTV watchlist entries and their supported statuses to AniList using SaveMediaListEntry. Added settings UI with progress, counts and partial-failure reporting. This is intentionally one-way KumoriTV-to-AniList; it does not import AniList-only entries or overwrite KumoriTV from AniList. Requires a valid, unexpired AniList OAuth connection. Production build, OAuth-token persistence and live AniList account verification remain pending.)
 
 ## 6. User experience and personalization
-- [ ] 71. Personalized homepage.
+- [~] 71. Personalized homepage. (Homepage now adapts its hero for authenticated viewers with a first-name welcome, live user-scoped Neon watchlist count, and a direct library action; signed-out visitors retain the discovery hero. Continue-watching remains integrated below the hero. Production build, live Neon count and authenticated/anonymous browser verification remain pending.)
 - [ ] 72. Continue-watching homepage rail.
 - [ ] 73. Recommended anime rail.
 - [ ] 74. Recently viewed anime rail.
