@@ -48,7 +48,7 @@ describe("API validation helpers", () => {
   });
 
   it("normalizes and bounds user-provided strings", () => {
-    assert.equal(boundedString("  hello\\n   world  ", 1, 20), "hello world");
+    assert.equal(boundedString("  hello\n   world  ", 1, 20), "hello world");
     assert.equal(boundedString("x", 2, 10), null);
     assert.equal(boundedString("toolong", 1, 3), null);
     assert.equal(boundedString(42, 1, 3), null);
@@ -56,7 +56,7 @@ describe("API validation helpers", () => {
   });
 
   it("sanitizes provider text and omits empty or non-string values", () => {
-    assert.equal(safePlainText(" Episode\\n  One ", 30), "Episode One");
+    assert.equal(safePlainText(" Episode\n  One ", 30), "Episode One");
     assert.equal(safePlainText("abcdef", 3), "abc");
     assert.equal(safePlainText("  ", 10), undefined);
     assert.equal(safePlainText({ text: "x" }, 10), undefined);
