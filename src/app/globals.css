@@ -534,3 +534,6 @@ img,video,svg{max-width:100%}
 .skip-intro-button:hover{background:rgba(239,164,197,.2)}
 .skip-intro-button:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
 @media(max-width:480px){.skip-intro-button{right:10px;bottom:48px;padding:8px 12px;font-size:11px}}
+
+.skip-outro-button{border-color:rgba(169,155,255,.65);background:rgba(25,20,45,.92)}
+.skip-outro-button:hover{background:rgba(169,155,255,.22)}
