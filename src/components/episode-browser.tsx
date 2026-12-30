@@ -191,9 +191,22 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
         const response=await fetch("/api/preferences",{cache:"no-store"});
         if(response.ok){
           const data=await response.json();
-          if(!cancelled&&(data.preferredAudio==="sub"||data.preferredAudio==="dub")){
-            setAudio(data.preferredAudio);
-            try{window.localStorage.setItem("kumoritv:preferred-audio",data.preferredAudio);}catch{}
+          if(!cancelled){
+            if(data.preferredAudio==="sub"||data.preferredAudio==="dub"){
+              setAudio(data.preferredAudio);
+              try{window.localStorage.setItem("kumoritv:preferred-audio",data.preferredAudio);}catch{}
+            }
+            if(["auto","1080p","720p","480p","360p"].includes(data.preferredQuality)){
+              setQuality(data.preferredQuality==="auto"?"best":data.preferredQuality);
+            }
+            if([0.5,0.75,1,1.25,1.5,1.75,2].includes(data.playbackSpeed)){
+              setPlaybackSpeed(data.playbackSpeed);
+              try{window.localStorage.setItem("kumoritv:playback-speed",String(data.playbackSpeed));}catch{}
+            }
+            if(typeof data.autoPlayNext==="boolean"){
+              setAutoPlayNext(data.autoPlayNext);
+              autoPlayNextRef.current=data.autoPlayNext;
+            }
           }
         }
       }catch{
