@@ -22,6 +22,7 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
   const [autoPlayNext,setAutoPlayNext]=useState(true);
   const [autoPlayPreferenceReady,setAutoPlayPreferenceReady]=useState(false);
   const [introSkipSeconds,setIntroSkipSeconds]=useState(90);
+  const [outroSkipSeconds,setOutroSkipSeconds]=useState(60);
   const [playbackTime,setPlaybackTime]=useState(0);
   const nextEpisodeRef=useRef<number|undefined>(undefined);
   const autoPlayNextRef=useRef(true);
@@ -69,6 +70,23 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
       setAutoPlayPreferenceReady(true);
     }
   },[]);
+
+  useEffect(()=>{
+    try{
+      const saved=Number(window.localStorage.getItem("kumoritv:outro-skip-seconds"));
+      if(Number.isFinite(saved)&&saved>=15&&saved<=240)setOutroSkipSeconds(saved);
+    }catch{
+      // Outro skip remains configurable for this session.
+    }
+  },[]);
+
+  useEffect(()=>{
+    try{
+      window.localStorage.setItem("kumoritv:outro-skip-seconds",String(outroSkipSeconds));
+    }catch{
+      // Storage may be unavailable in private browsing.
+    }
+  },[outroSkipSeconds]);
 
   useEffect(()=>{
     if(!autoPlayPreferenceReady)return;
@@ -236,11 +254,12 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
         </div>
         {loading?<p className="watch-message"><LoaderCircle className="spin" size={16}/> Finding episodes…</p>:error?<p className="watch-error"><AlertCircle size={16}/>{error}</p>:<><p className="watch-caption">{providers} source providers · {episodes.length} episodes listed</p>{availableProviders.length>0&&<div className="episode-sources" aria-label={`Available ${audio} sources`}>{availableProviders.map(([name,provider])=><span key={name} title={provider.meta?.title||name}>{providerLabel(name)} · {provider.episodes?.[audio]?.length??0}</span>)}</div>}{episodes.length?<div className="episode-grid">{episodes.map(n=><button key={n} className={episode===n?"episode-button selected":"episode-button"} onClick={()=>{setEpisode(n);setStream(null);}}>{n}</button>)}</div>:<p className="watch-message">No {audio} episodes found for this title.</p>}</>}
         <label className="intro-skip-setting"><span>SKIP INTRO AT</span><select value={introSkipSeconds} onChange={(event)=>setIntroSkipSeconds(Number(event.target.value))} aria-label="Intro skip position"><option value={60}>1:00</option><option value={75}>1:15</option><option value={90}>1:30</option><option value={105}>1:45</option><option value={120}>2:00</option><option value={150}>2:30</option><option value={180}>3:00</option><option value={240}>4:00</option><option value={300}>5:00</option></select></label>
+        <label className="intro-skip-setting"><span>SKIP OUTRO WHEN LEFT</span><select value={outroSkipSeconds} onChange={(event)=>setOutroSkipSeconds(Number(event.target.value))} aria-label="Outro skip threshold"><option value={30}>0:30</option><option value={45}>0:45</option><option value={60}>1:00</option><option value={75}>1:15</option><option value={90}>1:30</option><option value={120}>2:00</option><option value={150}>2:30</option><option value={180}>3:00</option><option value={240}>4:00</option></select></label>
         <label className="autoplay-toggle"><input type="checkbox" checked={autoPlayNext} onChange={(event)=>setAutoPlayNext(event.target.checked)}/><span>Auto-play next episode</span></label>
         <div className="watch-actions"><button type="button" className="btn watch-previous" disabled={resolving||!previousEpisode} onClick={()=>{if(previousEpisode){setEpisode(previousEpisode);void play(previousEpisode);}}} aria-label={previousEpisode?`Play previous episode, episode ${previousEpisode}`:"No previous episode available"}><span aria-hidden="true">←</span> Previous episode</button><button className="btn primary watch-play" disabled={resolving||loading||!episodes.includes(episode)} onClick={()=>void play()}>{resolving?<LoaderCircle className="spin" size={15}/>:<Play size={15} fill="currentColor"/>}{resolving?"Finding a stream…":`Play episode ${episode}`}</button><button type="button" className="btn watch-next" disabled={resolving||!nextEpisode} onClick={()=>{if(nextEpisode){setEpisode(nextEpisode);void play(nextEpisode);}}} aria-label={nextEpisode?`Play next episode, episode ${nextEpisode}`:"No next episode available"}>Next episode <span aria-hidden="true">→</span></button></div>
         {streamError&&<p className="watch-error"><AlertCircle size={16}/>{streamError}</p>}
       </div>
-      <div className="player-wrap">{stream?<><div className="player-stage"><video ref={videoRef} controls playsInline preload="metadata" className="kumori-player"/>{playerState==="playing"&&playbackTime<introSkipSeconds&&typeof videoRef.current?.duration==="number"&&Number.isFinite(videoRef.current.duration)&&videoRef.current.duration>introSkipSeconds&&<button type="button" className="skip-intro-button" onClick={()=>{const video=videoRef.current;if(video){video.currentTime=introSkipSeconds;setPlaybackTime(introSkipSeconds);}}}>Skip intro <span aria-hidden="true">»</span></button>}{(playerState==="attaching"||playerState==="waiting")&&!streamError&&<div className="player-status" role="status" aria-live="polite"><LoaderCircle className="spin" size={20}/><span>{playerState==="attaching"?"Preparing video…":"Buffering stream…"}</span></div>}{streamError&&<div className="player-failure" role="alert"><AlertCircle size={20}/><strong>Playback interrupted</strong><span>{streamError}</span><button type="button" className="btn primary" onClick={()=>void play()} disabled={resolving}>{resolving?"Retrying…":"Retry playback"}</button></div>}</div><div className="player-meta">{stream.provider||"Stream"} · {stream.quality_selected||"Auto quality"}{playerState==="playing"&&<span className="player-live-state"> · Playing</span>}</div></>:<div className="player-empty"><div className="player-play"><Play size={25} fill="currentColor"/></div><strong>Your next episode goes here</strong><span>Pick an episode, then press play.</span></div>}</div>
+      <div className="player-wrap">{stream?<><div className="player-stage"><video ref={videoRef} controls playsInline preload="metadata" className="kumori-player"/>{playerState==="playing"&&typeof videoRef.current?.duration==="number"&&Number.isFinite(videoRef.current.duration)&&videoRef.current.duration>0&&videoRef.current.duration-playbackTime<=outroSkipSeconds&&videoRef.current.duration-playbackTime>1&&<button type="button" className="skip-intro-button skip-outro-button" onClick={()=>{const video=videoRef.current;if(video&&Number.isFinite(video.duration)){video.currentTime=Math.max(0,video.duration-0.25);setPlaybackTime(video.currentTime);}}}>Skip outro <span aria-hidden="true">»</span></button>}{playerState==="playing"&&playbackTime<introSkipSeconds&&typeof videoRef.current?.duration==="number"&&Number.isFinite(videoRef.current.duration)&&videoRef.current.duration>introSkipSeconds&&<button type="button" className="skip-intro-button" onClick={()=>{const video=videoRef.current;if(video){video.currentTime=introSkipSeconds;setPlaybackTime(introSkipSeconds);}}}>Skip intro <span aria-hidden="true">»</span></button>}{(playerState==="attaching"||playerState==="waiting")&&!streamError&&<div className="player-status" role="status" aria-live="polite"><LoaderCircle className="spin" size={20}/><span>{playerState==="attaching"?"Preparing video…":"Buffering stream…"}</span></div>}{streamError&&<div className="player-failure" role="alert"><AlertCircle size={20}/><strong>Playback interrupted</strong><span>{streamError}</span><button type="button" className="btn primary" onClick={()=>void play()} disabled={resolving}>{resolving?"Retrying…":"Retry playback"}</button></div>}</div><div className="player-meta">{stream.provider||"Stream"} · {stream.quality_selected||"Auto quality"}{playerState==="playing"&&<span className="player-live-state"> · Playing</span>}</div></>:<div className="player-empty"><div className="player-play"><Play size={25} fill="currentColor"/></div><strong>Your next episode goes here</strong><span>Pick an episode, then press play.</span></div>}</div>
     </div>
   </section>;
 }
