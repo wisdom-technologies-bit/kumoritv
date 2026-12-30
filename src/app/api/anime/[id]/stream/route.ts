@@ -105,9 +105,18 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
       headers: { "X-API-Key": key, accept: "application/json" },
     });
     if (!result.response.ok) {
-      const status = result.response.status === 404 ? 404 : result.response.status === 429 ? 429 : 502;
+      const upstreamStatus = result.response.status;
+      const expired = upstreamStatus === 401 || upstreamStatus === 403 || upstreamStatus === 410;
+      const status = upstreamStatus === 404 ? 404 : expired ? 410 : upstreamStatus === 429 ? 429 : 502;
+      const message = expired
+        ? "The stream link has expired or is no longer accessible. Refresh the stream to get a new link."
+        : status === 404
+          ? "No stream was found for this episode."
+          : status === 429
+            ? "The stream provider is receiving too many requests. Please wait and try again."
+            : "The stream provider is temporarily unavailable.";
       return NextResponse.json(
-        { error: errorMessage(result.data, status === 404 ? "No stream was found for this episode." : "The stream provider is temporarily unavailable.") },
+        { error: message },
         { status, headers: { "Cache-Control": "private, no-store" } },
       );
     }
