@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./design-system.css";
 import SiteFooter from "@/components/site-footer";
 import { ToastProvider } from "@/components/toast-provider";
 
