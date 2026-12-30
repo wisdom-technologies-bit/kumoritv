@@ -45,7 +45,7 @@ export default function FavoritesList() {
   async function remove(id: number) {
     setBusyId(id);
     try {
-      const response = await fetch(`/api/watchlist?anilistId=${id}`, { method: "DELETE" });
+      const response = await fetch(`/api/favorites?anilistId=${id}`, { method: "DELETE" });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Could not remove anime.");
       setEntries((current) => current.filter((entry) => entry.anilistId !== id));
