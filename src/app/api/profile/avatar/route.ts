@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Pool } from "@neondatabase/serverless";
 import { auth } from "@/auth";
+import { isSameOriginMutation } from "@/lib/api-auth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -23,6 +24,7 @@ async function currentUserId() {
 }
 
 export async function PATCH(request: NextRequest) {
+  if (!isSameOriginMutation(request)) return NextResponse.json({ error: "Request origin rejected." }, { status: 403 });
   if (!pool) return NextResponse.json({ error: "Avatar storage is unavailable until Neon is configured." }, { status: 503 });
   const userId = await currentUserId();
   if (!userId) return NextResponse.json({ error: "Sign in to update your avatar." }, { status: 401 });
@@ -61,7 +63,8 @@ export async function PATCH(request: NextRequest) {
   }
 }
 
-export async function DELETE() {
+export async function DELETE(request: NextRequest) {
+  if (!isSameOriginMutation(request)) return NextResponse.json({ error: "Request origin rejected." }, { status: 403 });
   if (!pool) return NextResponse.json({ error: "Avatar storage is unavailable until Neon is configured." }, { status: 503 });
   const userId = await currentUserId();
   if (!userId) return NextResponse.json({ error: "Sign in to update your avatar." }, { status: 401 });
