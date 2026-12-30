@@ -524,3 +524,13 @@ img,video,svg{max-width:100%}
 .autoplay-toggle{display:flex;align-items:center;gap:9px;margin:0 0 12px;color:#d5d2df;font-size:11px;cursor:pointer;user-select:none}
 .autoplay-toggle input{width:16px;height:16px;margin:0;accent-color:var(--pink);cursor:pointer}
 .autoplay-toggle input:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+
+
+/* Item 36 — configurable in-player intro skip */
+.intro-skip-setting{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;color:var(--muted);font-size:9px;font-weight:700;letter-spacing:1.3px}
+.intro-skip-setting select{min-width:90px;border:1px solid var(--line);border-radius:9px;padding:7px 10px;background:#10121d;color:var(--text);font:600 11px 'DM Sans'}
+.intro-skip-setting select:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+.skip-intro-button{position:absolute;right:16px;bottom:58px;z-index:2;display:inline-flex;align-items:center;gap:9px;border:1px solid rgba(239,164,197,.55);border-radius:999px;padding:10px 16px;background:rgba(12,12,20,.9);color:#fff;font:700 12px 'DM Sans';box-shadow:0 8px 24px #0008;cursor:pointer;backdrop-filter:blur(10px)}
+.skip-intro-button:hover{background:rgba(239,164,197,.2)}
+.skip-intro-button:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+@media(max-width:480px){.skip-intro-button{right:10px;bottom:48px;padding:8px 12px;font-size:11px}}
