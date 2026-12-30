@@ -43,6 +43,7 @@ function AniList(): OAuthConfig<AniListProfile> {
     userinfo: {
       url: "https://graphql.anilist.co",
       async request({ tokens }: { tokens: { access_token?: string } }) {
+        if (!tokens.access_token) throw new Error("AniList access token is missing");
         const response = await fetch("https://graphql.anilist.co", {
           method: "POST",
           headers: {
@@ -52,11 +53,16 @@ function AniList(): OAuthConfig<AniListProfile> {
           body: JSON.stringify({
             query: "query { Viewer { id name avatar { large medium } } }"
           }),
-          cache: "no-store"
+          cache: "no-store",
+          signal: AbortSignal.timeout(10000)
         });
         if (!response.ok) throw new Error("AniList profile lookup failed");
-        const json = await response.json();
-        return json.data.Viewer as AniListProfile;
+        const json: { data?: { Viewer?: AniListProfile | null }; errors?: unknown[] } = await response.json();
+        const viewer = json.data?.Viewer;
+        if (json.errors?.length || !viewer || !Number.isInteger(viewer.id) || !viewer.name) {
+          throw new Error("AniList returned an invalid profile");
+        }
+        return viewer;
       }
     },
     profile(profile) {
