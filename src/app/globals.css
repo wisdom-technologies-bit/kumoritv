@@ -398,3 +398,13 @@ img,video,svg{max-width:100%}
 .suggestion-all{display:block;margin-top:5px;padding:10px;border-top:1px solid rgba(255,255,255,.08);font-size:.78rem;color:var(--pink);text-decoration:none}
 .suggestion-all:hover{text-decoration:underline}
 @media(max-width:600px){.suggestion-panel{left:auto;right:0;width:min(360px,calc(100vw - 24px))}}
+
+
+/* Recent search history */
+.history-heading{display:flex;align-items:center;justify-content:space-between;padding:7px 8px 9px;color:var(--text);font-size:.78rem}
+.history-heading button{border:0;background:transparent;color:var(--pink);font:inherit;cursor:pointer}
+.history-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 5px 2px 9px;border-radius:9px}
+.history-item:hover{background:rgba(255,255,255,.07)}
+.history-item>a{flex:1;min-width:0;padding:7px 0;color:var(--text);font-size:.8rem;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.history-item>button{display:grid;place-items:center;width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:var(--muted);cursor:pointer}
+.history-item>button:hover,.history-item>button:focus-visible{background:rgba(255,255,255,.1);color:var(--text);outline:none}
