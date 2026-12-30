@@ -34,3 +34,17 @@ export function enumValue<const T extends readonly string[]>(value: unknown, all
     ? value as T[number]
     : null;
 }
+
+/** Validate a bounded string and normalize whitespace/control characters. */
+export function boundedString(value: unknown, minLength: number, maxLength: number): string | null {
+  if (typeof value !== "string") return null;
+  const normalized = value.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim();
+  return normalized.length >= minLength && normalized.length <= maxLength ? normalized : null;
+}
+
+/** Plain-text normalization for untrusted provider labels and messages. */
+export function safePlainText(value: unknown, maxLength: number): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const normalized = value.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim();
+  return normalized ? normalized.slice(0, maxLength) : undefined;
+}
