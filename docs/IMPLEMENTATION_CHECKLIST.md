@@ -41,7 +41,7 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 - [~] 30. HLS playback reliability. (Added bounded HLS.js network retry and media recovery, tuned manifest/level/fragment request timeouts and retry limits, added native playback error reporting, guarded asynchronous engine startup, and cleaned up listeners/player resources on source changes. Production build and real-stream fault testing remain pending.)
 - [~] 31. Native playback fallback. (Expanded native HLS capability detection across common MIME types, prefers browser-native HLS when available, and handles HLS.js dynamic-import failure and unsupported-engine cases with clear fallback errors. Production build and device/browser playback verification remain pending.)
 - [~] 32. Player loading and error states. (Added distinct stream-attachment and buffering feedback, native video event-driven ready/playing states, accessible status/error announcements and an in-player retry action. Production build and real-stream/browser verification remain pending.)
-- [ ] 33. Next-episode navigation.
+- [~] 33. Next-episode navigation. (Added a next-available-episode action that skips missing episode numbers, selects the next episode and resolves its stream directly; the action disables at the end of the available list. Production build and live playback verification remain pending.)
 - [ ] 34. Previous-episode navigation.
 - [ ] 35. Auto-play next episode.
 - [ ] 36. Skip-intro support.
@@ -154,3 +154,6 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 
 
 - Item 32 adds explicit player attaching/buffering/playing states, native media event listeners with cleanup, accessible playback failure feedback and an in-player retry action. Production build and browser/device playback verification remain pending.
+
+
+- Item 33 adds next-episode navigation based on the sorted available episode list. It skips gaps, updates the selected episode and resolves the next stream in one action; production build and real-stream verification remain pending.
