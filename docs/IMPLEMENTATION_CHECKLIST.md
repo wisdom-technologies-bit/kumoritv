@@ -109,7 +109,7 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 - [~] 90. Add health checks for connected services. (Expanded `/api/health` with bounded-time probes for Neon, AniList GraphQL and the configured Anivexa host; reports per-service status/latency and returns 503 when required dependencies are unhealthy. Optional ani-cli probing requires an explicitly configured `ANI_API_HEALTH_URL` because its deployment health contract is not confirmed. Runtime and CI verification remain pending.)
 
 ## 8. Security, testing and launch quality
-- [ ] 91. Audit authentication and session security.
+- [~] 91. Audit authentication and session security. (Reviewed Auth.js provider configuration, AniList OAuth state validation, same-origin mutation guards and user-scoped session revocation. Added a 10-second timeout to AniList OAuth token exchange and made the 30-day session lifetime / 24-hour database-session update interval explicit. Production cookie, OAuth callback and revocation tests remain pending.)
 - [ ] 92. Ensure API keys remain server-side.
 - [ ] 93. Add CSRF and request-origin protections where applicable.
 - [ ] 94. Validate and sanitize user-provided data.
