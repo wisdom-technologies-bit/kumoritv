@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
+import WatchlistControls from "@/components/watchlist-controls";
 import { useCallback, useEffect, useState } from "react";
 
 type Entry = { anilistId: number; status: string; created_at?: string };
@@ -60,10 +60,6 @@ export default function WatchingList() {
     {loading && <p className="empty" role="status">Loading your watching list…</p>}
     {error && <p className="error" role="alert">{error}</p>}
     {!loading && !error && entries.length === 0 && <div className="glass watchlist-empty"><h2>Your watching list is empty</h2><p className="sub">When you start an anime, set its watchlist status to Currently watching and it will appear here.</p><Link className="btn primary" href="/browse">Explore anime</Link></div>}
-    <div className="watchlist-grid">{anime.map((item) => <article className="watchlist-card glass" key={item.id}>
-      <Link href={`/anime/${item.id}`}><Image src={item.coverImage.extraLarge || item.coverImage.large} alt={item.title.english || item.title.romaji} width={360} height={510} className="watchlist-poster" /><h2>{item.title.english || item.title.romaji}</h2></Link>
-      <p className="meta">{item.format || "Anime"}{item.episodes ? ` · ${item.episodes} episodes` : ""}{item.averageScore ? ` · ${(item.averageScore / 10).toFixed(1)}/10` : ""}</p>
-      <div className="watchlist-card-actions"><Link className="btn primary" href={`/anime/${item.id}`}>Continue watching</Link><button className="btn" type="button" disabled={busyId === item.id} onClick={() => void remove(item.id)}>{busyId === item.id ? "Removing…" : "Remove"}</button></div>
-    </article>)}</div>
+    <WatchlistControls anime={anime} entries={entries} onRemove={(id) => void remove(id)} actionLabel="Continue watching" />
   </section>;
 }
