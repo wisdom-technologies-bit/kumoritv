@@ -48,6 +48,7 @@ CREATE TABLE IF NOT EXISTS watch_progress (
   "anilistId" INTEGER NOT NULL,
   episode INTEGER NOT NULL DEFAULT 1,
   progress_seconds INTEGER NOT NULL DEFAULT 0,
+  progress_updated_at BIGINT NOT NULL DEFAULT 0,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   UNIQUE("userId", "anilistId")
 );
@@ -57,4 +58,5 @@ CREATE TABLE IF NOT EXISTS user_preferences (
   preferred_quality TEXT NOT NULL DEFAULT 'auto',
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+ALTER TABLE watch_progress ADD COLUMN IF NOT EXISTS progress_updated_at BIGINT NOT NULL DEFAULT 0;
 CREATE INDEX IF NOT EXISTS watch_progress_user_updated_idx ON watch_progress("userId", updated_at DESC);
