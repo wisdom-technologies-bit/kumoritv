@@ -47,7 +47,7 @@ async function fetchJson(url: string, init: RequestInit, timeoutMs = REQUEST_TIM
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  if (!/^\\d+$/.test(id) || !Number.isSafeInteger(Number(id)) || Number(id) < 1) {
+  if (!/^\d+$/.test(id) || !Number.isSafeInteger(Number(id)) || Number(id) < 1) {
     return NextResponse.json({ error: "Invalid AniList ID." }, { status: 400 });
   }
 
@@ -55,14 +55,14 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   const episodeValue = requestUrl.searchParams.get("episode");
   const episode = Number(episodeValue);
   const audioValue = requestUrl.searchParams.get("audio") ?? "sub";
-  if (!episodeValue || !/^\\d+$/.test(episodeValue) || !Number.isSafeInteger(episode) || episode < 1 || episode > 5000) {
+  if (!episodeValue || !/^\d+$/.test(episodeValue) || !Number.isSafeInteger(episode) || episode < 1 || episode > 5000) {
     return NextResponse.json({ error: "A valid episode number is required." }, { status: 400 });
   }
   if (audioValue !== "sub" && audioValue !== "dub") {
     return NextResponse.json({ error: "Audio must be either sub or dub." }, { status: 400 });
   }
 
-  const base = process.env.ANI_API_URL?.replace(/\\/$/, "");
+  const base = process.env.ANI_API_URL?.replace(/\/$/, "");
   const key = process.env.ANI_API_KEY;
   if (!base || !key) {
     return NextResponse.json({ error: "Stream service is not configured." }, { status: 503 });
