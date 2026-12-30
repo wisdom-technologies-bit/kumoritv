@@ -1,0 +1,22 @@
+name: Deploy KumoriTV to Enzonic
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to Enzonic
+        id: enzonic
+        uses: enzonic/deploy-action@v1
+        with:
+          token: ${{ secrets.ENZONIC_TOKEN }}
+          project: kumoritv
+      - name: Show deployment URL
+        run: echo "Deployment URL: ${{ steps.enzonic.outputs.url }}"
