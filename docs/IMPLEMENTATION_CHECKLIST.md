@@ -90,7 +90,7 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 - [~] 73. Recommended anime rail. (Added a signed-in homepage rail based on the user's six most recently watched titles, deduplicated AniList community recommendations, and responsive poster cards linking to anime details. Requires production build and authenticated live-data verification.)
 - [~] 74. Recently viewed anime rail. (Added an authenticated homepage rail ordered by the user's latest saved playback activity, resolving AniList titles/posters and preserving the history order. Includes a link to full watch history; production build and authenticated live-data verification remain pending.)
 - [~] 75. User-selected preferred genres. (Added 18 selectable AniList genres to account settings, server-side allowlist validation, persistence in user_preferences.preferred_genres, and responsive checkbox styling. Apply the updated db/schema.sql migration; build and save/load verification remain pending.)
-- [ ] 76. User-selected preferred audio language.
+- [~] 76. User-selected preferred audio language. (Connected the saved account-level sub/dub preference to the watch player through an authenticated, user-scoped preferences endpoint. The player loads the account preference before stream selection and keeps browser-local fallback for signed-out/offline use. Build and cross-device verification remain pending.)
 - [ ] 77. Theme preferences.
 - [ ] 78. Playback preferences.
 - [ ] 79. Notification preferences.
