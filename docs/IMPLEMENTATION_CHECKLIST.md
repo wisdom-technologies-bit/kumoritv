@@ -36,7 +36,7 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 ## 3. Streaming and playback
 - [~] 26. Finish Anivexa episode discovery integration. (Confirmed the Anivexa episode response contract and added server-side normalization for provider metadata, sub/dub episode arrays, filler/title/IDs and provider errors; validated provider filtering, AniList ID checks and a 12-second upstream timeout. Episode UI now shows per-provider audio-track coverage. Awaiting build and live API verification.)
 - [~] 27. Finish ani-api stream resolution integration. (Hardened the MAL-ID lookup and ani-api stream request with strict ID/audio validation, 12-second upstream timeouts, private/no-store responses, safe upstream error mapping, server-only API-key forwarding and HTTPS playlist URL validation. Production build and live ani-api contract verification remain pending.)
-- [ ] 28. Sub and dub selection.
+- [~] 28. Sub and dub selection. (Added explicit Japanese/Sub and English/Dub controls with accessible pressed states, persisted the selected audio track in browser-local storage, and made track changes clear stale stream/error state. The chosen track is passed to the server stream resolver; production build and live playback verification remain pending.)
 - [ ] 29. Quality selection.
 - [ ] 30. HLS playback reliability.
 - [ ] 31. Native playback fallback.
@@ -143,3 +143,5 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 - Item 26 normalizes Anivexa episode discovery into a stable provider/sub/dub shape, filters supported provider slugs, handles provider-level failures and shows source coverage in the episode browser; production build and live endpoint verification are pending.
 
 - Item 27 hardens the server-side ani-api resolver: validates IDs/audio, bounds upstream calls, keeps the API key private, maps upstream failures safely and returns only secure HLS URLs. README documents the endpoint contract; production build and live provider verification are pending.
+
+- Item 28 adds accessible Sub/Dub selection, remembers the audio preference on the current device, and ensures a changed selection invalidates the previous stream before resolving the requested audio track. Build and live playback checks are pending.
