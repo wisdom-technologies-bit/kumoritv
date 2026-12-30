@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { fetchJsonWithTimeout } from "@/lib/fetch-json-timeout";
 
 const ANILIST_ENDPOINT = "https://graphql.anilist.co";
 const query = `
@@ -35,17 +36,16 @@ function currentSeason(date: Date) {
 
 export async function GET() {
   try {
-    const response = await fetch(ANILIST_ENDPOINT, {
+    const { response, data } = await fetchJsonWithTimeout(ANILIST_ENDPOINT, {
       method: "POST",
       headers: { "content-type": "application/json", accept: "application/json" },
       body: JSON.stringify({ query, variables: currentSeason(new Date()) }),
       next: { revalidate: 900 }
-    });
-    if (!response.ok) {
+    }, 10_000);
+    if (!response.ok || !data || typeof data !== "object" || !("data" in data)) {
       return NextResponse.json({ error: "Anime catalogue is temporarily unavailable." }, { status: 502 });
     }
-    const result = await response.json();
-    return NextResponse.json(result.data, {
+    return NextResponse.json(data.data, {
       headers: { "Cache-Control": "public, s-maxage=900, stale-while-revalidate=3600" }
     });
   } catch {
