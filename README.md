@@ -101,3 +101,12 @@ The `/login` page invokes the configured Auth.js `discord` provider server-side 
 4. Redeploy after updating production variables, then test the Continue with AniList flow and verify the returned AniList username/avatar on the session-backed account.
 
 The custom Auth.js provider exchanges the authorization code at AniList's OAuth token endpoint, then queries the AniList GraphQL `Viewer` profile. Profile lookup has a timeout and validates the returned viewer before accepting it. AniList does not provide a public email through this profile query, so account identity is based on the AniList OAuth provider/account ID. Keep the client secret server-side.
+
+## Passwordless email sign-in (Resend)
+
+1. Create a Resend account and verify the domain used for your sender address.
+2. Create an API key with permission to send email and set it as `AUTH_RESEND_KEY` in Enzonic's encrypted environment and `.env.local` locally.
+3. Set `AUTH_EMAIL_FROM` to a sender on the verified domain, for example `KumoriTV <login@kumoritv.top>`.
+4. Ensure the production `AUTH_URL` is `https://kumoritv.top`, then deploy and test the sign-in and registration forms with an inbox you can access.
+
+Both `/login` and `/register` use Auth.js's Resend email provider. Email addresses are trimmed, normalized to lowercase and validated server-side before a verification link is requested. The same verified email can be used to register or sign in; the account is not considered authenticated until the link is completed. Check Resend delivery logs and Auth.js runtime logs when testing. Never commit the API key.
