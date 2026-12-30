@@ -211,3 +211,16 @@ img,video,svg{max-width:100%}
 .not-found-back{display:inline-flex;align-items:center;gap:7px;margin-top:25px;color:var(--muted);font-size:12px}
 .not-found-back:hover{color:var(--pink)}
 @media(max-width:480px){.not-found-orbit{width:125px;height:125px}.not-found-orbit span{font-size:36px}}
+
+
+/* Item 09 — global toast notifications */
+.toast-region{position:fixed;z-index:1000;right:22px;bottom:22px;width:min(390px,calc(100vw - 28px));display:flex;flex-direction:column;gap:10px;pointer-events:none}
+.toast-item{display:flex;align-items:center;gap:11px;padding:14px 15px;border:1px solid #ffffff20;border-radius:15px;background:rgba(20,21,33,.96);box-shadow:0 16px 45px #0008;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);color:#f7f7fb;font-size:13px;line-height:1.45;pointer-events:auto;animation:toast-enter .22s ease-out}
+.toast-item>svg{flex:0 0 auto}
+.toast-item>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.toast-success>svg{color:var(--mint)}.toast-error>svg{color:#f0a8b8}.toast-info>svg{color:var(--lilac)}
+.toast-dismiss{width:28px;height:28px;flex:0 0 28px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:var(--muted);cursor:pointer}
+.toast-dismiss:hover{background:#ffffff12;color:white}
+@keyframes toast-enter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:480px){.toast-region{right:14px;bottom:14px;width:calc(100vw - 28px)}.toast-item{padding:12px 13px}}
+@media(prefers-reduced-motion:reduce){.toast-item{animation:none}}
