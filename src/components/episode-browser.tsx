@@ -74,19 +74,73 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
     const video=videoRef.current;
     const source=stream?.proxied_master_url||stream?.master_url;
     if(!video||!source)return;
-    const activeVideo: HTMLVideoElement = video;
-    const activeSource: string = source;
+    const activeVideo:HTMLVideoElement=video;
+    const activeSource:string=source;
     let hls:import("hls.js").default|undefined;
     let cancelled=false;
+    let networkRetries=0;
+    let mediaRetries=0;
+    const onNativeError=()=>{
+      if(!cancelled)setStreamError("The video could not be loaded. Try another quality or episode.");
+    };
+    activeVideo.addEventListener("error",onNativeError);
     async function attach(){
-      if(activeVideo.canPlayType("application/vnd.apple.mpegurl")){activeVideo.src=activeSource;return;}
-      const Hls=(await import("hls.js")).default;
-      if(cancelled)return;
-      if(Hls.isSupported()){hls=new Hls({enableWorker:true,backBufferLength:30});hls.loadSource(activeSource);hls.attachMedia(activeVideo);}
-      else setStreamError("HLS playback is not supported by this browser.");
+      try{
+        if(activeVideo.canPlayType("application/vnd.apple.mpegurl")){
+          activeVideo.src=activeSource;
+          activeVideo.load();
+          return;
+        }
+        const Hls=(await import("hls.js")).default;
+        if(cancelled)return;
+        if(!Hls.isSupported()){
+          setStreamError("HLS playback is not supported by this browser.");
+          return;
+        }
+        hls=new Hls({
+          enableWorker:true,
+          backBufferLength:30,
+          maxBufferLength:30,
+          maxMaxBufferLength:60,
+          manifestLoadingTimeOut:15000,
+          levelLoadingTimeOut:15000,
+          fragLoadingTimeOut:20000,
+          manifestLoadingMaxRetry:2,
+          levelLoadingMaxRetry:2,
+          fragLoadingMaxRetry:3,
+          manifestLoadingRetryDelay:1000,
+          levelLoadingRetryDelay:1000,
+          fragLoadingRetryDelay:1000,
+        });
+        hls.on(Hls.Events.ERROR,(_event,data)=>{
+          if(cancelled||!data.fatal)return;
+          if(data.type===Hls.ErrorTypes.NETWORK_ERROR&&networkRetries<2){
+            networkRetries+=1;
+            hls?.startLoad();
+            return;
+          }
+          if(data.type===Hls.ErrorTypes.MEDIA_ERROR&&mediaRetries<2){
+            mediaRetries+=1;
+            hls?.recoverMediaError();
+            return;
+          }
+          setStreamError("Playback stopped because the stream could not recover. Try refreshing or selecting another source.");
+        });
+        hls.loadSource(activeSource);
+        hls.attachMedia(activeVideo);
+      }catch{
+        if(!cancelled)setStreamError("The playback engine could not start. Please try again.");
+      }
     }
     void attach();
-    return()=>{cancelled=true;hls?.destroy();activeVideo.removeAttribute("src");activeVideo.load();};
+    return()=>{
+      cancelled=true;
+      activeVideo.removeEventListener("error",onNativeError);
+      hls?.destroy();
+      activeVideo.pause();
+      activeVideo.removeAttribute("src");
+      activeVideo.load();
+    };
   },[stream]);
 
   const availableProviders=Object.entries(data??{}).filter(([,provider])=>(provider.episodes?.[audio]?.length??0)>0);
