@@ -28,6 +28,7 @@ export default function LoginPage() {
         <input name="email" type="email" required placeholder="you@example.com" style={{padding:"13px 15px",borderRadius:12,border:"1px solid var(--line)",background:"#ffffff0a",color:"white",outline:"none"}}/>
         <button className="btn primary" type="submit">Email me a sign-in link</button>
       </form>
+      <p className="meta" style={{lineHeight:1.6,marginTop:18}}>New to KumoriTV? <Link href="/register" style={{color:"var(--mint)",fontWeight:700}}>Create an account</Link>.</p>
       <p className="meta" style={{lineHeight:1.6,marginTop:18}}>By continuing, you agree to use KumoriTV respectfully. Your account data is stored securely.</p>
     </section>
   </main>;
