@@ -3,6 +3,7 @@ import { Pool } from "@neondatabase/serverless";
 import { auth } from "@/auth";
 import { isSameOriginMutation } from "@/lib/api-auth";
 import { consumeRateLimit } from "@/lib/api-rate-limit";
+import { apiBadRequest, apiError, apiForbidden, apiInternalError, apiRateLimited, apiUnauthorized, apiUnavailable } from "@/lib/api-response";
 import { enumValue, positiveSafeInteger, readJsonObject } from "@/lib/api-validation";
 
 export const dynamic = "force-dynamic";
@@ -15,7 +16,7 @@ const STATUSES = ["CURRENT", "COMPLETED", "PLANNING", "PAUSED", "DROPPED"] as co
 type WatchStatus = (typeof STATUSES)[number];
 
 function unavailable() {
-  return NextResponse.json({ error: "Database is not configured." }, { status: 503 });
+  return apiUnavailable("Database is not configured.");
 }
 
 async function currentUser() {
@@ -26,15 +27,15 @@ async function currentUser() {
 export async function GET(request: NextRequest) {
   if (!pool) return unavailable();
   const userId = await currentUser();
-  if (!userId) return NextResponse.json({ error: "Sign in to view your watchlist." }, { status: 401 });
+  if (!userId) return apiUnauthorized("Sign in to view your watchlist.");
   const rate = await consumeRateLimit(pool, "watchlist:" + userId, 60, 60_000);
-  if (!rate.allowed) return NextResponse.json({ error: "Too many requests. Please try again shortly." }, { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds), "Cache-Control": "no-store" } });
+  if (!rate.allowed) return apiRateLimited(rate.retryAfterSeconds);
 
   const rawAnimeId = request.nextUrl.searchParams.get("anilistId");
   if (rawAnimeId !== null) {
     const animeId = Number(rawAnimeId);
     if (!Number.isSafeInteger(animeId) || animeId < 1) {
-      return NextResponse.json({ error: "A valid AniList anime ID is required." }, { status: 400 });
+      return apiBadRequest("A valid AniList anime ID is required.");
     }
     try {
       const result = await pool.query(
@@ -43,13 +44,13 @@ export async function GET(request: NextRequest) {
       );
       return NextResponse.json({ item: result.rows[0] ?? null }, { headers: { "Cache-Control": "private, no-store" } });
     } catch {
-      return NextResponse.json({ error: "Could not check this title in your watchlist." }, { status: 500 });
+      return apiInternalError("Could not check this title in your watchlist.");
     }
   }
 
   const status = request.nextUrl.searchParams.get("status");
   if (status && !STATUSES.includes(status as WatchStatus)) {
-    return NextResponse.json({ error: "Invalid watchlist status." }, { status: 400 });
+    return apiBadRequest("Invalid watchlist status.");
   }
 
   try {
@@ -64,24 +65,24 @@ export async function GET(request: NextRequest) {
         );
     return NextResponse.json({ items: result.rows }, { headers: { "Cache-Control": "private, no-store" } });
   } catch {
-    return NextResponse.json({ error: "Could not load your watchlist." }, { status: 500 });
+    return apiInternalError("Could not load your watchlist.");
   }
 }
 
 export async function POST(request: NextRequest) {
-  if (!isSameOriginMutation(request)) return NextResponse.json({ error: "Request origin rejected." }, { status: 403 });
+  if (!isSameOriginMutation(request)) return apiForbidden("Request origin rejected.");
   if (!pool) return unavailable();
   const userId = await currentUser();
-  if (!userId) return NextResponse.json({ error: "Sign in to update your watchlist." }, { status: 401 });
+  if (!userId) return apiUnauthorized("Sign in to update your watchlist.");
   const rate = await consumeRateLimit(pool, "watchlist:" + userId, 60, 60_000);
-  if (!rate.allowed) return NextResponse.json({ error: "Too many requests. Please try again shortly." }, { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds), "Cache-Control": "no-store" } });
+  if (!rate.allowed) return apiRateLimited(rate.retryAfterSeconds);
 
   const body = await readJsonObject(request);
-  if (!body) return NextResponse.json({ error: "Request body must be a valid JSON object." }, { status: 400 });
+  if (!body) return apiBadRequest("Request body must be a valid JSON object.");
   const anilistId = positiveSafeInteger(body.anilistId);
   const status = body.status === undefined ? "PLANNING" : enumValue(body.status, STATUSES);
-  if (anilistId === null) return NextResponse.json({ error: "A valid AniList anime ID is required." }, { status: 400 });
-  if (status === null) return NextResponse.json({ error: "Invalid watchlist status." }, { status: 400 });
+  if (anilistId === null) return apiBadRequest("A valid AniList anime ID is required.");
+  if (status === null) return apiBadRequest("Invalid watchlist status.");
 
   try {
     const result = await pool.query(
@@ -90,22 +91,22 @@ export async function POST(request: NextRequest) {
     );
     return NextResponse.json({ item: result.rows[0] }, { status: 200, headers: { "Cache-Control": "private, no-store" } });
   } catch {
-    return NextResponse.json({ error: "Could not save this anime to your watchlist." }, { status: 500 });
+    return apiInternalError("Could not save this anime to your watchlist.");
   }
 }
 
 export async function DELETE(request: NextRequest) {
-  if (!isSameOriginMutation(request)) return NextResponse.json({ error: "Request origin rejected." }, { status: 403 });
+  if (!isSameOriginMutation(request)) return apiForbidden("Request origin rejected.");
   if (!pool) return unavailable();
   const userId = await currentUser();
-  if (!userId) return NextResponse.json({ error: "Sign in to update your watchlist." }, { status: 401 });
+  if (!userId) return apiUnauthorized("Sign in to update your watchlist.");
   const rate = await consumeRateLimit(pool, "watchlist:" + userId, 60, 60_000);
-  if (!rate.allowed) return NextResponse.json({ error: "Too many requests. Please try again shortly." }, { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds), "Cache-Control": "no-store" } });
+  if (!rate.allowed) return apiRateLimited(rate.retryAfterSeconds);
 
   const rawId = request.nextUrl.searchParams.get("anilistId");
   const anilistId = Number(rawId);
   if (!rawId || !Number.isSafeInteger(anilistId) || anilistId < 1) {
-    return NextResponse.json({ error: "A valid AniList anime ID is required." }, { status: 400 });
+    return apiBadRequest("A valid AniList anime ID is required.");
   }
 
   try {
@@ -118,6 +119,6 @@ export async function DELETE(request: NextRequest) {
       { headers: { "Cache-Control": "private, no-store" } }
     );
   } catch {
-    return NextResponse.json({ error: "Could not remove this anime from your watchlist." }, { status: 500 });
+    return apiInternalError("Could not remove this anime from your watchlist.");
   }
 }
