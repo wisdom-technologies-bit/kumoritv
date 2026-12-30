@@ -19,6 +19,10 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
   const [resolving,setResolving]=useState(false);
   const [streamError,setStreamError]=useState("");
   const [playerState,setPlayerState]=useState<"idle"|"attaching"|"waiting"|"ready"|"playing">("idle");
+  const [autoPlayNext,setAutoPlayNext]=useState(true);
+  const [autoPlayPreferenceReady,setAutoPlayPreferenceReady]=useState(false);
+  const nextEpisodeRef=useRef<number|undefined>(undefined);
+  const autoPlayNextRef=useRef(true);
   const videoRef=useRef<HTMLVideoElement>(null);
 
   const loadEpisodes=useCallback(async()=>{
@@ -52,6 +56,26 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
       // Audio selection remains functional without storage.
     }
   },[audio,audioPreferenceReady]);
+
+  useEffect(()=>{
+    try{
+      const saved=window.localStorage.getItem("kumoritv:autoplay-next");
+      if(saved==="false")setAutoPlayNext(false);
+    }catch{
+      // Auto-play remains available when browser storage is disabled.
+    }finally{
+      setAutoPlayPreferenceReady(true);
+    }
+  },[]);
+
+  useEffect(()=>{
+    if(!autoPlayPreferenceReady)return;
+    try{
+      window.localStorage.setItem("kumoritv:autoplay-next",String(autoPlayNext));
+    }catch{
+      // The preference remains active for this page session.
+    }
+  },[autoPlayNext,autoPlayPreferenceReady]);
 
   const episodes=useMemo(()=>{
     const found=new Set<number>();
@@ -92,6 +116,13 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
     const onPlaying=()=>{if(!cancelled){setPlayerState("playing");setStreamError("");}};
     const onCanPlay=()=>{if(!cancelled)setPlayerState("ready");};
     const onLoadStart=()=>{if(!cancelled)setPlayerState("attaching");};
+    const onEnded=()=>{
+      const upcoming=nextEpisodeRef.current;
+      if(!cancelled&&autoPlayNextRef.current&&upcoming!==undefined){
+        setEpisode(upcoming);
+        void play(upcoming);
+      }
+    };
     activeVideo.addEventListener("error",onNativeError);
     activeVideo.addEventListener("waiting",onWaiting);
     activeVideo.addEventListener("stalled",onWaiting);
@@ -99,6 +130,7 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
     activeVideo.addEventListener("canplay",onCanPlay);
     activeVideo.addEventListener("loadedmetadata",onCanPlay);
     activeVideo.addEventListener("loadstart",onLoadStart);
+    activeVideo.addEventListener("ended",onEnded);
     async function attach(){
       try{
         const nativeMimeTypes=["application/vnd.apple.mpegurl","application/x-mpegURL","audio/mpegurl"];
@@ -169,6 +201,7 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
       activeVideo.removeEventListener("canplay",onCanPlay);
       activeVideo.removeEventListener("loadedmetadata",onCanPlay);
       activeVideo.removeEventListener("loadstart",onLoadStart);
+      activeVideo.removeEventListener("ended",onEnded);
       hls?.destroy();
       activeVideo.pause();
       activeVideo.removeAttribute("src");
@@ -178,6 +211,8 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
 
   const previousEpisode=[...episodes].reverse().find((number)=>number<episode);
   const nextEpisode=episodes.find((number)=>number>episode);
+  nextEpisodeRef.current=nextEpisode;
+  autoPlayNextRef.current=autoPlayNext;
   const availableProviders=Object.entries(data??{}).filter(([,provider])=>(provider.episodes?.[audio]?.length??0)>0);
   const providers=availableProviders.length;
   const providerLabel=(name:string)=>name.replace(/[._-]+/g," ").replace(/\b\w/g,(letter)=>letter.toUpperCase());
@@ -195,6 +230,7 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
         <label className="quality-control"><span>VIDEO QUALITY</span><select value={quality} onChange={(event)=>{setQuality(event.target.value as typeof quality);setStream(null);setStreamError("");}} aria-label="Preferred video quality"><option value="best">Auto · Best available</option><option value="1080p">1080p · Full HD</option><option value="720p">720p · HD</option><option value="480p">480p · SD</option><option value="360p">360p · Data saver</option></select></label>
         </div>
         {loading?<p className="watch-message"><LoaderCircle className="spin" size={16}/> Finding episodes…</p>:error?<p className="watch-error"><AlertCircle size={16}/>{error}</p>:<><p className="watch-caption">{providers} source providers · {episodes.length} episodes listed</p>{availableProviders.length>0&&<div className="episode-sources" aria-label={`Available ${audio} sources`}>{availableProviders.map(([name,provider])=><span key={name} title={provider.meta?.title||name}>{providerLabel(name)} · {provider.episodes?.[audio]?.length??0}</span>)}</div>}{episodes.length?<div className="episode-grid">{episodes.map(n=><button key={n} className={episode===n?"episode-button selected":"episode-button"} onClick={()=>{setEpisode(n);setStream(null);}}>{n}</button>)}</div>:<p className="watch-message">No {audio} episodes found for this title.</p>}</>}
+        <label className="autoplay-toggle"><input type="checkbox" checked={autoPlayNext} onChange={(event)=>setAutoPlayNext(event.target.checked)}/><span>Auto-play next episode</span></label>
         <div className="watch-actions"><button type="button" className="btn watch-previous" disabled={resolving||!previousEpisode} onClick={()=>{if(previousEpisode){setEpisode(previousEpisode);void play(previousEpisode);}}} aria-label={previousEpisode?`Play previous episode, episode ${previousEpisode}`:"No previous episode available"}><span aria-hidden="true">←</span> Previous episode</button><button className="btn primary watch-play" disabled={resolving||loading||!episodes.includes(episode)} onClick={()=>void play()}>{resolving?<LoaderCircle className="spin" size={15}/>:<Play size={15} fill="currentColor"/>}{resolving?"Finding a stream…":`Play episode ${episode}`}</button><button type="button" className="btn watch-next" disabled={resolving||!nextEpisode} onClick={()=>{if(nextEpisode){setEpisode(nextEpisode);void play(nextEpisode);}}} aria-label={nextEpisode?`Play next episode, episode ${nextEpisode}`:"No next episode available"}>Next episode <span aria-hidden="true">→</span></button></div>
         {streamError&&<p className="watch-error"><AlertCircle size={16}/>{streamError}</p>}
       </div>
