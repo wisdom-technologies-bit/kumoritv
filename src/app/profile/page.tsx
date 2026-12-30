@@ -84,7 +84,7 @@ export default async function ProfilePage() {
       <section className="profile-stats-section">
         <div className="section-head">
           <div><p className="eyebrow">YOUR LIBRARY</p><h2>Watching activity</h2></div>
-          <Link className="profile-text-link" href="/watchlist">Open watchlist <span aria-hidden="true">→</span></Link>
+
         </div>
         <div className="profile-stat-grid">
           <article className="profile-stat glass"><span>Watchlist titles</span><strong>{stats.watchlist}</strong></article>
@@ -109,9 +109,8 @@ export default async function ProfilePage() {
         <article className="settings-card glass">
           <p className="eyebrow">KEEP WATCHING</p>
           <h2>Your Kumori space</h2>
-          <p className="settings-help">Your watchlist and saved playback progress help you pick up where you left off.</p>
+          <p className="settings-help">Your saved library and playback progress help you pick up where you left off. Full watchlist browsing is part of the upcoming library features.</p>
           <div className="profile-quick-links">
-            <Link href="/watchlist">View my watchlist <span aria-hidden="true">→</span></Link>
             <Link href="/settings">Playback and account settings <span aria-hidden="true">→</span></Link>
             <Link href="/browse">Find your next anime <span aria-hidden="true">→</span></Link>
           </div>
