@@ -135,3 +135,11 @@ CREATE INDEX IF NOT EXISTS accounts_user_idx ON accounts("userId");
 CREATE INDEX IF NOT EXISTS sessions_user_idx ON sessions("userId");
 CREATE INDEX IF NOT EXISTS watchlist_user_created_idx ON watchlist("userId", created_at DESC);
 CREATE INDEX IF NOT EXISTS watchlist_user_status_created_idx ON watchlist("userId", status, created_at DESC);
+
+-- Shared fixed-window counters for API rate limiting.
+CREATE TABLE IF NOT EXISTS api_rate_limits (
+  key TEXT PRIMARY KEY,
+  window_started_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  request_count INTEGER NOT NULL DEFAULT 0 CHECK (request_count >= 0)
+);
+CREATE INDEX IF NOT EXISTS api_rate_limits_window_idx ON api_rate_limits(window_started_at);
