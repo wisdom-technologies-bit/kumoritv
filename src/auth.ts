@@ -2,7 +2,7 @@ import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
 import Discord from "next-auth/providers/discord";
 import Resend from "next-auth/providers/resend";
-import { NeonAdapter } from "@auth/neon-adapter";
+import NeonAdapter from "@auth/neon-adapter";
 import { Pool } from "@neondatabase/serverless";
 import type { OAuthConfig } from "next-auth/providers";
 
