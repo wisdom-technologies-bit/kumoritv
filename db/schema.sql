@@ -82,3 +82,5 @@ CREATE TABLE IF NOT EXISTS anime_ratings (
   UNIQUE("userId", "anilistId")
 );
 CREATE INDEX IF NOT EXISTS anime_ratings_user_updated_idx ON anime_ratings("userId", updated_at DESC);
+-- User-selected genres used to personalize discovery recommendations.
+ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS preferred_genres TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[];
