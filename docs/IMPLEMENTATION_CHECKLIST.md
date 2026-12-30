@@ -70,7 +70,7 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 
 ## 5. Personal anime library
 - [~] 57. Add anime to a watchlist. (Connected the anime detail Add to watchlist action to the authenticated Neon watchlist API, added a targeted membership lookup instead of downloading the full list, retained PLANNING as the default status, added success/error feedback and a sign-in link that returns to the anime detail page. Production build, applied-schema and live account persistence verification remain pending.)
-- [ ] 58. Remove anime from a watchlist.
+- [~] 58. Remove anime from a watchlist. (Connected the anime detail watchlist control to the authenticated, user-scoped DELETE endpoint; the API now reports whether a row was actually removed, and the UI handles already-removed entries without showing a false success. Same-origin mutation protection is enforced. Production build and live Neon/browser verification remain pending.)
 - [ ] 59. Watching list.
 - [ ] 60. Completed list.
 - [ ] 61. Planning-to-watch list.
