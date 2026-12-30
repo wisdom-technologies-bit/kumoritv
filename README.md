@@ -70,3 +70,16 @@ Use the pooled Neon connection string for the serverless app. Never expose `DATA
 
 ## Security
 Never commit `.env.local`, provider secrets, tokens or database connection strings. Keep OAuth client secrets and Neon credentials in Enzonic's encrypted environment settings.
+
+
+## Google OAuth setup
+
+1. In Google Cloud Console, create or select a project and configure the OAuth consent screen.
+2. Create an OAuth client ID with application type **Web application**.
+3. Add the production authorized redirect URI exactly as `https://kumoritv.top/api/auth/callback/google`. For local development, add `http://localhost:3000/api/auth/callback/google`.
+4. Set `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET` in Enzonic's encrypted environment settings and in `.env.local` for local development.
+5. Publish the consent screen, or add the account being tested as a test user while the app remains in testing mode.
+6. Redeploy after changing production environment variables. Test both new and existing accounts.
+
+The `/login` page invokes Auth.js server-side using provider ID `google` and redirects successful sign-ins to `/`. Auth.js manages the OAuth flow and session creation. Keep the client secret server-side; never use a `NEXT_PUBLIC_` variable for it.
+
