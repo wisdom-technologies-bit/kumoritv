@@ -34,7 +34,8 @@ function AniList(): OAuthConfig<AniListProfile> {
             redirect_uri: provider.callbackUrl,
             code: params.code
           }),
-          cache: "no-store"
+          cache: "no-store",
+          signal: AbortSignal.timeout(10_000)
         });
         if (!response.ok) throw new Error("AniList token exchange failed");
         return { tokens: await response.json() };
@@ -95,6 +96,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     })
   ],
   pages: { signIn: "/login", verifyRequest: "/login/verify" },
-  session: { strategy: pool ? "database" : "jwt" },
+  // Keep browser sessions bounded and periodically rotate database session expiry.
+  session: {
+    strategy: pool ? "database" : "jwt",
+    maxAge: 30 * 24 * 60 * 60,
+    updateAge: 24 * 60 * 60
+  },
   trustHost: true
 });
