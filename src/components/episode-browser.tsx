@@ -69,7 +69,7 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
 
   const availableProviders=Object.entries(data??{}).filter(([,provider])=>(provider.episodes?.[audio]?.length??0)>0);
   const providers=availableProviders.length;
-  const providerLabel=(name:string)=>name.replace(/[._-]+/g," ").replace(/\\b\\w/g,(letter)=>letter.toUpperCase());
+  const providerLabel=(name:string)=>name.replace(/[._-]+/g," ").replace(/\b\w/g,(letter)=>letter.toUpperCase());
   return <section className="watch-panel glass" id="episodes">
     <div className="watch-heading"><div><div className="eyebrow">READY WHEN YOU ARE</div><h2>Episodes & playback</h2><p className="sub">Choose an episode and audio track to check availability.</p></div><button className="watch-refresh" onClick={()=>void loadEpisodes()} disabled={loading} aria-label="Refresh episodes"><RefreshCw size={16}/></button></div>
     <div className="watch-layout">
