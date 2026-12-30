@@ -12,6 +12,7 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
   const [loading,setLoading]=useState(true);
   const [error,setError]=useState("");
   const [audio,setAudio]=useState<"sub"|"dub">("sub");
+  const [audioPreferenceReady,setAudioPreferenceReady]=useState(false);
   const [episode,setEpisode]=useState(1);
   const [stream,setStream]=useState<Stream|null>(null);
   const [resolving,setResolving]=useState(false);
@@ -29,6 +30,26 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
     finally{setLoading(false);}
   },[animeId]);
   useEffect(()=>{void loadEpisodes();},[loadEpisodes]);
+
+  useEffect(()=>{
+    try {
+      const saved=window.localStorage.getItem("kumoritv:preferred-audio");
+      if(saved==="sub"||saved==="dub")setAudio(saved);
+    } catch {
+      // Storage may be unavailable in private browsing.
+    } finally {
+      setAudioPreferenceReady(true);
+    }
+  },[]);
+
+  useEffect(()=>{
+    if(!audioPreferenceReady)return;
+    try {
+      window.localStorage.setItem("kumoritv:preferred-audio",audio);
+    } catch {
+      // Audio selection remains functional without storage.
+    }
+  },[audio,audioPreferenceReady]);
 
   const episodes=useMemo(()=>{
     const found=new Set<number>();
@@ -74,7 +95,14 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
     <div className="watch-heading"><div><div className="eyebrow">READY WHEN YOU ARE</div><h2>Episodes & playback</h2><p className="sub">Choose an episode and audio track to check availability.</p></div><button className="watch-refresh" onClick={()=>void loadEpisodes()} disabled={loading} aria-label="Refresh episodes"><RefreshCw size={16}/></button></div>
     <div className="watch-layout">
       <div className="episode-controls">
-        <div className="audio-tabs"><button className={audio==="sub"?"selected":""} onClick={()=>{setAudio("sub");setStream(null);}}>Sub</button><button className={audio==="dub"?"selected":""} onClick={()=>{setAudio("dub");setStream(null);}}>Dub</button></div>
+        <div className="audio-track-control">
+          <span className="audio-track-label">AUDIO TRACK</span>
+          <div className="audio-tabs" role="group" aria-label="Select audio language">
+            <button type="button" className={audio==="sub"?"selected":""} aria-pressed={audio==="sub"} onClick={()=>{if(audio!=="sub"){setAudio("sub");setStream(null);setStreamError("");}}}>Japanese · Sub</button>
+            <button type="button" className={audio==="dub"?"selected":""} aria-pressed={audio==="dub"} onClick={()=>{if(audio!=="dub"){setAudio("dub");setStream(null);setStreamError("");}}}>English · Dub</button>
+          </div>
+          <p className="audio-track-hint">Your selection is remembered on this device.</p>
+        </div>
         {loading?<p className="watch-message"><LoaderCircle className="spin" size={16}/> Finding episodes…</p>:error?<p className="watch-error"><AlertCircle size={16}/>{error}</p>:<><p className="watch-caption">{providers} source providers · {episodes.length} episodes listed</p>{availableProviders.length>0&&<div className="episode-sources" aria-label={`Available ${audio} sources`}>{availableProviders.map(([name,provider])=><span key={name} title={provider.meta?.title||name}>{providerLabel(name)} · {provider.episodes?.[audio]?.length??0}</span>)}</div>}{episodes.length?<div className="episode-grid">{episodes.map(n=><button key={n} className={episode===n?"episode-button selected":"episode-button"} onClick={()=>{setEpisode(n);setStream(null);}}>{n}</button>)}</div>:<p className="watch-message">No {audio} episodes found for this title.</p>}</>}
         <button className="btn primary watch-play" disabled={resolving||loading||!episodes.includes(episode)} onClick={()=>void play()}>{resolving?<LoaderCircle className="spin" size={15}/>:<Play size={15} fill="currentColor"/>}{resolving?"Finding a stream…":`Play episode ${episode}`}</button>
         {streamError&&<p className="watch-error"><AlertCircle size={16}/>{streamError}</p>}
