@@ -87,3 +87,7 @@ ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS preferred_genres TEXT[] NO
 
 -- Account-selected colour theme: dark, light, or system.
 ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS preferred_theme TEXT NOT NULL DEFAULT 'system';
+
+-- Account-level playback defaults.
+ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS preferred_playback_speed NUMERIC(3,2) NOT NULL DEFAULT 1;
+ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS autoplay_next BOOLEAN NOT NULL DEFAULT TRUE;
