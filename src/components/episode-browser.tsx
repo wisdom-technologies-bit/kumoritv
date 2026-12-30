@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AlertCircle, LoaderCircle, Play, RefreshCw } from "lucide-react";
 
 type Episode={number:number;id?:string;title?:string};
@@ -18,7 +18,7 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
   const [streamError,setStreamError]=useState("");
   const videoRef=useRef<HTMLVideoElement>(null);
 
-  async function loadEpisodes(){
+  const loadEpisodes=useCallback(async()=>{
     setLoading(true);setError("");
     try{
       const response=await fetch(`/api/anime/${animeId}/episodes`);
@@ -27,8 +27,8 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
       setData(json);
     }catch(e){setError(e instanceof Error?e.message:"Episode sources are unavailable.");}
     finally{setLoading(false);}
-  }
-  useEffect(()=>{void loadEpisodes();},[animeId]);
+  },[animeId]);
+  useEffect(()=>{void loadEpisodes();},[loadEpisodes]);
 
   const episodes=useMemo(()=>{
     const found=new Set<number>();
