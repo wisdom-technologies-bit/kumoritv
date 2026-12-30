@@ -34,7 +34,7 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 - [~] 25. Related anime recommendations. (Anime detail pages now request AniList community recommendations, render up to 12 linked recommendation cards with posters, scores, format and year, and adapt the grid for desktop/tablet/mobile. Empty recommendation sets are omitted; awaiting build and live-data verification.)
 
 ## 3. Streaming and playback
-- [ ] 26. Finish Anivexa episode discovery integration.
+- [~] 26. Finish Anivexa episode discovery integration. (Confirmed the Anivexa episode response contract and added server-side normalization for provider metadata, sub/dub episode arrays, filler/title/IDs and provider errors; validated provider filtering, AniList ID checks and a 12-second upstream timeout. Episode UI now shows per-provider audio-track coverage. Awaiting build and live API verification.)
 - [ ] 27. Finish ani-api stream resolution integration.
 - [ ] 28. Sub and dub selection.
 - [ ] 29. Quality selection.
@@ -139,3 +139,5 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 - Item 24 expands the anime detail route with full catalogue metadata, responsive information panels, studio and theme details, alternate titles and external reference links; build and live-data verification are pending.
 
 - Item 25 adds an AniList-powered recommended anime rail to each detail page, with linked posters and compact metadata in a responsive grid; production build and live-data verification are pending.
+
+- Item 26 normalizes Anivexa episode discovery into a stable provider/sub/dub shape, filters supported provider slugs, handles provider-level failures and shows source coverage in the episode browser; production build and live endpoint verification are pending.
