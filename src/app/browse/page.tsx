@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
-import { Search, ArrowLeft, Sparkles } from "lucide-react";
+import { Sparkles } from "lucide-react";
+import SiteHeader from "@/components/site-header";
 
 type Item = {
   id:number;
@@ -40,11 +41,7 @@ export default async function BrowsePage({searchParams}:{searchParams:Promise<Br
   }catch{failed=true;}
   const heading=q.trim()?`Results for “${q.trim()}”`:activeSeason?"This season":sort==="trending"?"Trending anime":"Explore anime";
   return <main className="shell">
-    <header className="topbar glass">
-      <Link className="brand" href="/">kumori<i>tv.</i></Link>
-      <Link href="/" className="meta"><ArrowLeft size={14} style={{display:"inline",verticalAlign:"middle"}}/> Home</Link>
-      <form className="search" action="/browse"><Search size={16}/><input name="q" defaultValue={q} placeholder="Search anime…" aria-label="Search anime"/></form>
-    </header>
+    <SiteHeader active={q.trim() ? "explore" : season === "current" ? "seasonal" : sort === "trending" ? "trending" : "explore"} query={q} />
     <section className="section">
       <div className="eyebrow"><Sparkles size={13} style={{display:"inline",verticalAlign:"middle"}}/> DISCOVER YOUR NEXT FAVOURITE</div>
       <h1 style={{fontFamily:"Space Grotesk"}}>{heading}</h1>
