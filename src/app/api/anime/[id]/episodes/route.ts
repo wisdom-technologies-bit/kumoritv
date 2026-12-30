@@ -44,6 +44,11 @@ function normalizeEpisodes(input: unknown): Record<string, ProviderResult> {
     };
     const meta = value.meta && typeof value.meta === "object" ? value.meta as Record<string, unknown> : {};
     const errorValue = value.error;
+    const errorMessage = typeof errorValue === "string"
+      ? errorValue
+      : errorValue && typeof errorValue === "object" && "message" in errorValue && typeof (errorValue as { message?: unknown }).message === "string"
+        ? (errorValue as { message: string }).message
+        : undefined;
     result[name] = {
       meta: {
         ...(typeof meta.title === "string" ? { title: meta.title.slice(0, 200) } : {}),
@@ -53,7 +58,7 @@ function normalizeEpisodes(input: unknown): Record<string, ProviderResult> {
         sub: normalizeTrack(rawEpisodes.sub, "sub"),
         dub: normalizeTrack(rawEpisodes.dub, "dub"),
       },
-      ...(typeof errorValue === "string" ? { error: errorValue.slice(0, 240) } : {}),
+      ...(errorMessage ? { error: errorMessage.slice(0, 240) } : {}),
     };
   }
   return result;
