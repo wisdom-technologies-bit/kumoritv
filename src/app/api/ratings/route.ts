@@ -52,6 +52,6 @@ export async function DELETE(request: NextRequest) {
   if (!id) return NextResponse.json({ error: "A valid AniList anime ID is required." }, { status: 400 });
   try {
     const result = await pool.query('DELETE FROM anime_ratings WHERE "userId" = $1 AND "anilistId" = $2 RETURNING "anilistId" AS "anilistId"', [user, id]);
-    return NextResponse.json({ success: true, removed: result.rowCount > 0 }, { headers: { "Cache-Control": "private, no-store" } });
+    return NextResponse.json({ success: true, removed: result.rows.length > 0 }, { headers: { "Cache-Control": "private, no-store" } });
   } catch { return NextResponse.json({ error: "Could not remove your rating." }, { status: 500 }); }
 }
