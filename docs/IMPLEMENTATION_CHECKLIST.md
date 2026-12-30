@@ -106,7 +106,7 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 - [~] 87. Add external-service timeouts. (Added a shared JSON fetch helper that enforces deadlines through response-body parsing; applied a 12-second timeout to Anivexa service calls and a 10-second timeout to the AniList catalogue endpoint. Existing stream resolution and AniList suggestion/sync requests already had explicit 12-second/7-second timeouts. Full upstream-call audit and CI/runtime verification remain pending.)
 - [~] 88. Add safe retry and fallback behaviour (bounded retries for read-only Anivexa and AniList catalogue requests; transient failures only; runtime/CI and broader fallback verification pending).
 - [~] 89. Add caching for AniList metadata. (Anime detail GraphQL responses now use a 30-minute Next.js data cache with background revalidation and bounded transient-failure retries; catalogue and search-suggestion endpoints already use 15-minute and 60-second shared-cache windows respectively. Cache-hit/runtime verification remains pending.)
-- [ ] 90. Add health checks for connected services.
+- [~] 90. Add health checks for connected services. (Expanded `/api/health` with bounded-time probes for Neon, AniList GraphQL and the configured Anivexa host; reports per-service status/latency and returns 503 when required dependencies are unhealthy. Optional ani-cli probing requires an explicitly configured `ANI_API_HEALTH_URL` because its deployment health contract is not confirmed. Runtime and CI verification remain pending.)
 
 ## 8. Security, testing and launch quality
 - [ ] 91. Audit authentication and session security.
