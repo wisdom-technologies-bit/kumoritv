@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { Pool } from "@neondatabase/serverless";
 import { auth } from "@/auth";
 import { isSameOriginMutation } from "@/lib/api-auth";
+import { consumeRateLimit } from "@/lib/api-rate-limit";
 import { enumValue, positiveSafeInteger, readJsonObject } from "@/lib/api-validation";
 
 export const dynamic = "force-dynamic";
@@ -25,6 +26,8 @@ async function currentUser() {
 export async function GET(request: NextRequest) {
   if (!pool) return unavailable();
   const userId = await currentUser();
+  const rate = await consumeRateLimit(pool, "watchlist:" + userId, 60, 60_000);
+  if (!rate.allowed) return NextResponse.json({ error: "Too many requests. Please try again shortly." }, { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds), "Cache-Control": "no-store" } });
   if (!userId) return NextResponse.json({ error: "Sign in to view your watchlist." }, { status: 401 });
 
   const rawAnimeId = request.nextUrl.searchParams.get("anilistId");
@@ -69,6 +72,8 @@ export async function POST(request: NextRequest) {
   if (!isSameOriginMutation(request)) return NextResponse.json({ error: "Request origin rejected." }, { status: 403 });
   if (!pool) return unavailable();
   const userId = await currentUser();
+  const rate = await consumeRateLimit(pool, "watchlist:" + userId, 60, 60_000);
+  if (!rate.allowed) return NextResponse.json({ error: "Too many requests. Please try again shortly." }, { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds), "Cache-Control": "no-store" } });
   if (!userId) return NextResponse.json({ error: "Sign in to update your watchlist." }, { status: 401 });
 
   const body = await readJsonObject(request);
@@ -93,6 +98,8 @@ export async function DELETE(request: NextRequest) {
   if (!isSameOriginMutation(request)) return NextResponse.json({ error: "Request origin rejected." }, { status: 403 });
   if (!pool) return unavailable();
   const userId = await currentUser();
+  const rate = await consumeRateLimit(pool, "watchlist:" + userId, 60, 60_000);
+  if (!rate.allowed) return NextResponse.json({ error: "Too many requests. Please try again shortly." }, { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds), "Cache-Control": "no-store" } });
   if (!userId) return NextResponse.json({ error: "Sign in to update your watchlist." }, { status: 401 });
 
   const rawId = request.nextUrl.searchParams.get("anilistId");
