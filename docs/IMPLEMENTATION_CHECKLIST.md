@@ -56,7 +56,7 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 - [~] 45. Handle expired or unavailable stream links. (The stream API now recognizes upstream 401/403/410 responses as expired or inaccessible links and returns a safe refresh instruction; native media and fatal HLS failures explain that links may have expired and offer a fresh stream-resolution action. Production build and live expired-link/provider verification remain pending.)
 
 ## 4. Accounts and authentication
-- [ ] 46. Finish registration and sign-in flows.
+- [~] 46. Finish registration and sign-in flows. (Added a dedicated `/register` page with validated passwordless email registration through the existing Auth.js Resend provider, secure verification-link messaging, and navigation between registration and sign-in. Existing OAuth/email sign-in actions remain on `/login`. Build, email delivery and first-time/existing-user verification remain pending.)
 - [ ] 47. Google sign-in.
 - [ ] 48. Discord sign-in.
 - [ ] 49. AniList OAuth sign-in.
@@ -193,3 +193,5 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 - Item 44 reuses the preference persistence added with Item 28: the player restores the saved Sub/Dub selection from local storage and saves subsequent changes. This is device-local rather than cross-device synchronization; build and reload verification remain pending.
 
 - Item 45 adds explicit expired-link handling: upstream authorization/gone responses are normalized to a refreshable 410 response, while native video and unrecoverable HLS errors offer a Refresh stream action that resolves a new playlist for the selected episode. Live provider behaviour and production build remain unverified.
+
+- Item 46 adds a dedicated passwordless registration route. New users submit a validated email address and complete account creation through the existing Auth.js email verification flow; existing users can use the same link flow to sign in. The login page now links to registration. Production build, Resend delivery and database-backed account lifecycle tests remain pending.
