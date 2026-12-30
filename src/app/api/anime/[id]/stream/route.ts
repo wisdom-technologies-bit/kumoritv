@@ -23,16 +23,6 @@ function validStreamUrl(value: unknown): value is string {
   }
 }
 
-function errorMessage(data: unknown, fallback: string) {
-  if (!data || typeof data !== "object") return fallback;
-  const record = data as Record<string, unknown>;
-  for (const key of ["detail", "error", "message"]) {
-    const value = record[key];
-    if (typeof value === "string" && value.trim()) return value.trim().slice(0, 220);
-  }
-  return fallback;
-}
-
 async function fetchJson(url: string, init: RequestInit, timeoutMs = REQUEST_TIMEOUT_MS) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
