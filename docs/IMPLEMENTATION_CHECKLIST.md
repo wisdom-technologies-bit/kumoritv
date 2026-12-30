@@ -69,7 +69,7 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 - [~] 56. Protected routes and authorization checks. (Verified server-side Auth.js guards on `/profile` and `/settings`, and user-scoped authentication checks on watchlist, watch-progress, avatar and session APIs. Added a shared same-origin mutation guard to watchlist, watch-progress, avatar and session-revocation endpoints; cross-origin browser requests are rejected. Production build, authenticated/unauthenticated route tests and CSRF/security verification remain pending.)
 
 ## 5. Personal anime library
-- [ ] 57. Add anime to a watchlist.
+- [~] 57. Add anime to a watchlist. (Connected the anime detail Add to watchlist action to the authenticated Neon watchlist API, added a targeted membership lookup instead of downloading the full list, retained PLANNING as the default status, added success/error feedback and a sign-in link that returns to the anime detail page. Production build, applied-schema and live account persistence verification remain pending.)
 - [ ] 58. Remove anime from a watchlist.
 - [ ] 59. Watching list.
 - [ ] 60. Completed list.
