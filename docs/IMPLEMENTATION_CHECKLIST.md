@@ -43,7 +43,7 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 - [~] 32. Player loading and error states. (Added distinct stream-attachment and buffering feedback, native video event-driven ready/playing states, accessible status/error announcements and an in-player retry action. Production build and real-stream/browser verification remain pending.)
 - [~] 33. Next-episode navigation. (Added a next-available-episode action that skips missing episode numbers, selects the next episode and resolves its stream directly; the action disables at the end of the available list. Production build and live playback verification remain pending.)
 - [~] 34. Previous-episode navigation. (Added a previous-available-episode action that skips missing episode numbers, selects the earlier episode and resolves its stream directly; the action disables at the beginning of the available list. Production build and live playback verification remain pending.)
-- [ ] 35. Auto-play next episode.
+- [~] 35. Auto-play next episode. (Added an ended-event handler that advances to the next available episode, skips numbering gaps, and resolves its stream automatically. Added an accessible opt-out toggle with a browser-local preference that defaults to enabled. Production build, autoplay-policy and real-stream verification remain pending.)
 - [ ] 36. Skip-intro support.
 - [ ] 37. Skip-outro support.
 - [ ] 38. Subtitle selection.
@@ -160,3 +160,6 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 
 
 - Item 34 adds previous-episode navigation using the sorted available episode list. It skips gaps, updates the selected episode and resolves the earlier stream in one action; production build and real-stream verification remain pending.
+
+
+- Item 35 adds configurable auto-play next episode. When playback ends, it advances to the next available episode and resolves the next stream; viewers can disable the behaviour with a preference persisted in browser storage. Production build, browser autoplay-policy and live-stream verification remain pending.
