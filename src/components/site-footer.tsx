@@ -17,6 +17,7 @@ export default function SiteFooter() {
           <Link href="/top">Top rated</Link>
           <Link href="/updated">Recently updated</Link>
           <Link href="/released">Recently released</Link>
+          <Link href="/genres">Browse by genre</Link>
           <Link href="/login">Your account</Link>
         </nav>
         <div className="site-footer-bottom">
