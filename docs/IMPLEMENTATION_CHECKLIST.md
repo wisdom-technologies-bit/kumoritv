@@ -76,7 +76,7 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 - [~] 61. Planning-to-watch list. (Added an authenticated `/watchlist/planning` page that loads the signed-in user's PLANNING entries from the Neon watchlist API, resolves AniList posters and metadata, supports refresh/removal, and provides loading/error/empty states with category navigation. Production build, applied-schema and live account/browser verification remain pending.)
 - [~] 62. On-hold list. (Added an authenticated `/watchlist/on-hold` page that loads the signed-in user's PAUSED entries from the Neon watchlist API, resolves AniList posters and metadata, supports refresh/removal, and provides loading/error/empty states with navigation across library categories. Production build, applied-schema and live account/browser verification remain pending.)
 - [~] 63. Dropped list. (Added an authenticated `/watchlist/dropped` page that loads the signed-in user's DROPPED entries from the Neon watchlist API, resolves AniList posters and metadata, supports refresh/removal, and provides loading/error/empty states with navigation across library categories. Production build, applied-schema and live account/browser verification remain pending.)
-- [ ] 64. Favourite anime.
+- [~] 64. Favourite anime. (Added a user-scoped Neon favourites table and authenticated GET/POST/DELETE API with same-origin mutation checks, plus an anime-detail favourite toggle with sign-in handling and toast/error feedback. Apply the updated `db/schema.sql`; production build and live account/database/browser verification remain pending.)
 - [ ] 65. Personal ratings.
 - [ ] 66. Watchlist sorting and filtering.
 - [ ] 67. Watch progress tracking.
