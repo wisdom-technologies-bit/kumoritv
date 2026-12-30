@@ -13,6 +13,7 @@ export default function SiteFooter() {
           <Link href="/trending">Trending</Link>
           <Link href="/popular">Popular</Link>
           <Link href="/seasonal">This season</Link>
+          <Link href="/upcoming">Coming next</Link>
           <Link href="/login">Your account</Link>
         </nav>
         <div className="site-footer-bottom">
