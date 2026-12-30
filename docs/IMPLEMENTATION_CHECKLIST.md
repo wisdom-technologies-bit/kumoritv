@@ -169,3 +169,6 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 
 
 - Item 37 adds a configurable in-player outro skip. Viewers can choose a remaining-time threshold from 0:30 to 4:00; while playback is within that threshold, the Skip outro button seeks close to the end so the normal ended event can trigger auto-play-next. The setting is stored in browser-local storage. Production build and live-stream seeking verification remain pending.
+
+
+- Item 38 adds browser-local continue-watching progress per anime. Playback position is saved periodically, the last watched episode is restored when its episode list loads, and a Resume episode action resolves that episode and seeks to the saved position after media metadata is available. Completed episodes clear the saved progress. This first version is device/browser-local; account-wide sync through the existing Neon `watch_progress` table is not yet wired. Production build and real-stream resume verification remain pending.
