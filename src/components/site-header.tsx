@@ -22,6 +22,7 @@ export default async function SiteHeader({ active = "discover", query = "" }: Si
       <MobileNavigation active={active} />
       <SearchSuggestions query={query} />
       {session?.user ? (
+        <Link className="icon-btn account-link" href="/settings" aria-label="Account settings">Settings</Link>
         <form action={handleSignOut}>
           <button className="icon-btn account-link" type="submit" aria-label="Sign out of KumoriTV">
             <UserRound size={19} aria-hidden="true" />
