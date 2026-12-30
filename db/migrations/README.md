@@ -5,6 +5,7 @@ Apply migrations in filename order after the base tables in `db/schema.sql` have
 ## Current migrations
 
 - `001_account_preferences.sql` adds account-level discovery, theme, playback, notification and subtitle preferences, plus database constraints.
+- `002_user_query_indexes.sql` adds indexes for Auth.js account/session lookups and the user-scoped watchlist list/status queries.
 
 ## Applying
 
