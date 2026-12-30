@@ -18,6 +18,7 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
   const [stream,setStream]=useState<Stream|null>(null);
   const [resolving,setResolving]=useState(false);
   const [streamError,setStreamError]=useState("");
+  const [playerState,setPlayerState]=useState<"idle"|"attaching"|"waiting"|"ready"|"playing">("idle");
   const videoRef=useRef<HTMLVideoElement>(null);
 
   const loadEpisodes=useCallback(async()=>{
@@ -59,12 +60,13 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
   },[data,audio]);
 
   async function play(){
-    setResolving(true);setStream(null);setStreamError("");
+    setResolving(true);setStream(null);setStreamError("");setPlayerState("idle");
     try{
       const response=await fetch(`/api/anime/${animeId}/stream?episode=${episode}&audio=${audio}&quality=${quality}`);
       const json=await response.json();
       if(!response.ok)throw new Error(json.error||"No playable stream was found.");
       if(!json.proxied_master_url&&!json.master_url)throw new Error("No HLS playlist was returned.");
+      setPlayerState("attaching");
       setStream(json);
     }catch(e){setStreamError(e instanceof Error?e.message:"Stream resolution failed.");}
     finally{setResolving(false);}
@@ -81,9 +83,22 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
     let networkRetries=0;
     let mediaRetries=0;
     const onNativeError=()=>{
-      if(!cancelled)setStreamError("The video could not be loaded. Try another quality or episode.");
+      if(!cancelled){
+        setPlayerState("ready");
+        setStreamError("The video could not be loaded. Try another quality or episode.");
+      }
     };
+    const onWaiting=()=>{if(!cancelled)setPlayerState("waiting");};
+    const onPlaying=()=>{if(!cancelled){setPlayerState("playing");setStreamError("");}};
+    const onCanPlay=()=>{if(!cancelled)setPlayerState("ready");};
+    const onLoadStart=()=>{if(!cancelled)setPlayerState("attaching");};
     activeVideo.addEventListener("error",onNativeError);
+    activeVideo.addEventListener("waiting",onWaiting);
+    activeVideo.addEventListener("stalled",onWaiting);
+    activeVideo.addEventListener("playing",onPlaying);
+    activeVideo.addEventListener("canplay",onCanPlay);
+    activeVideo.addEventListener("loadedmetadata",onCanPlay);
+    activeVideo.addEventListener("loadstart",onLoadStart);
     async function attach(){
       try{
         const nativeMimeTypes=["application/vnd.apple.mpegurl","application/x-mpegURL","audio/mpegurl"];
@@ -98,11 +113,13 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
           Hls=(await import("hls.js")).default;
         }catch{
           if(cancelled)return;
+          setPlayerState("ready");
           setStreamError("The HLS playback engine could not be loaded, and native HLS is unavailable in this browser.");
           return;
         }
         if(cancelled)return;
         if(!Hls.isSupported()){
+          setPlayerState("ready");
           setStreamError("Neither native HLS nor the HLS playback engine is supported by this browser.");
           return;
         }
@@ -133,18 +150,25 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
             hls?.recoverMediaError();
             return;
           }
+          setPlayerState("ready");
           setStreamError("Playback stopped because the stream could not recover. Try refreshing or selecting another source.");
         });
         hls.loadSource(activeSource);
         hls.attachMedia(activeVideo);
       }catch{
-        if(!cancelled)setStreamError("The playback engine could not start. Please try again.");
+        if(!cancelled){setPlayerState("ready");setStreamError("The playback engine could not start. Please try again.");}
       }
     }
     void attach();
     return()=>{
       cancelled=true;
       activeVideo.removeEventListener("error",onNativeError);
+      activeVideo.removeEventListener("waiting",onWaiting);
+      activeVideo.removeEventListener("stalled",onWaiting);
+      activeVideo.removeEventListener("playing",onPlaying);
+      activeVideo.removeEventListener("canplay",onCanPlay);
+      activeVideo.removeEventListener("loadedmetadata",onCanPlay);
+      activeVideo.removeEventListener("loadstart",onLoadStart);
       hls?.destroy();
       activeVideo.pause();
       activeVideo.removeAttribute("src");
@@ -172,7 +196,7 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
         <button className="btn primary watch-play" disabled={resolving||loading||!episodes.includes(episode)} onClick={()=>void play()}>{resolving?<LoaderCircle className="spin" size={15}/>:<Play size={15} fill="currentColor"/>}{resolving?"Finding a stream…":`Play episode ${episode}`}</button>
         {streamError&&<p className="watch-error"><AlertCircle size={16}/>{streamError}</p>}
       </div>
-      <div className="player-wrap">{stream?<><video ref={videoRef} controls playsInline preload="metadata" className="kumori-player"/><div className="player-meta">{stream.provider||"Stream"} · {stream.quality_selected||"Auto quality"}</div></>:<div className="player-empty"><div className="player-play"><Play size={25} fill="currentColor"/></div><strong>Your next episode goes here</strong><span>Pick an episode, then press play.</span></div>}</div>
+      <div className="player-wrap">{stream?<><div className="player-stage"><video ref={videoRef} controls playsInline preload="metadata" className="kumori-player"/>{(playerState==="attaching"||playerState==="waiting")&&!streamError&&<div className="player-status" role="status" aria-live="polite"><LoaderCircle className="spin" size={20}/><span>{playerState==="attaching"?"Preparing video…":"Buffering stream…"}</span></div>}{streamError&&<div className="player-failure" role="alert"><AlertCircle size={20}/><strong>Playback interrupted</strong><span>{streamError}</span><button type="button" className="btn primary" onClick={()=>void play()} disabled={resolving}>{resolving?"Retrying…":"Retry playback"}</button></div>}</div><div className="player-meta">{stream.provider||"Stream"} · {stream.quality_selected||"Auto quality"}{playerState==="playing"&&<span className="player-live-state"> · Playing</span>}</div></>:<div className="player-empty"><div className="player-play"><Play size={25} fill="currentColor"/></div><strong>Your next episode goes here</strong><span>Pick an episode, then press play.</span></div>}</div>
     </div>
   </section>;
 }
