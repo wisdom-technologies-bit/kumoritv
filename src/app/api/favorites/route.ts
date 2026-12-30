@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { Pool } from "@neondatabase/serverless";
 import { auth } from "@/auth";
 import { isSameOriginMutation } from "@/lib/api-auth";
+import { positiveSafeInteger, readJsonObject } from "@/lib/api-validation";
 
 export const dynamic = "force-dynamic";
 const pool = process.env.DATABASE_URL ? new Pool({ connectionString: process.env.DATABASE_URL }) : null;
@@ -32,10 +33,10 @@ export async function POST(request: NextRequest) {
   if (!pool) return unavailable();
   const user = await userId();
   if (!user) return NextResponse.json({ error: "Sign in to save favourites." }, { status: 401 });
-  let body: { anilistId?: unknown };
-  try { body = await request.json(); } catch { return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 }); }
-  const id = Number(body.anilistId);
-  if (!Number.isSafeInteger(id) || id < 1) return NextResponse.json({ error: "A valid AniList anime ID is required." }, { status: 400 });
+  const body = await readJsonObject(request);
+  if (!body) return NextResponse.json({ error: "Request body must be a valid JSON object." }, { status: 400 });
+  const id = positiveSafeInteger(body.anilistId);
+  if (id === null) return NextResponse.json({ error: "A valid AniList anime ID is required." }, { status: 400 });
   try {
     const result = await pool.query('INSERT INTO favorite_anime ("userId", "anilistId") VALUES ($1, $2) ON CONFLICT ("userId", "anilistId") DO NOTHING RETURNING "anilistId" AS "anilistId", created_at', [user, id]);
     return NextResponse.json({ item: result.rows[0] ?? { anilistId: id }, saved: result.rows.length > 0 }, { headers: { "Cache-Control": "private, no-store" } });
