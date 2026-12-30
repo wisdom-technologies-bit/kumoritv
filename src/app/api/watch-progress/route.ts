@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { Pool } from "@neondatabase/serverless";
 import { auth } from "@/auth";
 import { isSameOriginMutation } from "@/lib/api-auth";
+import { boundedInteger, boundedNumber, positiveSafeInteger, readJsonObject } from "@/lib/api-validation";
 
 export const dynamic = "force-dynamic";
 
@@ -59,21 +60,13 @@ export async function POST(request: NextRequest) {
   const user = await userId();
   if (!user) return NextResponse.json({ error: "Sign in to sync watch progress." }, { status: 401 });
 
-  let body: { anilistId?: unknown; episode?: unknown; seconds?: unknown; updatedAt?: unknown };
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 });
-  }
-
-  const anilistId = Number(body.anilistId);
-  const episode = Number(body.episode);
-  const seconds = Number(body.seconds);
-  const updatedAt = Number(body.updatedAt);
-  if (!Number.isSafeInteger(anilistId) || anilistId < 1 ||
-      !Number.isSafeInteger(episode) || episode < 1 || episode > 10000 ||
-      !Number.isFinite(seconds) || seconds < 0 || seconds > 86400 ||
-      !Number.isSafeInteger(updatedAt) || updatedAt < 0) {
+  const body = await readJsonObject(request);
+  if (!body) return NextResponse.json({ error: "Request body must be a valid JSON object." }, { status: 400 });
+  const anilistId = positiveSafeInteger(body.anilistId);
+  const episode = boundedInteger(body.episode, 1, 10000);
+  const seconds = boundedNumber(body.seconds, 0, 86400);
+  const updatedAt = boundedInteger(body.updatedAt, 0, Number.MAX_SAFE_INTEGER);
+  if (anilistId === null || episode === null || seconds === null || updatedAt === null) {
     return NextResponse.json({ error: "Invalid watch progress values." }, { status: 400 });
   }
 
