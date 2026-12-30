@@ -28,8 +28,6 @@ function unavailable() {
 export async function GET(request: NextRequest) {
   if (!pool) return unavailable();
   const user = await userId();
-  const rate = await consumeRateLimit(pool, "watch-progress:" + user, 60, 60_000);
-  if (!rate.allowed) return NextResponse.json({ error: "Too many requests. Please try again shortly." }, { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds), "Cache-Control": "no-store" } });
   if (!user) return NextResponse.json({ error: "Sign in to sync watch progress." }, { status: 401 });
   const rate = await consumeRateLimit(pool, "watch-progress:" + user, 60, 60_000);
   if (!rate.allowed) return NextResponse.json({ error: "Too many requests. Please try again shortly." }, { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds), "Cache-Control": "no-store" } });
@@ -63,8 +61,6 @@ export async function POST(request: NextRequest) {
   if (!isSameOriginMutation(request)) return NextResponse.json({ error: "Request origin rejected." }, { status: 403 });
   if (!pool) return unavailable();
   const user = await userId();
-  const rate = await consumeRateLimit(pool, "watch-progress:" + user, 60, 60_000);
-  if (!rate.allowed) return NextResponse.json({ error: "Too many requests. Please try again shortly." }, { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds), "Cache-Control": "no-store" } });
   if (!user) return NextResponse.json({ error: "Sign in to sync watch progress." }, { status: 401 });
   const rate = await consumeRateLimit(pool, "watch-progress:" + user, 60, 60_000);
   if (!rate.allowed) return NextResponse.json({ error: "Too many requests. Please try again shortly." }, { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds), "Cache-Control": "no-store" } });
@@ -105,8 +101,6 @@ export async function DELETE(request: NextRequest) {
   if (!isSameOriginMutation(request)) return NextResponse.json({ error: "Request origin rejected." }, { status: 403 });
   if (!pool) return unavailable();
   const user = await userId();
-  const rate = await consumeRateLimit(pool, "watch-progress:" + user, 60, 60_000);
-  if (!rate.allowed) return NextResponse.json({ error: "Too many requests. Please try again shortly." }, { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds), "Cache-Control": "no-store" } });
   if (!user) return NextResponse.json({ error: "Sign in to sync watch progress." }, { status: 401 });
   const rate = await consumeRateLimit(pool, "watch-progress:" + user, 60, 60_000);
   if (!rate.allowed) return NextResponse.json({ error: "Too many requests. Please try again shortly." }, { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds), "Cache-Control": "no-store" } });
