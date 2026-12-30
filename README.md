@@ -110,3 +110,8 @@ The custom Auth.js provider exchanges the authorization code at AniList's OAuth 
 4. Ensure the production `AUTH_URL` is `https://kumoritv.top`, then deploy and test the sign-in and registration forms with an inbox you can access.
 
 Both `/login` and `/register` use Auth.js's Resend email provider. Email addresses are trimmed, normalized to lowercase and validated server-side before a verification link is requested. The same verified email can be used to register or sign in; the account is not considered authenticated until the link is completed. Check Resend delivery logs and Auth.js runtime logs when testing. Never commit the API key.
+
+
+## Profile avatars
+
+Signed-in users can change or remove their profile picture from `/profile`. `PATCH /api/profile/avatar` accepts a multipart `avatar` file and `DELETE /api/profile/avatar` clears it. The endpoint accepts JPEG, PNG, WebP and GIF files up to 256 KB, verifies file signatures, and stores the image as a data URL in the Auth.js `users.image` column. Avatar data is private to the authenticated account; no third-party image-hosting credentials are required. Large uploads are intentionally rejected to keep database rows bounded.
