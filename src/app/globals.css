@@ -510,3 +510,11 @@ img,video,svg{max-width:100%}
 .watch-next{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;border-color:rgba(239,164,197,.28);background:rgba(239,164,197,.08)}
 .watch-next:disabled{opacity:.4;cursor:not-allowed;transform:none}
 @media(max-width:420px){.watch-actions{grid-template-columns:1fr}.watch-next{min-height:40px}}
+
+
+/* Item 34 — previous and next episode navigation */
+.watch-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
+.watch-actions .watch-previous,.watch-actions .watch-next{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:0;padding:11px 10px;white-space:nowrap;font-size:11px}
+.watch-previous{border-color:rgba(169,155,255,.28);background:rgba(169,155,255,.08)}
+.watch-previous:disabled{opacity:.4;cursor:not-allowed;transform:none}
+@media(max-width:560px){.watch-actions{grid-template-columns:1fr 1fr}.watch-actions .watch-play{grid-column:1/-1;grid-row:1}.watch-actions .watch-previous,.watch-actions .watch-next{min-height:40px}}
