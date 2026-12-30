@@ -110,8 +110,14 @@ export async function DELETE(request: NextRequest) {
   }
 
   try {
-    await pool.query('DELETE FROM watchlist WHERE "userId" = $1 AND "anilistId" = $2', [userId, anilistId]);
-    return NextResponse.json({ success: true }, { headers: { "Cache-Control": "private, no-store" } });
+    const result = await pool.query(
+      'DELETE FROM watchlist WHERE "userId" = $1 AND "anilistId" = $2 RETURNING "anilistId" AS "anilistId"',
+      [userId, anilistId]
+    );
+    return NextResponse.json(
+      { success: true, removed: result.rowCount > 0 },
+      { headers: { "Cache-Control": "private, no-store" } }
+    );
   } catch {
     return NextResponse.json({ error: "Could not remove this anime from your watchlist." }, { status: 500 });
   }
