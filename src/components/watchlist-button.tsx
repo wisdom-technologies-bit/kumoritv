@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Heart, LoaderCircle } from "lucide-react";
+import { useToast } from "@/components/toast-provider";
 
 type Props = { animeId: number };
 type Item = { anilistId: number; status: string };
 
-export default function WatchlistButton({ animeId }: Props) {
+export default function WatchlistButton({ animeId }: Props) {\n  const toast = useToast();
   const [saved, setSaved] = useState(false);
   const [checking, setChecking] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -28,7 +29,7 @@ export default function WatchlistButton({ animeId }: Props) {
       .then((data) => {
         if (active && data) setSaved(data.items.some((item) => item.anilistId === animeId));
       })
-      .catch(() => { if (active) setMessage("Watchlist status unavailable."); })
+      .catch(() => { if (active) { setMessage("Watchlist status unavailable."); toast("Watchlist status could not be checked.", "error"); } })
       .finally(() => { if (active) setChecking(false); });
     return () => { active = false; };
   }, [animeId]);
@@ -52,9 +53,9 @@ export default function WatchlistButton({ animeId }: Props) {
         const result = await response.json().catch(() => ({}));
         throw new Error(result.error || "Could not update your watchlist.");
       }
-      setSaved(!saved);
+      setSaved(!saved);\n      toast(saved ? "Removed from your watchlist." : "Added to your watchlist.", "success");
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Could not update your watchlist.");
+      const errorMessage = error instanceof Error ? error.message : "Could not update your watchlist.";\n      setMessage(errorMessage);\n      toast(errorMessage, "error");
     } finally {
       setBusy(false);
     }
