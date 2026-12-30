@@ -24,9 +24,10 @@ async function savePreferences(formData: FormData) {
 
   const audio = String(formData.get("audio") ?? "");
   const quality = String(formData.get("quality") ?? "");
+  const theme = String(formData.get("theme") ?? "system");
   const allowedGenres = ["Action", "Adventure", "Comedy", "Drama", "Ecchi", "Fantasy", "Horror", "Mahou Shoujo", "Mecha", "Music", "Mystery", "Psychological", "Romance", "Sci-Fi", "Slice of Life", "Sports", "Supernatural", "Thriller"]; 
   const genres = formData.getAll("genres").map(String);
-  if (!["sub", "dub"].includes(audio) || !["auto", "1080p", "720p", "480p", "360p"].includes(quality) || genres.some((genre) => !allowedGenres.includes(genre)) || genres.length > allowedGenres.length) {
+  if (!["sub", "dub"].includes(audio) || !["auto", "1080p", "720p", "480p", "360p"].includes(quality) || !["dark", "light", "system"].includes(theme) || genres.some((genre) => !allowedGenres.includes(genre)) || genres.length > allowedGenres.length) {
     redirect("/settings?error=invalid");
   }
   if (!process.env.DATABASE_URL) redirect("/settings?error=database");
@@ -34,8 +35,8 @@ async function savePreferences(formData: FormData) {
   const db = new Pool({ connectionString: process.env.DATABASE_URL });
   try {
     await db.query(
-      'INSERT INTO user_preferences ("userId", preferred_audio, preferred_quality, preferred_genres, updated_at) VALUES ($1, $2, $3, $4, NOW()) ON CONFLICT ("userId") DO UPDATE SET preferred_audio = EXCLUDED.preferred_audio, preferred_quality = EXCLUDED.preferred_quality, preferred_genres = EXCLUDED.preferred_genres, updated_at = NOW()',
-      [userId, audio, quality, genres]
+      'INSERT INTO user_preferences ("userId", preferred_audio, preferred_quality, preferred_genres, preferred_theme, updated_at) VALUES ($1, $2, $3, $4, $5, NOW()) ON CONFLICT ("userId") DO UPDATE SET preferred_audio = EXCLUDED.preferred_audio, preferred_quality = EXCLUDED.preferred_quality, preferred_genres = EXCLUDED.preferred_genres, preferred_theme = EXCLUDED.preferred_theme, updated_at = NOW()',
+      [userId, audio, quality, genres, theme]
     );
   } catch {
     redirect("/settings?error=database");
@@ -57,13 +58,14 @@ export default async function AccountSettingsPage({ searchParams }: SettingsPage
   const params = await searchParams;
   let audio = "sub";
   let quality = "auto";
+  let theme = "system";
   let genres: string[] = [];
   let databaseReady = Boolean(pool);
 
   if (pool && session.user.id) {
     try {
       const result = await pool.query(
-        'SELECT preferred_audio, preferred_quality, preferred_genres FROM user_preferences WHERE "userId" = $1 LIMIT 1',
+        'SELECT preferred_audio, preferred_quality, preferred_genres, preferred_theme FROM user_preferences WHERE "userId" = $1 LIMIT 1',
         [session.user.id]
       );
       if (result.rows[0]) {
@@ -71,6 +73,8 @@ export default async function AccountSettingsPage({ searchParams }: SettingsPage
         const storedQuality = String(result.rows[0].preferred_quality ?? "auto");
         quality = ["auto", "1080p", "720p", "480p", "360p"].includes(storedQuality) ? storedQuality : "auto";
         genres = Array.isArray(result.rows[0].preferred_genres) ? result.rows[0].preferred_genres.map(String) : [];
+        const storedTheme = String(result.rows[0].preferred_theme ?? "system");
+        theme = ["dark", "light", "system"].includes(storedTheme) ? storedTheme : "system";
       }
     } catch {
       databaseReady = false;
@@ -114,6 +118,13 @@ export default async function AccountSettingsPage({ searchParams }: SettingsPage
               <select name="audio" defaultValue={audio}>
                 <option value="sub">Japanese · Sub</option>
                 <option value="dub">English · Dub</option>
+              </select>
+            </label>
+            <label>Colour theme
+              <select name="theme" defaultValue={theme}>
+                <option value="system">Match device setting</option>
+                <option value="dark">Dark</option>
+                <option value="light">Light</option>
               </select>
             </label>
             <label>Preferred video quality
