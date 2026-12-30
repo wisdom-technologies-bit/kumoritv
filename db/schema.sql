@@ -1,0 +1,60 @@
+-- KumoriTV authentication schema for @auth/neon-adapter.
+-- Run this once against your Neon database before enabling database-backed auth.
+CREATE TABLE IF NOT EXISTS users (
+  id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
+  name TEXT,
+  email TEXT UNIQUE,
+  "emailVerified" TIMESTAMPTZ,
+  image TEXT
+);
+CREATE TABLE IF NOT EXISTS accounts (
+  id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
+  "userId" TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  type TEXT NOT NULL,
+  provider TEXT NOT NULL,
+  "providerAccountId" TEXT NOT NULL,
+  refresh_token TEXT,
+  access_token TEXT,
+  expires_at BIGINT,
+  token_type TEXT,
+  scope TEXT,
+  id_token TEXT,
+  session_state TEXT,
+  UNIQUE(provider, "providerAccountId")
+);
+CREATE TABLE IF NOT EXISTS sessions (
+  id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
+  "sessionToken" TEXT NOT NULL UNIQUE,
+  "userId" TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  expires TIMESTAMPTZ NOT NULL
+);
+CREATE TABLE IF NOT EXISTS verification_token (
+  identifier TEXT NOT NULL,
+  token TEXT NOT NULL,
+  expires TIMESTAMPTZ NOT NULL,
+  PRIMARY KEY(identifier, token)
+);
+CREATE TABLE IF NOT EXISTS watchlist (
+  id BIGSERIAL PRIMARY KEY,
+  "userId" TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  "anilistId" INTEGER NOT NULL,
+  status TEXT NOT NULL DEFAULT 'PLANNING',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE("userId", "anilistId")
+);
+CREATE TABLE IF NOT EXISTS watch_progress (
+  id BIGSERIAL PRIMARY KEY,
+  "userId" TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  "anilistId" INTEGER NOT NULL,
+  episode INTEGER NOT NULL DEFAULT 1,
+  progress_seconds INTEGER NOT NULL DEFAULT 0,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE("userId", "anilistId")
+);
+CREATE TABLE IF NOT EXISTS user_preferences (
+  "userId" TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  preferred_audio TEXT NOT NULL DEFAULT 'sub',
+  preferred_quality TEXT NOT NULL DEFAULT 'auto',
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS watch_progress_user_updated_idx ON watch_progress("userId", updated_at DESC);
