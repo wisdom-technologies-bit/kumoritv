@@ -10,11 +10,37 @@ A cinematic anime discovery platform with a custom glassmorphism design system.
 - Anivexa API service adapter for episode mapping and provider playback metadata
 
 ## Local setup
-1. Use Node.js 20.9 or newer.
+1. Use Node.js 22 LTS (20.9+ minimum).
 2. Copy `.env.example` to `.env.local` and fill in the required credentials.
 3. Run `npm install`.
 4. Apply `db/schema.sql` to your Neon database.
 5. Run `npm run dev`.
+
+## Enzonic Deploy
+1. Open Enzonic Deploy and connect the GitHub repository `wisdom-technologies-bit/kumoritv` using the Enzonic GitHub App.
+2. Select `main` as the production branch. Enzonic detects Next.js automatically.
+3. Use the default install/build settings: `npm install` and `npm run build`. The start command is `npm run start` if server mode is requested.
+4. Add the production environment variables listed below in Enzonic's encrypted Production environment. Add preview values separately if preview deployments should support OAuth.
+5. Deploy and check `/api/health`. Configure `kumoritv.top` as the project's custom domain and follow the DNS records Enzonic displays.
+6. Set `AUTH_URL` and `NEXT_PUBLIC_APP_URL` to `https://kumoritv.top` for production.
+
+Enzonic Deploy builds GitHub commits, creates preview deployments, supports environment variables per environment, and allows production rollback. No secrets belong in Git.
+
+## Required production environment variables
+- `AUTH_SECRET`: generate a long random secret.
+- `AUTH_URL=https://kumoritv.top`
+- `NEXT_PUBLIC_APP_URL=https://kumoritv.top`
+- `DATABASE_URL`: Neon pooled connection string (keep server-side only).
+- `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`
+- `AUTH_DISCORD_ID`, `AUTH_DISCORD_SECRET`
+- `AUTH_ANILIST_ID`, `AUTH_ANILIST_SECRET`
+- `AUTH_RESEND_KEY`, `AUTH_EMAIL_FROM`
+
+Optional service configuration:
+- `ANIVEXA_API_URL=https://anivexa.otakunaija.name.ng`
+- `ANI_API_URL=https://ani-api.kumoritv.top`
+
+Do not set `ADULT_API_URL` in the general application environment; adult content is deliberately excluded from the general catalogue and navigation.
 
 ## Authentication callback URLs
 Register these callbacks with the respective providers:
@@ -22,19 +48,23 @@ Register these callbacks with the respective providers:
 - Discord: `https://kumoritv.top/api/auth/callback/discord`
 - AniList: `https://kumoritv.top/api/auth/callback/anilist`
 
-Email magic links use the Auth.js Resend provider. Configure `AUTH_RESEND_KEY` and a verified `AUTH_EMAIL_FROM` sender. Set a strong `AUTH_SECRET`.
+Email magic links use the Auth.js Resend provider. Configure a verified sender domain and use a sender such as `KumoriTV <login@kumoritv.top>` for `AUTH_EMAIL_FROM`.
 
-## Environment variables
-See `.env.example`. Never commit real credentials, tokens or database connection strings. Use deployment environment settings for production secrets.
+## Neon schema
+Run `db/schema.sql` once against the Neon database before enabling database-backed sessions. The schema creates Auth.js adapter tables plus watchlist, watch-progress and user-preference tables.
+
+Use the pooled Neon connection string for the serverless app. Never expose `DATABASE_URL` through a `NEXT_PUBLIC_` variable.
 
 ## API integrations
 - AniList GraphQL supplies the main public catalogue; adult titles are excluded from queries.
-- `src/lib/services.ts` wraps Anivexa's documented `/map/:anilistId`, `/episodes/:anilistId` and `/watch/:provider/:anilistId/sub|dub/:provider-:ep` routes.
+- `src/lib/services.ts` wraps the Anivexa mapping, episode and watch service endpoints.
 - The deployed ani-cli service contract needs a verified response schema before it is wired into application routes.
-- The adult API is not exposed in the general catalogue or navigation. Any future adult area must be separately gated and must only surface lawful, authorized material.
+- Adult content services are not exposed in the general catalogue or navigation. Any future adult area must be separately gated and limited to lawful, authorized material.
 
-## Neon schema
-The SQL in `db/schema.sql` creates Auth.js adapter tables plus watchlist, watch-progress and user-preference tables. Apply it once to the Neon database before enabling database-backed sessions.
+## Health and CI
+- `GET /api/health` returns a lightweight JSON health response.
+- GitHub Actions runs type-check, lint and production build on pushes to `main` and pull requests.
+- Check Enzonic build/runtime logs for deployment-specific failures.
 
-## Deployment
-Deploy the Next.js app to your chosen Node-compatible host, configure the production environment variables, then point `kumoritv.top` to that deployment. Set `NEXT_PUBLIC_APP_URL` and `AUTH_URL` to the canonical HTTPS origin.
+## Security
+Never commit `.env.local`, provider secrets, tokens or database connection strings. Keep OAuth client secrets and Neon credentials in Enzonic's encrypted environment settings.
