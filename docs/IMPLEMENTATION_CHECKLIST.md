@@ -127,6 +127,7 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 - Item 04 adds a shared footer at the root layout so it appears consistently across routes; production build and route verification are pending.
 - Item 05 adds route-level loading skeletons for the homepage, browse results and anime detail pages, including reduced-motion handling; production build and route verification are pending.
 - Item 06 adds a reusable accessible error panel with retry and home actions, plus route-specific error boundaries; forced-error and production build verification are pending.
+- Item 07 adds a branded 404 page with home and browse recovery links; production build and unknown-route verification are pending.
 - Watchlist API and detail-page control have been pushed; items 57–58 remain unchecked until a successful build and authenticated database-backed test.
 - Start order is sequential: item 01 first, then item 02, and so on. Dependencies may be implemented together, but the tracker remains numbered.
 
