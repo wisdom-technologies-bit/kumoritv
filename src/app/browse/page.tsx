@@ -11,21 +11,30 @@ type Item = {
   format?:string|null;
   seasonYear?:number|null;
 };
-type BrowseParams={q?:string;sort?:string;season?:string};
-const QUERY=`query($search:String,$sort:[MediaSort],$season:MediaSeason,$year:Int){
+type BrowseParams={q?:string;sort?:string;season?:string;genre?:string;format?:string;year?:string;minScore?:string};
+const GENRES=["Action","Adventure","Comedy","Drama","Fantasy","Horror","Mahou Shoujo","Mecha","Music","Mystery","Psychological","Romance","Sci-Fi","Slice of Life","Sports","Supernatural","Thriller"];
+const FORMATS=["TV","TV_SHORT","MOVIE","SPECIAL","OVA","ONA","MUSIC"];
+const QUERY=`query($search:String,$sort:[MediaSort],$season:MediaSeason,$year:Int,$genre:[String],$format:[MediaFormat],$minScore:Int){
   Page(page:1,perPage:30){
-    media(type:ANIME,isAdult:false,search:$search,sort:$sort,season:$season,seasonYear:$year){
+    media(type:ANIME,isAdult:false,search:$search,sort:$sort,season:$season,seasonYear:$year,genre_in:$genre,format_in:$format,averageScore_greater:$minScore){
       id title{romaji english} coverImage{large extraLarge} averageScore format seasonYear
     }
   }
 }`;
 
 export default async function BrowsePage({searchParams}:{searchParams:Promise<BrowseParams>}) {
-  const {q="",sort="",season=""}=await searchParams;
+  const {q="",sort="",season="",genre="",format="",year="",minScore=""}=await searchParams;
+  const safeGenre=GENRES.includes(genre)?genre:undefined;
+  const safeFormat=FORMATS.includes(format)?format:undefined;
+  const parsedYear=Number(year);
+  const safeYear=Number.isInteger(parsedYear)&&parsedYear>=1940&&parsedYear<=new Date().getUTCFullYear()+2?parsedYear:undefined;
+  const parsedScore=Number(minScore);
+  const safeScore=Number.isInteger(parsedScore)&&parsedScore>=1&&parsedScore<=100?parsedScore:undefined;
+  const safeSeason=["WINTER","SPRING","SUMMER","FALL"].includes(season)?season:undefined;
   const now=new Date();
   const month=now.getUTCMonth()+1;
   const currentSeason=month<=3?"WINTER":month<=6?"SPRING":month<=9?"SUMMER":"FALL";
-  const activeSeason=season==="current"?currentSeason:undefined;
+  const activeSeason=season==="current"?currentSeason:safeSeason;
   const activeSort=q.trim()?"SEARCH_MATCH":sort==="trending"?"TRENDING_DESC":"POPULARITY_DESC";
   let items:Item[]=[];
   let failed=false;
@@ -33,7 +42,7 @@ export default async function BrowsePage({searchParams}:{searchParams:Promise<Br
     const response=await fetch("https://graphql.anilist.co",{
       method:"POST",
       headers:{"content-type":"application/json",accept:"application/json"},
-      body:JSON.stringify({query:QUERY,variables:{search:q.trim()||null,sort:[activeSort],season:activeSeason||null,year:activeSeason?now.getUTCFullYear():null}}),
+      body:JSON.stringify({query:QUERY,variables:{search:q.trim()||null,sort:[activeSort],season:activeSeason||null,year:activeSeason?(safeYear||now.getUTCFullYear()):safeYear||null,genre:safeGenre?[safeGenre]:null,format:safeFormat?[safeFormat]:null,minScore:safeScore||null}}),
       next:{revalidate:300}
     });
     if(!response.ok)failed=true;
@@ -46,6 +55,26 @@ export default async function BrowsePage({searchParams}:{searchParams:Promise<Br
       <div className="eyebrow"><Sparkles size={13} style={{display:"inline",verticalAlign:"middle"}}/> DISCOVER YOUR NEXT FAVOURITE</div>
       <h1 style={{fontFamily:"Space Grotesk"}}>{heading}</h1>
       <p className="sub">A world of stories, waiting to be found.</p>
+      <form action="/browse" method="get" className="browse-filter-panel" aria-label="Catalogue filters">
+        <input type="hidden" name="q" value={q}/>
+        <label>Genre
+          <select name="genre" defaultValue={safeGenre||""}><option value="">All genres</option>{GENRES.map(value=><option key={value} value={value}>{value}</option>)}</select>
+        </label>
+        <label>Format
+          <select name="format" defaultValue={safeFormat||""}><option value="">All formats</option>{FORMATS.map(value=><option key={value} value={value}>{value.replace("_"," ")}</option>)}</select>
+        </label>
+        <label>Season
+          <select name="season" defaultValue={safeSeason||""}><option value="">Any season</option>{["WINTER","SPRING","SUMMER","FALL"].map(value=><option key={value} value={value}>{value[0]+value.slice(1).toLowerCase()}</option>)}</select>
+        </label>
+        <label>Year
+          <input name="year" type="number" min="1940" max={new Date().getUTCFullYear()+2} placeholder="Any year" defaultValue={safeYear||""}/>
+        </label>
+        <label>Minimum score
+          <select name="minScore" defaultValue={safeScore||""}><option value="">Any score</option>{[50,60,70,75,80,85,90].map(value=><option key={value} value={value}>{value}/100</option>)}</select>
+        </label>
+        <button className="btn primary" type="submit">Apply filters</button>
+        <Link className="btn" href={q.trim()?"/browse?q="+encodeURIComponent(q.trim()):"/browse"}>Reset</Link>
+      </form>
       <div className="actions" style={{margin:"22px 0 26px"}}>
         <Link className={sort==="trending"?"btn primary":"btn"} href="/browse?sort=trending">Trending</Link>
         <Link className={activeSeason?"btn primary":"btn"} href="/browse?season=current">This season</Link>
