@@ -275,3 +275,22 @@ img,video,svg{max-width:100%}
 @media(max-width:760px){.seasonal-hero{min-height:230px;padding:25px 22px}.seasonal-calendar{width:82px;height:82px;border-radius:26px}.seasonal-calendar svg{width:48px;height:48px}.seasonal-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:21px 12px}}
 @media(max-width:480px){.seasonal-hero{padding:22px 18px}.seasonal-hero h1{font-size:39px;letter-spacing:-1.8px}.seasonal-hero p{font-size:13px}.seasonal-calendar{display:none}.seasonal-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 13px}.seasonal-card-copy h3{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.seasonal-card,.seasonal-poster{transition:none}}
+
+
+/* Item 15 — all-time top-rated anime */
+.top-anime-hero{position:relative;display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:260px;margin-top:25px;padding:clamp(25px,5vw,54px);border-radius:26px;overflow:hidden;background:radial-gradient(ellipse at 82% 50%,rgba(239,190,117,.15),transparent 38%),linear-gradient(120deg,rgba(29,25,31,.94),rgba(17,20,32,.86))}
+.top-anime-hero:after{content:"";position:absolute;width:270px;height:270px;right:5%;top:-120px;border:1px solid rgba(239,190,117,.16);border-radius:50%;box-shadow:0 0 0 28px rgba(239,190,117,.025),0 0 0 58px rgba(169,155,255,.025);pointer-events:none}
+.top-anime-hero-copy{position:relative;z-index:1;max-width:650px}.top-anime-hero h1{font:700 clamp(38px,6vw,64px)/1.05 'Space Grotesk';letter-spacing:-2.8px;margin:13px 0}.top-anime-hero h1 span{color:#efc77e}
+.top-anime-hero p{max-width:520px;color:#d2d0dc;font-size:14px;line-height:1.75;margin:0}.top-anime-meta{display:flex;align-items:center;gap:9px;margin-top:22px;color:var(--muted);font-size:11px}.top-anime-live-dot{width:7px;height:7px;border-radius:50%;background:#efc77e;box-shadow:0 0 12px #efc77e}
+.top-anime-trophy{position:relative;z-index:1;flex:0 0 auto;width:140px;height:140px;display:grid;place-items:center;border-radius:42px;border:1px solid rgba(239,190,117,.22);background:rgba(239,190,117,.07);color:#efc77e;transform:rotate(-6deg)}
+.top-anime-section{margin-top:36px}.top-anime-all-link{display:inline-flex;align-items:center;gap:5px;color:#efc77e;font-size:12px;font-weight:600;white-space:nowrap}
+.top-anime-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:25px 17px}.top-anime-card{min-width:0;display:block;transition:transform .2s ease}.top-anime-card:hover{transform:translateY(-4px)}
+.top-anime-poster-wrap{position:relative;overflow:hidden;border-radius:15px;background:#1b1d29;box-shadow:0 10px 25px #0005}.top-anime-poster{display:block;width:100%;aspect-ratio:3/4.15;object-fit:cover;border:1px solid #ffffff18;transition:transform .25s ease}.top-anime-card:hover .top-anime-poster{transform:scale(1.025)}
+.top-anime-rank{position:absolute;left:9px;top:9px;padding:6px 9px;border:1px solid #ffffff30;border-radius:9px;background:rgba(10,11,19,.82);backdrop-filter:blur(12px);color:#fff;font:700 12px 'Space Grotesk'}
+.top-anime-score{position:absolute;right:9px;top:9px;padding:6px 8px;border:1px solid rgba(239,199,126,.4);border-radius:9px;background:rgba(10,11,19,.86);color:#efc77e;font:700 11px 'Space Grotesk'}
+.top-anime-card-copy h3{font-size:13px;line-height:1.45;font-weight:600;margin:10px 1px 5px}.top-anime-card-copy p{margin:0 1px;color:var(--muted);font-size:11px;line-height:1.5}
+.top-anime-empty{min-height:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;border-radius:20px;color:#efc77e}.top-anime-empty h3{margin:13px 0 5px;color:var(--text);font:600 20px 'Space Grotesk'}.top-anime-empty p{max-width:380px;margin:0;color:var(--muted);font-size:13px;line-height:1.7}.top-anime-empty .btn{margin-top:20px}
+@media(max-width:1050px){.top-anime-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.top-anime-trophy{width:115px;height:115px}}
+@media(max-width:760px){.top-anime-hero{min-height:230px;padding:25px 22px}.top-anime-trophy{width:82px;height:82px;border-radius:26px}.top-anime-trophy svg{width:48px;height:48px}.top-anime-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:21px 12px}}
+@media(max-width:480px){.top-anime-hero{padding:22px 18px}.top-anime-hero h1{font-size:39px;letter-spacing:-1.8px}.top-anime-hero p{font-size:13px}.top-anime-trophy{display:none}.top-anime-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 13px}.top-anime-card-copy h3{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.top-anime-card,.top-anime-poster{transition:none}}
