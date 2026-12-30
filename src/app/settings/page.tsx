@@ -27,6 +27,8 @@ async function savePreferences(formData: FormData) {
   const theme = String(formData.get("theme") ?? "system");
   const playbackSpeed = Number(formData.get("playbackSpeed") ?? 1);
   const autoPlayNext = formData.get("autoPlayNext") === "on";
+  const emailEpisodeUpdates = formData.get("emailEpisodeUpdates") === "on";
+  const emailProductUpdates = formData.get("emailProductUpdates") === "on";
   const allowedGenres = ["Action", "Adventure", "Comedy", "Drama", "Ecchi", "Fantasy", "Horror", "Mahou Shoujo", "Mecha", "Music", "Mystery", "Psychological", "Romance", "Sci-Fi", "Slice of Life", "Sports", "Supernatural", "Thriller"]; 
   const genres = formData.getAll("genres").map(String);
   if (!["sub", "dub"].includes(audio) || !["auto", "1080p", "720p", "480p", "360p"].includes(quality) || !["dark", "light", "system"].includes(theme) || ![0.5, 0.75, 1, 1.25, 1.5, 1.75, 2].includes(playbackSpeed) || genres.some((genre) => !allowedGenres.includes(genre)) || genres.length > allowedGenres.length) {
@@ -37,8 +39,8 @@ async function savePreferences(formData: FormData) {
   const db = new Pool({ connectionString: process.env.DATABASE_URL });
   try {
     await db.query(
-      'INSERT INTO user_preferences ("userId", preferred_audio, preferred_quality, preferred_genres, preferred_theme, preferred_playback_speed, autoplay_next, updated_at) VALUES ($1, $2, $3, $4, $5, $6, $7, NOW()) ON CONFLICT ("userId") DO UPDATE SET preferred_audio = EXCLUDED.preferred_audio, preferred_quality = EXCLUDED.preferred_quality, preferred_genres = EXCLUDED.preferred_genres, preferred_theme = EXCLUDED.preferred_theme, preferred_playback_speed = EXCLUDED.preferred_playback_speed, autoplay_next = EXCLUDED.autoplay_next, updated_at = NOW()',
-      [userId, audio, quality, genres, theme, playbackSpeed, autoPlayNext]
+      'INSERT INTO user_preferences ("userId", preferred_audio, preferred_quality, preferred_genres, preferred_theme, preferred_playback_speed, autoplay_next, email_episode_updates, email_product_updates, updated_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, NOW()) ON CONFLICT ("userId") DO UPDATE SET preferred_audio = EXCLUDED.preferred_audio, preferred_quality = EXCLUDED.preferred_quality, preferred_genres = EXCLUDED.preferred_genres, preferred_theme = EXCLUDED.preferred_theme, preferred_playback_speed = EXCLUDED.preferred_playback_speed, autoplay_next = EXCLUDED.autoplay_next, email_episode_updates = EXCLUDED.email_episode_updates, email_product_updates = EXCLUDED.email_product_updates, updated_at = NOW()',
+      [userId, audio, quality, genres, theme, playbackSpeed, autoPlayNext, emailEpisodeUpdates, emailProductUpdates]
     );
   } catch {
     redirect("/settings?error=database");
@@ -63,13 +65,15 @@ export default async function AccountSettingsPage({ searchParams }: SettingsPage
   let theme = "system";
   let playbackSpeed = 1;
   let autoPlayNext = true;
+  let emailEpisodeUpdates = true;
+  let emailProductUpdates = false;
   let genres: string[] = [];
   let databaseReady = Boolean(pool);
 
   if (pool && session.user.id) {
     try {
       const result = await pool.query(
-        'SELECT preferred_audio, preferred_quality, preferred_genres, preferred_theme, preferred_playback_speed, autoplay_next FROM user_preferences WHERE "userId" = $1 LIMIT 1',
+        'SELECT preferred_audio, preferred_quality, preferred_genres, preferred_theme, preferred_playback_speed, autoplay_next, email_episode_updates, email_product_updates FROM user_preferences WHERE "userId" = $1 LIMIT 1',
         [session.user.id]
       );
       if (result.rows[0]) {
@@ -82,6 +86,8 @@ export default async function AccountSettingsPage({ searchParams }: SettingsPage
         const storedSpeed = Number(result.rows[0].preferred_playback_speed ?? 1);
         playbackSpeed = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2].includes(storedSpeed) ? storedSpeed : 1;
         autoPlayNext = result.rows[0].autoplay_next !== false;
+        emailEpisodeUpdates = result.rows[0].email_episode_updates !== false;
+        emailProductUpdates = result.rows[0].email_product_updates === true;
       }
     } catch {
       databaseReady = false;
@@ -160,6 +166,12 @@ export default async function AccountSettingsPage({ searchParams }: SettingsPage
                   </label>
                 ))}
               </div>
+            </fieldset>
+            <fieldset className="settings-genre-fieldset">
+              <legend>Email notifications</legend>
+              <p className="settings-help">Choose which optional updates KumoriTV may email you. Essential account and security messages are not affected.</p>
+              <label className="settings-genre-option"><input type="checkbox" name="emailEpisodeUpdates" defaultChecked={emailEpisodeUpdates}/><span>Episode and anime updates</span></label>
+              <label className="settings-genre-option"><input type="checkbox" name="emailProductUpdates" defaultChecked={emailProductUpdates}/><span>Product news and feature announcements</span></label>
             </fieldset>
             <button className="btn primary settings-save" type="submit" disabled={!databaseReady}>Save preferences</button>
             {!databaseReady && <p className="settings-help" role="status">Connect Neon and apply db/schema.sql to save preferences across devices.</p>}
