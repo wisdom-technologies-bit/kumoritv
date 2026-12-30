@@ -27,7 +27,7 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 - [~] 18. Genre browsing. (Added /genres directory with 19 genre links and dynamic /genres/[genre] AniList results pages, ranked by popularity with responsive poster grids, metadata, caching, timeout handling and friendly fallbacks; header and footer navigation updated. Awaiting production build and live-data verification.)
 - [~] 19. Format browsing: TV, movie, OVA and special. (Added /formats directory and dynamic /formats/[format] AniList pages for TV, Movie, OVA and Special, with popularity-ranked responsive poster grids, metadata, validation, caching and friendly fallbacks; header and footer navigation updated. Awaiting production build and live-data verification.)
 - [~] 20. Advanced catalogue filters. (Browse now supports validated genre, format, season, year and minimum-score filters through AniList GraphQL variables, with a responsive glass-style GET filter panel and reset action. Awaiting production build and live filter verification.)
-- [ ] 21. Search suggestions.
+- [~] 21. Search suggestions. (Added a debounced AniList-powered suggestion API and accessible live dropdown in the shared header, with poster/title/format/year, loading/empty states and full-results navigation. Awaiting production build and keyboard/mobile verification.)
 - [ ] 22. Search history.
 - [ ] 23. Search result pagination.
 - [ ] 24. Anime detail pages with complete AniList metadata.
@@ -134,4 +134,4 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 - Watchlist API and detail-page control have been pushed; items 57–58 remain unchecked until a successful build and authenticated database-backed test.
 - Start order is sequential: item 01 first, then item 02, and so on. Dependencies may be implemented together, but the tracker remains numbered.
 
-- Item 20 adds validated multi-dimensional catalogue filters to /browse, preserving title search and allowing genre, format, season, year and minimum score to be combined; the responsive filter panel supports applying and resetting selections. Build and live-filter verification are pending.\n- Item 01 implementation commit: `31b5cb40d3c058370b40b114a36b1fdeb2bde84d`.
+- Item 21 adds a debounced anime suggestion endpoint and shared-header dropdown with poster/title/format/year results, loading and empty states, abortable requests and a link to full results. Build and keyboard/mobile verification are pending.\n- Item 20 adds validated multi-dimensional catalogue filters to /browse, preserving title search and allowing genre, format, season, year and minimum score to be combined; the responsive filter panel supports applying and resetting selections. Build and live-filter verification are pending.\n- Item 01 implementation commit: `31b5cb40d3c058370b40b114a36b1fdeb2bde84d`.
