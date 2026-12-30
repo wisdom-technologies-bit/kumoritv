@@ -66,7 +66,7 @@ function normalizeEpisodes(input: unknown): Record<string, ProviderResult> {
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  if (!/^\\d+$/.test(id) || !Number.isSafeInteger(Number(id)) || Number(id) < 1) {
+  if (!/^\d+$/.test(id) || !Number.isSafeInteger(Number(id)) || Number(id) < 1) {
     return NextResponse.json({ error: "Invalid AniList ID." }, { status: 400 });
   }
 
