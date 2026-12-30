@@ -706,3 +706,14 @@ img,video,svg{max-width:100%}
 .settings-genre-option input{accent-color:var(--pink);width:16px;height:16px;flex:0 0 auto}
 .settings-genre-option:focus-within{outline:2px solid var(--pink);outline-offset:2px}
 @media(max-width:620px){.settings-genre-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.settings-genre-option{font-size:.82rem;padding:8px}}
+
+/* Account-selected light theme. Dark remains the default. */
+:root[data-theme="light"]{color-scheme:light;--bg:#f3f4fa;--surface:rgba(255,255,255,.82);--line:rgba(31,35,55,.14);--muted:#626779;--text:#202235;--pink:#b64f80;--lilac:#6654c7;--mint:#237e70}
+:root[data-theme="light"] body{background:radial-gradient(ellipse at 78% 0%,#f0dcec 0,transparent 34%),radial-gradient(ellipse at 8% 35%,#dcecf4 0,transparent 36%),var(--bg);color:var(--text)}
+:root[data-theme="light"] .nav a,:root[data-theme="light"] .search input,:root[data-theme="light"] .icon-btn{color:#34364a}
+:root[data-theme="light"] .hero:before{background:linear-gradient(90deg,#10111bdc 0%,#10111b90 43%,#10111b18 100%),linear-gradient(0deg,#10111b 0%,transparent 48%),url('https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=1800&q=85') center 38%/cover}
+:root[data-theme="light"] .settings-card,:root[data-theme="light"] .account-settings-hero{color:var(--text)}
+:root[data-theme="light"] .settings-form select,:root[data-theme="light"] .settings-form input:not([type=checkbox]),:root[data-theme="light"] .browse-filter-panel input,:root[data-theme="light"] .browse-filter-panel select{background:#fff;color:#25263a;border-color:#d4d6e2}
+:root[data-theme="light"] .btn:not(.primary){color:#292b40;border-color:#c9cbd8;background:#ffffffa8}
+:root[data-theme="light"] .genre{color:#414357;background:#ffffffb8}
+:root[data-theme="light"] .genre.active,:root[data-theme="light"] .genre:hover{color:#1b1020}
