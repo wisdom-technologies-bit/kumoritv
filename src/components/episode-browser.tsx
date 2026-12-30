@@ -177,14 +177,33 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
   },[playbackSpeed,stream]);
 
   useEffect(()=>{
-    try {
-      const saved=window.localStorage.getItem("kumoritv:preferred-audio");
-      if(saved==="sub"||saved==="dub")setAudio(saved);
-    } catch {
-      // Storage may be unavailable in private browsing.
-    } finally {
-      setAudioPreferenceReady(true);
-    }
+    let cancelled=false;
+    const loadPreferredAudio=async()=>{
+      let local:"sub"|"dub"="sub";
+      try{
+        const saved=window.localStorage.getItem("kumoritv:preferred-audio");
+        if(saved==="sub"||saved==="dub")local=saved;
+      }catch{
+        // Server preference can still be loaded if browser storage is unavailable.
+      }
+      if(!cancelled)setAudio(local);
+      try{
+        const response=await fetch("/api/preferences",{cache:"no-store"});
+        if(response.ok){
+          const data=await response.json();
+          if(!cancelled&&(data.preferredAudio==="sub"||data.preferredAudio==="dub")){
+            setAudio(data.preferredAudio);
+            try{window.localStorage.setItem("kumoritv:preferred-audio",data.preferredAudio);}catch{}
+          }
+        }
+      }catch{
+        // Keep the browser-local preference when account lookup is unavailable.
+      }finally{
+        if(!cancelled)setAudioPreferenceReady(true);
+      }
+    };
+    void loadPreferredAudio();
+    return()=>{cancelled=true;};
   },[]);
 
   useEffect(()=>{
