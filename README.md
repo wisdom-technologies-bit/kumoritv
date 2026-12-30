@@ -39,6 +39,7 @@ Enzonic Deploy builds GitHub commits, creates preview deployments, supports envi
 Optional service configuration:
 - `ANIVEXA_API_URL=https://anivexa.otakunaija.name.ng`
 - `ANI_API_URL=https://ani-api.kumoritv.top`
+- `ANI_API_KEY`: private key for ani-api (server-side only).
 
 Do not set `ADULT_API_URL` in the general application environment; adult content is deliberately excluded from the general catalogue and navigation.
 
@@ -58,7 +59,7 @@ Use the pooled Neon connection string for the serverless app. Never expose `DATA
 ## API integrations
 - AniList GraphQL supplies the main public catalogue; adult titles are excluded from queries.
 - `src/lib/services.ts` wraps the Anivexa mapping, episode and watch service endpoints.
-- The deployed ani-cli service contract needs a verified response schema before it is wired into application routes.
+- The server-side stream route resolves AniList `idMal` through ani-api's MAL stream endpoint. `ANI_API_KEY` is sent only from the server in the `X-API-Key` header. Anivexa provides episode discovery.
 - Adult content services are not exposed in the general catalogue or navigation. Any future adult area must be separately gated and limited to lawful, authorized material.
 
 ## Health and CI
