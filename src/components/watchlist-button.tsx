@@ -32,7 +32,7 @@ export default function WatchlistButton({ animeId }: Props) {\n  const toast = u
       .catch(() => { if (active) { setMessage("Watchlist status unavailable."); toast("Watchlist status could not be checked.", "error"); } })
       .finally(() => { if (active) setChecking(false); });
     return () => { active = false; };
-  }, [animeId]);
+  }, [animeId, toast]);
 
   async function toggle() {
     setBusy(true);
