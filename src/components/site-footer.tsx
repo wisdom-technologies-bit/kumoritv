@@ -10,7 +10,8 @@ export default function SiteFooter() {
         </div>
         <nav className="site-footer-links" aria-label="Footer navigation">
           <Link href="/browse">Discover anime</Link>
-          <Link href="/browse?sort=trending">Trending</Link>
+          <Link href="/trending">Trending</Link>
+          <Link href="/popular">Popular</Link>
           <Link href="/login">Your account</Link>
         </nav>
         <div className="site-footer-bottom">
