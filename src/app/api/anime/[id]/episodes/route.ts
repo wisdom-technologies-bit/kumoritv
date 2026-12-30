@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { anivexa } from "@/lib/services";
+import { safePlainText } from "@/lib/api-validation";
 
 const allowedProviders = new Set([
   "mkissa", "reanime", "anikoto", "animegg", "anineko", "anidbapp",
@@ -21,7 +22,7 @@ function normalizeEpisodes(input: unknown): Record<string, ProviderResult> {
   const result: Record<string, ProviderResult> = {};
   for (const [rawName, rawValue] of Object.entries(input)) {
     const name = rawName.toLowerCase();
-    if (!/^[a-z0-9.]+$/.test(name) || !rawValue || typeof rawValue !== "object" || Array.isArray(rawValue)) continue;
+    if (!allowedProviders.has(name) || !rawValue || typeof rawValue !== "object" || Array.isArray(rawValue)) continue;
     const value = rawValue as Record<string, unknown>;
     const rawEpisodes = value.episodes && typeof value.episodes === "object"
       ? value.episodes as Record<string, unknown>
@@ -35,8 +36,8 @@ function normalizeEpisodes(input: unknown): Record<string, ProviderResult> {
         if (!Number.isFinite(number) || number < 1 || number > 5000) return [];
         return [{
           number,
-          ...(typeof episode.id === "string" ? { id: episode.id } : {}),
-          ...(typeof episode.title === "string" ? { title: episode.title.slice(0, 300) } : {}),
+          ...(safePlainText(episode.id, 200) ? { id: safePlainText(episode.id, 200) } : {}),
+          ...(safePlainText(episode.title, 300) ? { title: safePlainText(episode.title, 300) } : {}),
           ...(typeof episode.filler === "boolean" ? { filler: episode.filler } : {}),
           audio,
         }];
@@ -51,14 +52,14 @@ function normalizeEpisodes(input: unknown): Record<string, ProviderResult> {
         : undefined;
     result[name] = {
       meta: {
-        ...(typeof meta.title === "string" ? { title: meta.title.slice(0, 200) } : {}),
+        ...(safePlainText(meta.title, 200) ? { title: safePlainText(meta.title, 200) } : {}),
         ...(Number.isSafeInteger(meta.malId) ? { malId: Number(meta.malId) } : {}),
       },
       episodes: {
         sub: normalizeTrack(rawEpisodes.sub, "sub"),
         dub: normalizeTrack(rawEpisodes.dub, "dub"),
       },
-      ...(errorMessage ? { error: errorMessage.slice(0, 240) } : {}),
+      ...(safePlainText(errorMessage, 240) ? { error: safePlainText(errorMessage, 240) } : {}),
     };
   }
   return result;
