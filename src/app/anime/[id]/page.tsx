@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, Star } from "lucide-react";
+import { Star } from "lucide-react";
+import SiteHeader from "@/components/site-header";
 import EpisodeBrowser from "@/components/episode-browser";
 import WatchlistButton from "@/components/watchlist-button";
 
@@ -16,7 +17,7 @@ export default async function AnimePage({params}:{params:Promise<{id:string}>}) 
   }catch{}
   if(!anime)return <main className="shell"><Link href="/" className="meta">← Back home</Link><h1>Anime not found</h1></main>;
   return <main className="shell">
-    <header className="topbar glass"><Link className="brand" href="/">kumori<i>tv.</i></Link><Link href="/" className="meta"><ArrowLeft size={14} style={{display:"inline",verticalAlign:"middle"}}/> Discover</Link></header>
+    <SiteHeader active="discover" />
     <section className="glass detail-panel">
       {anime.bannerImage&&<div className="detail-banner" style={{backgroundImage:`linear-gradient(0deg,#10121c,transparent),url(${anime.bannerImage})`}}/>}
       <div className="detail-content">
