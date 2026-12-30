@@ -8,7 +8,21 @@ type Anime = { id: number; title: { romaji: string; english?: string | null }; c
 
 const pool = process.env.DATABASE_URL ? new Pool({ connectionString: process.env.DATABASE_URL }) : null;
 
-function timeAgo(value: number | string) {\n  const raw = typeof value === "number" ? value : Date.parse(value);\n  const timestamp = Number.isFinite(raw) ? raw : Number(value);\n  if (!Number.isFinite(timestamp) || timestamp <= 0) return "Recently watched";\n  const date = timestamp < 1e12 ? timestamp * 1000 : timestamp;\n  const minutes = Math.max(0, Math.floor((Date.now() - date) / 60000));\n  if (minutes < 1) return "Just now";\n  if (minutes < 60) return `${minutes}m ago`;\n  const hours = Math.floor(minutes / 60);\n  if (hours < 24) return `${hours}h ago`;\n  const days = Math.floor(hours / 24);\n  return days < 7 ? `${days}d ago` : new Date(date).toLocaleDateString();\n}\n\nfunction timeLabel(value: number) {
+function timeAgo(value: number | string) {
+  const raw = typeof value === "number" ? value : Date.parse(value);
+  const timestamp = Number.isFinite(raw) ? raw : Number(value);
+  if (!Number.isFinite(timestamp) || timestamp <= 0) return "Recently watched";
+  const date = timestamp < 1e12 ? timestamp * 1000 : timestamp;
+  const minutes = Math.max(0, Math.floor((Date.now() - date) / 60000));
+  if (minutes < 1) return "Just now";
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  return days < 7 ? `${days}d ago` : new Date(date).toLocaleDateString();
+}
+
+function timeLabel(value: number) {
   const seconds = Math.max(0, Math.floor(value));
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
