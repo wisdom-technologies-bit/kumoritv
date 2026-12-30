@@ -3,6 +3,7 @@ import { Pool } from "@neondatabase/serverless";
 import { auth } from "@/auth";
 import { isSameOriginMutation } from "@/lib/api-auth";
 import { consumeRateLimit } from "@/lib/api-rate-limit";
+import { apiBadRequest, apiError, apiForbidden, apiInternalError, apiRateLimited, apiUnauthorized, apiUnavailable } from "@/lib/api-response";
 import { boundedInteger, boundedNumber, positiveSafeInteger, readJsonObject } from "@/lib/api-validation";
 
 export const dynamic = "force-dynamic";
@@ -22,15 +23,15 @@ function validAnimeId(value: string | null) {
 }
 
 function unavailable() {
-  return NextResponse.json({ error: "Database is not configured." }, { status: 503 });
+  return apiUnavailable("Database is not configured.");
 }
 
 export async function GET(request: NextRequest) {
   if (!pool) return unavailable();
   const user = await userId();
-  if (!user) return NextResponse.json({ error: "Sign in to sync watch progress." }, { status: 401 });
+  if (!user) return apiUnauthorized("Sign in to sync watch progress.");
   const rate = await consumeRateLimit(pool, "watch-progress:" + user, 60, 60_000);
-  if (!rate.allowed) return NextResponse.json({ error: "Too many requests. Please try again shortly." }, { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds), "Cache-Control": "no-store" } });
+  if (!rate.allowed) return apiRateLimited(rate.retryAfterSeconds);
   const rawId = request.nextUrl.searchParams.get("anilistId");
 
   try {
@@ -44,7 +45,7 @@ export async function GET(request: NextRequest) {
       });
     }
     const anilistId = validAnimeId(rawId);
-    if (!anilistId) return NextResponse.json({ error: "A valid AniList anime ID is required." }, { status: 400 });
+    if (!anilistId) return apiBadRequest("A valid AniList anime ID is required.");
     const result = await pool.query(
       'SELECT episode, progress_seconds AS seconds, progress_updated_at AS "updatedAt" FROM watch_progress WHERE "userId" = $1 AND "anilistId" = $2',
       [user, anilistId]
@@ -53,26 +54,26 @@ export async function GET(request: NextRequest) {
       headers: { "Cache-Control": "private, no-store" }
     });
   } catch {
-    return NextResponse.json({ error: "Could not load synced watch progress." }, { status: 500 });
+    return apiInternalError("Could not load synced watch progress.");
   }
 }
 
 export async function POST(request: NextRequest) {
-  if (!isSameOriginMutation(request)) return NextResponse.json({ error: "Request origin rejected." }, { status: 403 });
+  if (!isSameOriginMutation(request)) return apiForbidden("Request origin rejected.");
   if (!pool) return unavailable();
   const user = await userId();
-  if (!user) return NextResponse.json({ error: "Sign in to sync watch progress." }, { status: 401 });
+  if (!user) return apiUnauthorized("Sign in to sync watch progress.");
   const rate = await consumeRateLimit(pool, "watch-progress:" + user, 60, 60_000);
-  if (!rate.allowed) return NextResponse.json({ error: "Too many requests. Please try again shortly." }, { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds), "Cache-Control": "no-store" } });
+  if (!rate.allowed) return apiRateLimited(rate.retryAfterSeconds);
 
   const body = await readJsonObject(request);
-  if (!body) return NextResponse.json({ error: "Request body must be a valid JSON object." }, { status: 400 });
+  if (!body) return apiBadRequest("Request body must be a valid JSON object.");
   const anilistId = positiveSafeInteger(body.anilistId);
   const episode = boundedInteger(body.episode, 1, 10000);
   const seconds = boundedNumber(body.seconds, 0, 86400);
   const updatedAt = boundedInteger(body.updatedAt, 0, Number.MAX_SAFE_INTEGER);
   if (anilistId === null || episode === null || seconds === null || updatedAt === null) {
-    return NextResponse.json({ error: "Invalid watch progress values." }, { status: 400 });
+    return apiBadRequest("Invalid watch progress values.");
   }
 
   try {
@@ -93,20 +94,20 @@ export async function POST(request: NextRequest) {
       headers: { "Cache-Control": "private, no-store" }
     });
   } catch {
-    return NextResponse.json({ error: "Could not sync watch progress." }, { status: 500 });
+    return apiInternalError("Could not sync watch progress.");
   }
 }
 
 export async function DELETE(request: NextRequest) {
-  if (!isSameOriginMutation(request)) return NextResponse.json({ error: "Request origin rejected." }, { status: 403 });
+  if (!isSameOriginMutation(request)) return apiForbidden("Request origin rejected.");
   if (!pool) return unavailable();
   const user = await userId();
-  if (!user) return NextResponse.json({ error: "Sign in to sync watch progress." }, { status: 401 });
+  if (!user) return apiUnauthorized("Sign in to sync watch progress.");
   const rate = await consumeRateLimit(pool, "watch-progress:" + user, 60, 60_000);
-  if (!rate.allowed) return NextResponse.json({ error: "Too many requests. Please try again shortly." }, { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds), "Cache-Control": "no-store" } });
+  if (!rate.allowed) return apiRateLimited(rate.retryAfterSeconds);
   const rawId = request.nextUrl.searchParams.get("anilistId");
   const anilistId = rawId === null ? null : validAnimeId(rawId);
-  if (rawId !== null && !anilistId) return NextResponse.json({ error: "A valid AniList anime ID is required." }, { status: 400 });
+  if (rawId !== null && !anilistId) return apiBadRequest("A valid AniList anime ID is required.");
 
   try {
     if (anilistId) {
@@ -116,6 +117,6 @@ export async function DELETE(request: NextRequest) {
     }
     return NextResponse.json({ success: true }, { headers: { "Cache-Control": "private, no-store" } });
   } catch {
-    return NextResponse.json({ error: "Could not clear synced watch progress." }, { status: 500 });
+    return apiInternalError("Could not clear synced watch progress.");
   }
 }
