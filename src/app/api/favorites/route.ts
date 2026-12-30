@@ -38,7 +38,7 @@ export async function POST(request: NextRequest) {
   if (!Number.isSafeInteger(id) || id < 1) return NextResponse.json({ error: "A valid AniList anime ID is required." }, { status: 400 });
   try {
     const result = await pool.query('INSERT INTO favorite_anime ("userId", "anilistId") VALUES ($1, $2) ON CONFLICT ("userId", "anilistId") DO NOTHING RETURNING "anilistId" AS "anilistId", created_at', [user, id]);
-    return NextResponse.json({ item: result.rows[0] ?? { anilistId: id }, saved: result.rowCount > 0 }, { headers: { "Cache-Control": "private, no-store" } });
+    return NextResponse.json({ item: result.rows[0] ?? { anilistId: id }, saved: result.rows.length > 0 }, { headers: { "Cache-Control": "private, no-store" } });
   } catch { return NextResponse.json({ error: "Could not save this favourite." }, { status: 500 }); }
 }
 
@@ -51,6 +51,6 @@ export async function DELETE(request: NextRequest) {
   if (!id) return NextResponse.json({ error: "A valid AniList anime ID is required." }, { status: 400 });
   try {
     const result = await pool.query('DELETE FROM favorite_anime WHERE "userId" = $1 AND "anilistId" = $2 RETURNING "anilistId" AS "anilistId"', [user, id]);
-    return NextResponse.json({ success: true, removed: result.rowCount > 0 }, { headers: { "Cache-Control": "private, no-store" } });
+    return NextResponse.json({ success: true, removed: result.rows.length > 0 }, { headers: { "Cache-Control": "private, no-store" } });
   } catch { return NextResponse.json({ error: "Could not remove this favourite." }, { status: 500 }); }
 }
