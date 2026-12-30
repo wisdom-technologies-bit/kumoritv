@@ -4,6 +4,7 @@ import { Star, CalendarDays, Clock3, Heart, Users, ExternalLink } from "lucide-r
 import SiteHeader from "@/components/site-header";
 import EpisodeBrowser from "@/components/episode-browser";
 import WatchlistButton from "@/components/watchlist-button";
+import FavoriteButton from "@/components/favorite-button";
 
 type Anime = {
   id: number;
@@ -113,7 +114,7 @@ export default async function AnimePage({ params }: { params: Promise<{ id: stri
             </div>
             <p className="detail-description">{cleanDescription || "No synopsis available for this title."}</p>
             <div className="detail-genres">{anime.genres.map((genre) => <Link className="genre" href={`/genres/${encodeURIComponent(genre.toLowerCase())}`} key={genre}>{genre}</Link>)}</div>
-            <WatchlistButton animeId={anime.id} />
+            <div className="detail-actions"><WatchlistButton animeId={anime.id} /><FavoriteButton animeId={anime.id} /></div>
             <div className="detail-stats">
               <div><CalendarDays size={16} /><span><b>{start || "TBA"}</b><small>Premiere{end ? ` · Ended ${end}` : ""}</small></span></div>
               <div><Clock3 size={16} /><span><b>{anime.duration ? `${anime.duration} min` : "Unknown"}</b><small>Per episode</small></span></div>
