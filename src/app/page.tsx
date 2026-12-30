@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Play, ArrowUpRight, Sparkles } from "lucide-react";
 import SiteHeader from "@/components/site-header";
+import ContinueWatching from "@/components/continue-watching";
 
 type Anime = {
   id: number;
@@ -52,6 +53,7 @@ export default async function HomePage() {
       <p>{featured?.description?.replace(/<[^>]*>/g,"").slice(0,190) || "A little magic, a little mayhem, and stories that stay with you. Settle in and find the anime you didn't know you needed."}</p>
       <div className="actions"><Link className="btn primary" href={featured ? `/anime/${featured.id}` : "/browse"}><Play size={14} fill="currentColor" style={{display:"inline",verticalAlign:"middle"}}/> Explore anime</Link><Link className="btn" href="/browse">Browse collection <ArrowUpRight size={14} style={{display:"inline",verticalAlign:"middle"}}/></Link></div>
     </div></section>
+    <ContinueWatching />
     <AnimeRail title="In the conversation" subtitle="The shows everyone's talking about" items={catalog?.trending.media || []}/>
     <AnimeRail title="Popular right now" subtitle="Fan favourites worth your time" items={catalog?.popular.media || []}/>
     <AnimeRail title="This season" subtitle="Fresh episodes and new beginnings" items={catalog?.seasonal.media || []}/>
