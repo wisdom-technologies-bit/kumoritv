@@ -1,0 +1,19 @@
+import type { Metadata } from "next";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: { default: "KumoriTV — Find your kind of wonder", template: "%s · KumoriTV" },
+  description: "Discover anime worlds, keep your watchlist close, and find your next favourite on KumoriTV.",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://kumoritv.top"),
+  applicationName: "KumoriTV",
+  openGraph: {
+    title: "KumoriTV",
+    description: "Find your kind of wonder.",
+    siteName: "KumoriTV",
+    type: "website"
+  }
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return <html lang="en"><body>{children}</body></html>;
+}
