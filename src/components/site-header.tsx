@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Menu, Search, UserRound, X } from "lucide-react";
+import { Menu, UserRound, X } from "lucide-react";
+import SearchSuggestions from "@/components/search-suggestions";
 
 type SiteHeaderProps = {
   active?: "discover" | "trending" | "seasonal" | "upcoming" | "top" | "updated" | "released" | "genres" | "formats" | "explore";
