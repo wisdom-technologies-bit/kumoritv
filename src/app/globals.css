@@ -502,3 +502,11 @@ img,video,svg{max-width:100%}
 .player-failure .btn{margin-top:4px}
 .player-live-state{color:var(--mint)}
 @media(max-width:480px){.player-status,.player-failure{padding:14px;gap:8px}.player-failure span{font-size:11px}}
+
+
+/* Item 33 — next episode action */
+.watch-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:17px}
+.watch-actions .watch-play{margin-top:0;min-width:0}
+.watch-next{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;border-color:rgba(239,164,197,.28);background:rgba(239,164,197,.08)}
+.watch-next:disabled{opacity:.4;cursor:not-allowed;transform:none}
+@media(max-width:420px){.watch-actions{grid-template-columns:1fr}.watch-next{min-height:40px}}
