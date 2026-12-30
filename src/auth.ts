@@ -5,6 +5,7 @@ import Resend from "next-auth/providers/resend";
 import NeonAdapter from "@auth/neon-adapter";
 import { Pool } from "@neondatabase/serverless";
 import type { OAuthConfig } from "next-auth/providers";
+import type { TokenEndpointHandler } from "next-auth/providers/oauth";
 
 type AniListProfile = {
   id: number;
@@ -23,7 +24,7 @@ function AniList(): OAuthConfig<AniListProfile> {
     },
     token: {
       url: "https://anilist.co/api/v2/oauth/token",
-      async request({ params, provider }) {
+      async request({ params, provider }: Parameters<NonNullable<TokenEndpointHandler["request"]>>[0]) {
         const response = await fetch("https://anilist.co/api/v2/oauth/token", {
           method: "POST",
           headers: { "content-type": "application/json", accept: "application/json" },
