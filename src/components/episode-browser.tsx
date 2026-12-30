@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AlertCircle, LoaderCircle, Play, RefreshCw } from "lucide-react";
+import { AlertCircle, LoaderCircle, Maximize2, Minimize2, Play, RefreshCw } from "lucide-react";
 
 type Episode={number:number;id?:string;title?:string};
 type Provider={meta?:{title?:string;malId?:number};episodes?:Record<string,Episode[]>;error?:string};
@@ -39,6 +39,8 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
   const nextEpisodeRef=useRef<number|undefined>(undefined);
   const autoPlayNextRef=useRef(true);
   const videoRef=useRef<HTMLVideoElement>(null);
+  const playerStageRef=useRef<HTMLDivElement>(null);
+  const [isFullscreen,setIsFullscreen]=useState(false);
   const hlsRef=useRef<import("hls.js").default|null>(null);
 
   const loadEpisodes=useCallback(async()=>{
@@ -52,6 +54,25 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
     finally{setLoading(false);}
   },[animeId]);
   useEffect(()=>{void loadEpisodes();},[loadEpisodes]);
+
+  useEffect(()=>{
+    const syncFullscreen=()=>setIsFullscreen(document.fullscreenElement===playerStageRef.current);
+    document.addEventListener("fullscreenchange",syncFullscreen);
+    syncFullscreen();
+    return()=>document.removeEventListener("fullscreenchange",syncFullscreen);
+  },[]);
+
+  async function toggleFullscreen(){
+    const stage=playerStageRef.current;
+    if(!stage)return;
+    try{
+      if(document.fullscreenElement===stage)await document.exitFullscreen();
+      else if(!document.fullscreenElement)await stage.requestFullscreen();
+      else{await document.exitFullscreen();await stage.requestFullscreen();}
+    }catch{
+      setStreamError("Fullscreen is unavailable in this browser or was blocked by the device.");
+    }
+  }
 
   useEffect(()=>{
     let cancelled=false;
@@ -408,7 +429,7 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
         <div className="watch-actions"><button type="button" className="btn watch-previous" disabled={resolving||!previousEpisode} onClick={()=>{if(previousEpisode){setEpisode(previousEpisode);void play(previousEpisode);}}} aria-label={previousEpisode?`Play previous episode, episode ${previousEpisode}`:"No previous episode available"}><span aria-hidden="true">←</span> Previous episode</button><button className="btn primary watch-play" disabled={resolving||loading||!episodes.includes(episode)} onClick={()=>void play()}>{resolving?<LoaderCircle className="spin" size={15}/>:<Play size={15} fill="currentColor"/>}{resolving?"Finding a stream…":`Play episode ${episode}`}</button><button type="button" className="btn watch-next" disabled={resolving||!nextEpisode} onClick={()=>{if(nextEpisode){setEpisode(nextEpisode);void play(nextEpisode);}}} aria-label={nextEpisode?`Play next episode, episode ${nextEpisode}`:"No next episode available"}>Next episode <span aria-hidden="true">→</span></button></div>
         {streamError&&<p className="watch-error"><AlertCircle size={16}/>{streamError}</p>}
       </div>
-      <div className="player-wrap">{stream?<><div className="player-stage"><video ref={videoRef} controls playsInline preload="metadata" className="kumori-player" data-subtitle-size={subtitleSize} data-subtitle-background={subtitleBackground}/>{subtitleTracks.length>0&&<label className="subtitle-track-control"><span>SUBTITLES</span><select value={selectedSubtitleTrack} onChange={(event)=>{const id=Number(event.target.value);setSelectedSubtitleTrack(id);if(hlsRef.current){hlsRef.current.subtitleTrack=id;}else if(videoRef.current){Array.from(videoRef.current.textTracks).forEach((track,index)=>{track.mode=index===id?"showing":"disabled";});}}} aria-label="Subtitle language"><option value={-1}>Off</option>{subtitleTracks.map((track)=><option key={track.id} value={track.id}>{track.label}{track.language&&track.label.toLowerCase()!==track.language.toLowerCase()?" · "+track.language:""}</option>)}</select></label>}{subtitleTracks.length>0&&<div className="subtitle-style-controls"><label><span>TEXT SIZE</span><select value={subtitleSize} onChange={(event)=>setSubtitleSize(event.target.value as "small"|"medium"|"large")} aria-label="Subtitle text size"><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option></select></label><label><span>CAPTION BACKGROUND</span><select value={subtitleBackground} onChange={(event)=>setSubtitleBackground(event.target.value as "dark"|"clear")} aria-label="Subtitle background"><option value="dark">Dark</option><option value="clear">Transparent</option></select></label></div>}{playerState==="playing"&&typeof videoRef.current?.duration==="number"&&Number.isFinite(videoRef.current.duration)&&videoRef.current.duration>0&&videoRef.current.duration-playbackTime<=outroSkipSeconds&&videoRef.current.duration-playbackTime>1&&<button type="button" className="skip-intro-button skip-outro-button" onClick={()=>{const video=videoRef.current;if(video&&Number.isFinite(video.duration)){video.currentTime=Math.max(0,video.duration-0.25);setPlaybackTime(video.currentTime);}}}>Skip outro <span aria-hidden="true">»</span></button>}{playerState==="playing"&&playbackTime<introSkipSeconds&&typeof videoRef.current?.duration==="number"&&Number.isFinite(videoRef.current.duration)&&videoRef.current.duration>introSkipSeconds&&<button type="button" className="skip-intro-button" onClick={()=>{const video=videoRef.current;if(video){video.currentTime=introSkipSeconds;setPlaybackTime(introSkipSeconds);}}}>Skip intro <span aria-hidden="true">»</span></button>}{(playerState==="attaching"||playerState==="waiting")&&!streamError&&<div className="player-status" role="status" aria-live="polite"><LoaderCircle className="spin" size={20}/><span>{playerState==="attaching"?"Preparing video…":"Buffering stream…"}</span></div>}{streamError&&<div className="player-failure" role="alert"><AlertCircle size={20}/><strong>Playback interrupted</strong><span>{streamError}</span><button type="button" className="btn primary" onClick={()=>void play()} disabled={resolving}>{resolving?"Retrying…":"Retry playback"}</button></div>}</div><div className="player-meta">{stream.provider||"Stream"} · {stream.quality_selected||"Auto quality"}{playerState==="playing"&&<span className="player-live-state"> · Playing</span>}</div></>:<div className="player-empty"><div className="player-play"><Play size={25} fill="currentColor"/></div><strong>Your next episode goes here</strong><span>Pick an episode, then press play.</span></div>}</div>
+      <div className="player-wrap">{stream?<><div className="player-stage" ref={playerStageRef}><video ref={videoRef} controls playsInline preload="metadata" className="kumori-player" data-subtitle-size={subtitleSize} data-subtitle-background={subtitleBackground}/><button type="button" className="player-fullscreen-button" onClick={()=>void toggleFullscreen()} aria-label={isFullscreen?"Exit fullscreen":"Enter fullscreen"} aria-pressed={isFullscreen} title={isFullscreen?"Exit fullscreen":"Enter fullscreen"}><span>{isFullscreen?<Minimize2 size={17}/>:<Maximize2 size={17}/>}</span></button>{subtitleTracks.length>0&&<label className="subtitle-track-control"><span>SUBTITLES</span><select value={selectedSubtitleTrack} onChange={(event)=>{const id=Number(event.target.value);setSelectedSubtitleTrack(id);if(hlsRef.current){hlsRef.current.subtitleTrack=id;}else if(videoRef.current){Array.from(videoRef.current.textTracks).forEach((track,index)=>{track.mode=index===id?"showing":"disabled";});}}} aria-label="Subtitle language"><option value={-1}>Off</option>{subtitleTracks.map((track)=><option key={track.id} value={track.id}>{track.label}{track.language&&track.label.toLowerCase()!==track.language.toLowerCase()?" · "+track.language:""}</option>)}</select></label>}{subtitleTracks.length>0&&<div className="subtitle-style-controls"><label><span>TEXT SIZE</span><select value={subtitleSize} onChange={(event)=>setSubtitleSize(event.target.value as "small"|"medium"|"large")} aria-label="Subtitle text size"><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option></select></label><label><span>CAPTION BACKGROUND</span><select value={subtitleBackground} onChange={(event)=>setSubtitleBackground(event.target.value as "dark"|"clear")} aria-label="Subtitle background"><option value="dark">Dark</option><option value="clear">Transparent</option></select></label></div>}{playerState==="playing"&&typeof videoRef.current?.duration==="number"&&Number.isFinite(videoRef.current.duration)&&videoRef.current.duration>0&&videoRef.current.duration-playbackTime<=outroSkipSeconds&&videoRef.current.duration-playbackTime>1&&<button type="button" className="skip-intro-button skip-outro-button" onClick={()=>{const video=videoRef.current;if(video&&Number.isFinite(video.duration)){video.currentTime=Math.max(0,video.duration-0.25);setPlaybackTime(video.currentTime);}}}>Skip outro <span aria-hidden="true">»</span></button>}{playerState==="playing"&&playbackTime<introSkipSeconds&&typeof videoRef.current?.duration==="number"&&Number.isFinite(videoRef.current.duration)&&videoRef.current.duration>introSkipSeconds&&<button type="button" className="skip-intro-button" onClick={()=>{const video=videoRef.current;if(video){video.currentTime=introSkipSeconds;setPlaybackTime(introSkipSeconds);}}}>Skip intro <span aria-hidden="true">»</span></button>}{(playerState==="attaching"||playerState==="waiting")&&!streamError&&<div className="player-status" role="status" aria-live="polite"><LoaderCircle className="spin" size={20}/><span>{playerState==="attaching"?"Preparing video…":"Buffering stream…"}</span></div>}{streamError&&<div className="player-failure" role="alert"><AlertCircle size={20}/><strong>Playback interrupted</strong><span>{streamError}</span><button type="button" className="btn primary" onClick={()=>void play()} disabled={resolving}>{resolving?"Retrying…":"Retry playback"}</button></div>}</div><div className="player-meta">{stream.provider||"Stream"} · {stream.quality_selected||"Auto quality"}{playerState==="playing"&&<span className="player-live-state"> · Playing</span>}</div></>:<div className="player-empty"><div className="player-play"><Play size={25} fill="currentColor"/></div><strong>Your next episode goes here</strong><span>Pick an episode, then press play.</span></div>}</div>
     </div>
   </section>;
 }
