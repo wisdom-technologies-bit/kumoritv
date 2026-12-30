@@ -84,3 +84,38 @@ img,video,svg{max-width:100%}
   .watch-heading h2{font-size:19px}
   .footer{font-size:11px}
 }
+
+
+/* Item 02 — shared desktop navigation */
+.site-header{gap:clamp(16px,2.2vw,32px)}
+.site-nav{flex:0 0 auto}
+.site-nav a{position:relative;padding:10px 0;white-space:nowrap;transition:color .18s ease}
+.site-nav a.active{color:#fff;font-weight:700}
+.site-nav a.active:after{content:"";position:absolute;left:0;right:0;bottom:2px;height:2px;border-radius:2px;background:var(--pink)}
+.site-search{flex:1 1 220px;width:auto;max-width:340px;min-width:150px}
+.account-link{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;border:1px solid var(--line);border-radius:24px;padding:9px 13px;background:#ffffff09;font-size:12px;font-weight:600;transition:background .18s,border-color .18s}
+.account-link:hover{background:#ffffff16;border-color:#ffffff30}
+@media(min-width:761px){
+  .site-header{min-width:0}
+  .site-nav{gap:clamp(14px,1.8vw,25px)}
+  .site-search{margin-left:auto}
+}
+@media(min-width:761px) and (max-width:1050px){
+  .site-header{gap:14px}
+  .site-nav{gap:13px}
+  .site-nav a{font-size:12px}
+  .site-search{min-width:125px;padding:9px 11px}
+  .account-link{padding:9px}
+}
+@media(max-width:760px){
+  .site-header{gap:12px}
+  .site-nav{order:3}
+  .site-search{order:4;flex-basis:100%;max-width:none;margin-left:0}
+  .account-link{margin-left:auto;padding:8px 10px}
+}
+@media(max-width:480px){
+  .site-header>.site-search{order:4}
+  .site-header>.site-nav{order:3}
+  .account-link span{display:none}
+  .account-link{width:35px;height:35px;padding:0}
+}
