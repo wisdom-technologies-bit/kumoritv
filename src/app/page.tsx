@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Search, Bell, Heart, Play, ArrowUpRight, Sparkles } from "lucide-react";
+import { Play, ArrowUpRight, Sparkles } from "lucide-react";
+import SiteHeader from "@/components/site-header";
 
 type Anime = {
   id: number;
@@ -45,11 +46,7 @@ export default async function HomePage() {
   const catalog = await getCatalog();
   const featured = catalog?.trending.media[0];
   return <main className="shell">
-    <header className="topbar glass"><Link className="brand" href="/">kumori<i>tv.</i></Link>
-      <nav className="nav"><Link href="/">Discover</Link><Link href="/browse?sort=trending">Trending</Link><Link href="/browse?season=current">Seasonal</Link><Link href="/browse">Explore</Link></nav>
-      <form className="search" action="/browse"><Search size={16}/><input name="q" placeholder="Find your next anime…" aria-label="Search anime"/></form>
-      <Link className="icon-btn" href="/login" aria-label="Sign in"><Bell size={18}/></Link><Link className="icon-btn" href="/login" aria-label="Your account"><Heart size={19}/></Link>
-    </header>
+    <SiteHeader active="discover" />
     <section className="hero"><div className="hero-copy"><div className="eyebrow"><Sparkles size={13} style={{display:"inline",verticalAlign:"middle"}}/> YOUR NEXT WORLD AWAITS</div>
       <h1>{featured?.title.english || featured?.title.romaji || "Find your"}<br/><span style={{color:"var(--pink)"}}>kind of wonder.</span></h1>
       <p>{featured?.description?.replace(/<[^>]*>/g,"").slice(0,190) || "A little magic, a little mayhem, and stories that stay with you. Settle in and find the anime you didn't know you needed."}</p>
