@@ -129,3 +129,9 @@ BEGIN
       CHECK (subtitle_background IN ('dark', 'clear')) NOT VALID;
   END IF;
 END $$;
+
+-- Query indexes for authentication lookups and user-scoped library pages.
+CREATE INDEX IF NOT EXISTS accounts_user_idx ON accounts("userId");
+CREATE INDEX IF NOT EXISTS sessions_user_idx ON sessions("userId");
+CREATE INDEX IF NOT EXISTS watchlist_user_created_idx ON watchlist("userId", created_at DESC);
+CREATE INDEX IF NOT EXISTS watchlist_user_status_created_idx ON watchlist("userId", status, created_at DESC);
