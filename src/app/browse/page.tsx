@@ -11,11 +11,13 @@ type Item = {
   format?:string|null;
   seasonYear?:number|null;
 };
-type BrowseParams={q?:string;sort?:string;season?:string;genre?:string;format?:string;year?:string;minScore?:string};
+type BrowseParams={q?:string;sort?:string;season?:string;genre?:string;format?:string;year?:string;minScore?:string;page?:string};
+type PageInfo={currentPage:number;hasNextPage:boolean;lastPage:number;total:number};
 const GENRES=["Action","Adventure","Comedy","Drama","Fantasy","Horror","Mahou Shoujo","Mecha","Music","Mystery","Psychological","Romance","Sci-Fi","Slice of Life","Sports","Supernatural","Thriller"];
 const FORMATS=["TV","TV_SHORT","MOVIE","SPECIAL","OVA","ONA","MUSIC"];
-const QUERY=`query($search:String,$sort:[MediaSort],$season:MediaSeason,$year:Int,$genre:[String],$format:[MediaFormat],$minScore:Int){
-  Page(page:1,perPage:30){
+const QUERY=`query($page:Int!,$search:String,$sort:[MediaSort],$season:MediaSeason,$year:Int,$genre:[String],$format:[MediaFormat],$minScore:Int){
+  Page(page:$page,perPage:30){
+    pageInfo{currentPage hasNextPage lastPage total}
     media(type:ANIME,isAdult:false,search:$search,sort:$sort,season:$season,seasonYear:$year,genre_in:$genre,format_in:$format,averageScore_greater:$minScore){
       id title{romaji english} coverImage{large extraLarge} averageScore format seasonYear
     }
@@ -23,7 +25,9 @@ const QUERY=`query($search:String,$sort:[MediaSort],$season:MediaSeason,$year:In
 }`;
 
 export default async function BrowsePage({searchParams}:{searchParams:Promise<BrowseParams>}) {
-  const {q="",sort="",season="",genre="",format="",year="",minScore=""}=await searchParams;
+  const {q="",sort="",season="",genre="",format="",year="",minScore="",page="1"}=await searchParams;
+  const parsedPage=Number(page);
+  const currentPage=Number.isInteger(parsedPage)&&parsedPage>=1&&parsedPage<=1000?parsedPage:1;
   const safeGenre=GENRES.includes(genre)?genre:undefined;
   const safeFormat=FORMATS.includes(format)?format:undefined;
   const parsedYear=Number(year);
@@ -37,18 +41,31 @@ export default async function BrowsePage({searchParams}:{searchParams:Promise<Br
   const activeSeason=season==="current"?currentSeason:safeSeason;
   const activeSort=q.trim()?"SEARCH_MATCH":sort==="trending"?"TRENDING_DESC":"POPULARITY_DESC";
   let items:Item[]=[];
+  let pageInfo:PageInfo={currentPage,hasNextPage:false,lastPage:1,total:0};
   let failed=false;
   try{
     const response=await fetch("https://graphql.anilist.co",{
       method:"POST",
       headers:{"content-type":"application/json",accept:"application/json"},
-      body:JSON.stringify({query:QUERY,variables:{search:q.trim()||null,sort:[activeSort],season:activeSeason||null,year:activeSeason?(safeYear||now.getUTCFullYear()):safeYear||null,genre:safeGenre?[safeGenre]:null,format:safeFormat?[safeFormat]:null,minScore:safeScore||null}}),
+      body:JSON.stringify({query:QUERY,variables:{page:currentPage,search:q.trim()||null,sort:[activeSort],season:activeSeason||null,year:activeSeason?(safeYear||now.getUTCFullYear()):safeYear||null,genre:safeGenre?[safeGenre]:null,format:safeFormat?[safeFormat]:null,minScore:safeScore||null}}),
       next:{revalidate:300}
     });
     if(!response.ok)failed=true;
-    else{const json=await response.json();items=json.data?.Page?.media||[];}
+    else{const json=await response.json();items=json.data?.Page?.media||[];pageInfo=json.data?.Page?.pageInfo||pageInfo;}
   }catch{failed=true;}
   const heading=q.trim()?`Results for “${q.trim()}”`:activeSeason?"This season":sort==="trending"?"Trending anime":"Explore anime";
+  const pageHref=(target:number)=>{
+    const params=new URLSearchParams();
+    if(q.trim())params.set("q",q.trim());
+    if(sort)params.set("sort",sort);
+    if(season)params.set("season",season);
+    if(safeGenre)params.set("genre",safeGenre);
+    if(safeFormat)params.set("format",safeFormat);
+    if(safeYear)params.set("year",String(safeYear));
+    if(safeScore)params.set("minScore",String(safeScore));
+    params.set("page",String(target));
+    return `/browse?${params.toString()}`;
+  };
   return <main className="shell">
     <SiteHeader active={q.trim() ? "explore" : season === "current" ? "seasonal" : sort === "trending" ? "trending" : "explore"} query={q} />
     <section className="section">
@@ -87,6 +104,13 @@ export default async function BrowsePage({searchParams}:{searchParams:Promise<Br
           <div className="meta">★ {a.averageScore?(a.averageScore/10).toFixed(1):"—"} · {a.format||"Anime"}{a.seasonYear?` · ${a.seasonYear}`:""}</div>
         </Link>)}
       </div>:<p className="empty">{failed?"The catalogue is temporarily unavailable. Please try again.":q?"No results found. Try another title.":"No anime found for this selection."}</p>}
+      {!failed&&pageInfo.total>0&&<nav className="browse-pagination" aria-label="Search result pages">
+        <span className="browse-pagination-count">Page {pageInfo.currentPage} of {pageInfo.lastPage} · {pageInfo.total.toLocaleString()} results</span>
+        <div className="browse-pagination-actions">
+          {pageInfo.currentPage>1?<Link className="btn" href={pageHref(pageInfo.currentPage-1)} rel="prev">Previous</Link>:<span className="btn browse-page-disabled" aria-disabled="true">Previous</span>}
+          {pageInfo.hasNextPage?<Link className="btn primary" href={pageHref(pageInfo.currentPage+1)} rel="next">Next</Link>:<span className="btn browse-page-disabled" aria-disabled="true">Next</span>}
+        </div>
+      </nav>}
     </section>
   </main>;
 }
