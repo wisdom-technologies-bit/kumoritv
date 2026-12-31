@@ -63,6 +63,10 @@ Use the pooled Neon connection string for the serverless app. Never expose `DATA
 - The server-side stream route resolves AniList `idMal` through `GET /v1/streams/mal/{malId}/episode/{episode}?audio=sub|dub&quality=best`. It validates AniList/episode IDs and audio, applies a 12-second timeout to AniList and ani-api requests, maps upstream errors to safe client responses, and only returns HTTPS HLS playlist URLs. `ANI_API_KEY` is sent only from the server in the `X-API-Key` header. Anivexa provides episode discovery.
 - Adult content services are not exposed in the general catalogue or navigation. Any future adult area must be separately gated and limited to lawful, authorized material.
 
+## Production release readiness
+
+See [`docs/PRODUCTION_READINESS.md`](docs/PRODUCTION_READINESS.md) for the required pre-launch configuration, deployment checks, live smoke tests, rollback guidance, and release evidence. A pushed commit does not establish that production secrets, database migrations, upstream streaming services, or the deployed runtime are ready.
+
 ## Health and CI
 - `GET /api/health` returns a lightweight JSON health response.
 - GitHub Actions runs type-check, lint and production build on pushes to `main` and pull requests.
