@@ -91,16 +91,20 @@ describe("anime stream proxy API", () => {
         reanime: { episodes: { sub: [{ number: 1, id: "watch/reanime/1/sub/reanime-1" }] } },
       }), { status: 200 });
       if (url.endsWith("/watch/reanime/1/sub/reanime-1")) return new Response(JSON.stringify({
-        streams: [{ url: "https://media.example.test/master.m3u8", type: "hls", isActive: true, headers: { Referer: "https://anivexa.example.test/" } }],
+        streams: [{ url: "https://media.example.test/master.m3u8", type: "hls", isActive: true, headers: { Referer: "https://anivexa.example.test/" }, subtitles: [{ url: "https://media.example.test/english.vtt", label: "English", srclang: "en", default: true }] }],
       }), { status: 200 });
       throw new Error("Unexpected URL: " + url);
     }) as typeof fetch;
     const response = await GET(request("1", "episode=1&audio=sub&quality=720p"), context("1"));
-    const stream = await response.json() as { master_url: string; proxied_master_url: string; provider: string };
+    const stream = await response.json() as { master_url: string; proxied_master_url: string; provider: string; subtitles: Array<{url:string;label:string;srclang:string;default:boolean}> };
     assert.equal(response.status, 200);
     assert.equal(stream.provider, "rean ime".replace(" ", ""));
     assert.equal(stream.master_url, stream.proxied_master_url);
     assert.match(stream.proxied_master_url, /^\/api\/stream-proxy\?kind=manifest/);
+    assert.equal(stream.subtitles[0].label, "English");
+    assert.equal(stream.subtitles[0].srclang, "en");
+    assert.equal(stream.subtitles[0].default, true);
+    assert.match(stream.subtitles[0].url, /^\/api\/stream-proxy\?kind=segment/);
     assert.deepEqual(calls, [
       "https://anivexa.example.test/episodes/1",
       "https://anivexa.example.test/watch/reanime/1/sub/reanime-1",
