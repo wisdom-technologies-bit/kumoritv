@@ -24,6 +24,9 @@ type StreamEntry = {
   priority?: unknown;
   intro?: unknown;
   outro?: unknown;
+  playlist_key?: unknown;
+  playlistKey?: unknown;
+  key?: unknown;
 };
 
 function validStreamUrl(value: unknown): value is string {
@@ -101,7 +104,9 @@ async function resolveAnivexa(anilistId: number, episode: number, audio: "sub" |
       const upstreamUrl = winner.url as string;
       const headers = safeHeaders(winner);
       const kind = winner.type === "mp4" || /\.(mp4|webm)(?:$|[?#])/i.test(upstreamUrl) ? "segment" : "manifest";
-      const proxiedUrl = signStreamProxyUrl(upstreamUrl, headers, kind);
+      const playlistKeyValue = winner.playlist_key ?? winner.playlistKey ?? winner.key;
+      const playlistKey = typeof playlistKeyValue === "string" && playlistKeyValue.length <= 2048 ? playlistKeyValue : undefined;
+      const proxiedUrl = signStreamProxyUrl(upstreamUrl, headers, kind, { playlistKey });
       const subtitles = Array.isArray(winner.subtitles)
         ? (await Promise.all(winner.subtitles.map(async (raw) => {
             if (!raw || typeof raw !== "object") return [];
