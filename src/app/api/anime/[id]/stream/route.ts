@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { signStreamProxyUrl } from "@/lib/stream-proxy";
+import { isValidStreamTarget, signStreamProxyUrl } from "@/lib/stream-proxy";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -30,13 +30,7 @@ type StreamEntry = {
 };
 
 function validStreamUrl(value: unknown): value is string {
-  if (typeof value !== "string" || value.length > 4096) return false;
-  try {
-    const url = new URL(value);
-    return url.protocol === "https:" && !url.username && !url.password;
-  } catch {
-    return false;
-  }
+  return typeof value === "string" && value.length <= 4096 && isValidStreamTarget(value);
 }
 
 async function fetchJson(url: string, init: RequestInit = {}, timeoutMs = REQUEST_TIMEOUT_MS) {
