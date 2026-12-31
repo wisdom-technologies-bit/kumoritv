@@ -53,7 +53,7 @@ export default async function RecommendedAnime() {
     return <section className="section" aria-labelledby="recommended-anime-title">
       <div className="section-head"><div><h2 id="recommended-anime-title">Picked for your next watch</h2><p className="sub">Recommendations inspired by what you have been watching</p></div></div>
       <div className="rail">{recommendations.map((anime) => <Link className="anime" href={`/anime/${anime.id}`} key={anime.id}>
-        <Image className="poster" src={anime.coverImage.extraLarge || anime.coverImage.large} alt={anime.title.english || anime.title.romaji} width={320} height={450}/>
+        <Image className="poster" src={anime.coverImage.extraLarge || anime.coverImage.large} alt={anime.title.english || anime.title.romaji} width={320} height={450} sizes="(max-width: 480px) 132px, (max-width: 760px) 145px, 16vw" quality={75}/>
         <h3>{anime.title.english || anime.title.romaji}</h3>
         <div className="meta">★ {anime.averageScore ? (anime.averageScore / 10).toFixed(1) : "—"} · {anime.format || "Anime"}{anime.seasonYear ? ` · ${anime.seasonYear}` : ""}</div>
       </Link>)}</div>
