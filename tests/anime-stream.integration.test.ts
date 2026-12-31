@@ -78,6 +78,22 @@ describe("anime stream proxy API", () => {
     assert.equal(response.headers.get("cache-control"), "private, no-store");
   });
 
+  it("keeps ani-api playback available while the local proxy secret is not configured", async () => {
+    process.env.ANI_API_URL = "https://ani-api.example.test";
+    process.env.ANI_API_KEY = "test-secret";
+    delete process.env.STREAM_PROXY_SECRET;
+    globalThis.fetch = (async (input) => String(input) === "https://graphql.anilist.co"
+      ? anilistResponse()
+      : new Response(JSON.stringify({
+          master_url: "https://origin.example.test/master.m3u8",
+          proxied_master_url: "https://ani-api.example.test/proxy/master.m3u8",
+        }), { status: 200 })) as typeof fetch;
+    const response = await GET(request(), context("1"));
+    const stream = await response.json() as { proxied_master_url: string };
+    assert.equal(response.status, 200);
+    assert.equal(stream.proxied_master_url, "https://ani-api.example.test/proxy/master.m3u8");
+  });
+
   it("falls back to Anivexa and signs the HLS playlist for same-origin proxying", async () => {
     delete process.env.ANI_API_URL;
     delete process.env.ANI_API_KEY;
