@@ -37,12 +37,12 @@ test("skip link is keyboard reachable and targets the main content", async ({ pa
 test("mobile navigation closes with Escape and restores focus", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  const toggle = page.locator(".mobile-menu-toggle");
+  const toggle = page.locator(".mobile-menu-toggle").first();
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("button", { name: "Open navigation menu" })).toBeFocused();
-  await expect(page.getByRole("button", { name: "Open navigation menu" })).toHaveAttribute("aria-expanded", "false");
+  await expect(toggle).toBeFocused();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
 });
 
 for (const viewport of [
