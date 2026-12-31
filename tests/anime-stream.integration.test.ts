@@ -50,6 +50,7 @@ describe("anime stream proxy API", () => {
   it("resolves MAL mapping and forwards the key, audio and quality to ani-api", async () => {
     process.env.ANI_API_URL = "https://ani-api.example.test/";
     process.env.ANI_API_KEY = "test-secret";
+    process.env.STREAM_PROXY_SECRET = "test-stream-proxy-secret-with-at-least-32-characters";
     const calls: Array<{ url: string; init?: RequestInit }> = [];
     globalThis.fetch = (async (input, init) => {
       const url = String(input);
@@ -64,12 +65,11 @@ describe("anime stream proxy API", () => {
     }) as typeof fetch;
     const response = await GET(request("1", "episode=7&audio=dub&quality=720p"), context("1"));
     assert.equal(response.status, 200);
-    assert.deepEqual(await response.json(), {
-      master_url: "https://media.example.test/master.m3u8",
-      proxied_master_url: "https://ani-api.example.test/proxy/master.m3u8",
-      provider: "test-provider",
-      quality_selected: "720p",
-    });
+    const payload = await response.json() as { master_url: string; proxied_master_url: string; provider: string; quality_selected: string };
+    assert.equal(payload.master_url, payload.proxied_master_url);
+    assert.match(payload.proxied_master_url, /^\/api\/stream-proxy\?kind=manifest/);
+    assert.equal(payload.provider, "test-provider");
+    assert.equal(payload.quality_selected, "720p");
     assert.equal(calls.length, 2);
     assert.deepEqual(JSON.parse(String(calls[0].init?.body)).variables, { id: 1 });
     assert.equal(calls[1].url, "https://ani-api.example.test/v1/streams/mal/456/episode/7?audio=dub&quality=720p");
