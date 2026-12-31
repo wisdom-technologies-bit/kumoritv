@@ -126,6 +126,7 @@ async function resolveAnivexa(anilistId: number, episode: number, audio: "sub" |
       return {
         master_url: proxiedUrl,
         proxied_master_url: proxiedUrl,
+        type: kind === "segment" ? "mp4" : "hls",
         subtitles,
         provider: candidate.provider,
         quality_selected: typeof quality === "string" ? quality : "best",
@@ -167,6 +168,7 @@ async function resolveAniApi(anilistId: number, episode: number, audio: string, 
   return {
     master_url: sameOriginPlaylist,
     proxied_master_url: sameOriginPlaylist,
+    type: "hls",
     provider: typeof stream.provider === "string" ? stream.provider.slice(0, 80) : "ani-api",
     quality_selected: typeof stream.quality_selected === "string" ? stream.quality_selected.slice(0, 40) : quality,
   };
