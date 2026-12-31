@@ -73,7 +73,7 @@ export default async function ContinueWatching() {
       const title = anime.title.english || anime.title.romaji;
       return <article className="continue-card glass" key={anime.id}>
         <Link className="continue-poster-link" href={`/watch/${anime.id}`} aria-label={`Continue ${title}, episode ${row.episode}`}>
-          <Image src={anime.coverImage.extraLarge || anime.coverImage.large} alt="" width={320} height={450} className="continue-poster"/>
+          <Image src={anime.coverImage.extraLarge || anime.coverImage.large} alt="" width={320} height={450} sizes="(max-width: 600px) 42vw, 220px" quality={75} className="continue-poster"/>
           <span className="continue-play">▶</span>
         </Link>
         <div className="continue-copy"><Link href={`/watch/${anime.id}`}><h3>{title}</h3></Link><p className="meta">Episode {row.episode}{anime.episodes ? ` of ${anime.episodes}` : ""} · {timeLabel(Number(row.seconds))}</p><p className="continue-updated" aria-label={`Last watched ${timeAgo(row.updatedAt)}`}>{timeAgo(row.updatedAt)}</p><Link className="continue-resume" href={`/watch/${anime.id}`}>Resume <span aria-hidden="true">→</span></Link></div>
