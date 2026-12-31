@@ -99,7 +99,7 @@ export default async function AnimePage({ params }: { params: Promise<{ id: stri
       <section className="glass detail-panel">
         {anime.bannerImage && <div className="detail-banner" style={{ backgroundImage: `linear-gradient(0deg,#10121c,transparent),url(${anime.bannerImage})` }} />}
         <div className="detail-content">
-          <Image src={anime.coverImage.extraLarge || anime.coverImage.large} alt={title} width={440} height={620} className="detail-poster" priority />
+          <Image src={anime.coverImage.extraLarge || anime.coverImage.large} alt={title} width={440} height={620} sizes="(max-width: 760px) 105px, 220px" quality={80} className="detail-poster" priority />
           <div className="detail-main">
             <div className="eyebrow">KUMORITV · ANIME GUIDE</div>
             <h1 className="detail-title">{title}</h1>
