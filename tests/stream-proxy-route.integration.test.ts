@@ -54,6 +54,22 @@ describe("HLS proxy route", () => {
     assert.deepEqual(Array.from(new Uint8Array(await response.arrayBuffer())), [1, 2, 3]);
   });
 
+  it("unwraps image-wrapped FlixCloud segments into MPEG-TS bytes", async () => {
+    process.env.STREAM_PROXY_SECRET = secret;
+    const key = [157, 42, 241, 71, 179, 142, 92, 112, 166, 25, 228, 59, 216, 98, 15, 197];
+    const media = [0x47, 0x01, 0x02, 0x03];
+    const wrapped = new Uint8Array([
+      0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+      ...media.map((byte, index) => byte ^ key[index % key.length]),
+    ]);
+    globalThis.fetch = (async () => new Response(wrapped, { status: 200, headers: { "content-type": "image/png" } })) as typeof fetch;
+    const signed = await signStreamProxyUrl("https://cdn.example.test/segment.png", {}, "segment", { unwrapImage: true });
+    const response = await GET(new NextRequest("https://kumoritv.test" + signed));
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("content-type"), "video/mp2t");
+    assert.deepEqual(Array.from(new Uint8Array(await response.arrayBuffer())), media);
+  });
+
   it("rejects unsigned proxy requests without making upstream calls", async () => {
     process.env.STREAM_PROXY_SECRET = secret;
     let calls = 0;
