@@ -103,7 +103,7 @@ async function resolveAnivexa(anilistId: number, episode: number, audio: "sub" |
       const kind = winner.type === "mp4" || /\.(mp4|webm)(?:$|[?#])/i.test(upstreamUrl) ? "segment" : "manifest";
       const proxiedUrl = signStreamProxyUrl(upstreamUrl, headers, kind);
       const subtitles = Array.isArray(winner.subtitles)
-        ? await Promise.all(winner.subtitles.flatMap(async (raw) => {
+        ? (await Promise.all(winner.subtitles.map(async (raw) => {
             if (!raw || typeof raw !== "object") return [];
             const track = raw as Record<string, unknown>;
             if (!validStreamUrl(track.url) || !/\.vtt(?:$|[?#])/i.test(track.url)) return [];
@@ -115,7 +115,7 @@ async function resolveAnivexa(anilistId: number, episode: number, audio: "sub" |
               ...(srclang ? { srclang } : {}),
               default: track.default === true,
             }];
-          }))
+          }))).flat()
         : [];
       return {
         master_url: proxiedUrl,
