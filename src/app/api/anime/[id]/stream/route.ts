@@ -92,13 +92,13 @@ async function resolveAnivexa(anilistId: number, episode: number, audio: "sub" |
     candidates.push({ provider: provider.toLowerCase(), id });
   }
 
-  for (const candidate of candidates) {
+  const resolvedCandidates = await Promise.all(candidates.map(async (candidate) => {
     try {
-      const watch = await fetchJson(`${base}/${candidate.id}`);
-      if (!watch.response.ok || !watch.data || typeof watch.data !== "object" || Array.isArray(watch.data)) continue;
+      const watch = await fetchJson(base + "/" + candidate.id, {}, 7000);
+      if (!watch.response.ok || !watch.data || typeof watch.data !== "object" || Array.isArray(watch.data)) return null;
       const watchPayload = watch.data as { streams?: unknown; playlist_key?: unknown; playlistKey?: unknown; key?: unknown };
       const streams = watchPayload.streams;
-      if (!Array.isArray(streams)) continue;
+      if (!Array.isArray(streams)) return null;
       const entries = streams.filter((item): item is StreamEntry => {
         if (!item || typeof item !== "object") return false;
         const entry = item as StreamEntry;
@@ -106,18 +106,19 @@ async function resolveAnivexa(anilistId: number, episode: number, audio: "sub" |
         const type = typeof entry.type === "string" ? entry.type.toLowerCase() : "";
         return !["embed", "dash", "mpd"].includes(type);
       });
-      if (!entries.length) continue;
+      if (!entries.length) return null;
       entries.sort((a, b) => Number(b.isActive === true) - Number(a.isActive === true) ||
         (Number(b.priority) || 0) - (Number(a.priority) || 0));
-      const winner = entries[0];
-      const upstreamUrl = winner.url as string;
-      const headers = safeHeaders(winner);
-      const kind = winner.type === "mp4" || /\.(mp4|webm)(?:$|[?#])/i.test(upstreamUrl) ? "segment" : "manifest";
-      const playlistKeyValue = winner.playlist_key ?? winner.playlistKey ?? winner.key ?? watchPayload.playlist_key ?? watchPayload.playlistKey ?? watchPayload.key;
+      const streamWinner = entries[0];
+      const upstreamUrl = streamWinner.url as string;
+      const headers = safeHeaders(streamWinner);
+      const kind = streamWinner.type === "mp4" || /\.(mp4|webm)(?:$|[?#])/i.test(upstreamUrl) ? "segment" : "manifest";
+      const playlistKeyValue = streamWinner.playlist_key ?? streamWinner.playlistKey ?? streamWinner.key ??
+        watchPayload.playlist_key ?? watchPayload.playlistKey ?? watchPayload.key;
       const playlistKey = typeof playlistKeyValue === "string" && playlistKeyValue.length <= 2048 ? playlistKeyValue : undefined;
       const proxiedUrl = signStreamProxyUrl(upstreamUrl, headers, kind, { playlistKey });
-      const subtitles = Array.isArray(winner.subtitles)
-        ? (await Promise.all(winner.subtitles.map(async (raw) => {
+      const subtitles = Array.isArray(streamWinner.subtitles)
+        ? (await Promise.all(streamWinner.subtitles.map(async (raw) => {
             if (!raw || typeof raw !== "object") return [];
             const track = raw as Record<string, unknown>;
             if (!validStreamUrl(track.url) || !/\.vtt(?:$|[?#])/i.test(track.url)) return [];
@@ -137,12 +138,14 @@ async function resolveAnivexa(anilistId: number, episode: number, audio: "sub" |
         type: kind === "segment" ? "mp4" : "hls",
         subtitles,
         provider: candidate.provider,
-        quality_selected: typeof quality === "string" ? quality : "best",
+        quality_selected: quality,
       };
     } catch {
-      // Try the next Anivexa provider instead of failing the whole episode.
+      return null;
     }
-  }
+  }));
+  const resolved = resolvedCandidates.find((candidate) => candidate !== null);
+  if (resolved) return resolved;
   throw new Error("No Anivexa provider returned a playable stream.");
 }
 
