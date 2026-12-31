@@ -96,8 +96,13 @@ async function resolveAnivexa(anilistId: number, episode: number, audio: "sub" |
       const watchPayload = watch.data as { streams?: unknown; playlist_key?: unknown; playlistKey?: unknown; key?: unknown };
       const streams = watchPayload.streams;
       if (!Array.isArray(streams)) continue;
-      const entries = streams.filter((item): item is StreamEntry =>
-        Boolean(item && typeof item === "object" && validStreamUrl((item as StreamEntry).url)));
+      const entries = streams.filter((item): item is StreamEntry => {
+        if (!item || typeof item !== "object") return false;
+        const entry = item as StreamEntry;
+        if (!validStreamUrl(entry.url)) return false;
+        const type = typeof entry.type === "string" ? entry.type.toLowerCase() : "";
+        return !["embed", "dash", "mpd"].includes(type);
+      });
       if (!entries.length) continue;
       entries.sort((a, b) => Number(b.isActive === true) - Number(a.isActive === true) ||
         (Number(b.priority) || 0) - (Number(a.priority) || 0));
