@@ -24,3 +24,9 @@ If a credential is committed or exposed, revoke and rotate it at the provider im
 - Mutating API handlers must call `isSameOriginMutation` before performing side effects. Keep the Auth.js callback route exempt because it implements the OAuth protocol's own state and callback validation.
 - Do not use permissive wildcard CORS for authenticated endpoints. If a trusted cross-origin client is introduced, use an explicit origin allowlist and a separate token-based authentication design.
 - Verify the protection in deployment behind the configured reverse proxy, since forwarded host/protocol handling must preserve the public request origin.
+
+## Signed media proxy
+
+- Set `STREAM_PROXY_SECRET` to a cryptographically random value of at least 32 characters in the deployment environment. Do not reuse `AUTH_SECRET` or commit the value.
+- Anivexa HLS manifests are served through `/api/stream-proxy`; the proxy signs upstream URLs and required request headers with a four-hour expiry. Nested playlists, media segments, and HLS key/map URIs are rewritten to signed same-origin URLs.
+- The proxy accepts only signed HTTPS targets, rejects local/private literal IP targets, forwards valid byte-range requests, and never returns upstream credentials to the browser. Rotate the secret if signed URLs are suspected to be exposed; existing playback URLs will expire after four hours.
