@@ -3,9 +3,9 @@ import { anivexa } from "@/lib/services";
 import { safePlainText } from "@/lib/api-validation";
 
 const allowedProviders = new Set([
-  "mkissa", "reanime", "anikoto", "animegg", "anineko", "anidbapp",
+  "mkissa", "reanime", "anikoto", "animegg", "anineko", "anidbapp", "anihq", "pahenime", "animesalt", "anipm", "animeheaven", "mmani",
   "2dhive", "animenosub", "anizone", "anibd", "senshi", "kaa",
-  "animedunya", "kickassanime", "animeonsen", "aniwaves", "ani.pm"
+  "animedunya", "kickassanime", "animeonsen", "aniwaves", "ani.pm", "kaa"
 ]);
 
 type Episode = { id?: string; number: number; title?: string; filler?: boolean; audio?: "sub" | "dub" };
