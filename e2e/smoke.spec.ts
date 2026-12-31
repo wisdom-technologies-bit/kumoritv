@@ -9,7 +9,7 @@ test("homepage renders the KumoriTV discovery experience", async ({ page }) => {
 
 test("browse route loads and exposes catalogue content", async ({ page }) => {
   await page.goto("/browse");
-  await expect(page.locator("main")).toBeVisible();
+  await expect(page.locator("#main-content")).toBeVisible();
   await expect(page.getByRole("heading").first()).toBeVisible();
 });
 
@@ -37,7 +37,7 @@ test("skip link is keyboard reachable and targets the main content", async ({ pa
 test("mobile navigation closes with Escape and restores focus", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  const toggle = page.locator('button[aria-controls="kumori-primary-navigation"]');
+  const toggle = page.locator(".mobile-menu-toggle");
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
   await page.keyboard.press("Escape");
@@ -53,7 +53,7 @@ for (const viewport of [
   test(`homepage layout fits the ${viewport.name} viewport`, async ({ page }) => {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
     await page.goto("/");
-    await expect(page.locator("main")).toBeVisible();
+    await expect(page.locator("#main-content")).toBeVisible();
     const dimensions = await page.evaluate(() => ({
       viewport: document.documentElement.clientWidth,
       content: document.documentElement.scrollWidth,
