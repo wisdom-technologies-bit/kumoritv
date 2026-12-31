@@ -31,6 +31,31 @@ describe("signed HLS proxy", () => {
     assert.equal(verifyStreamProxyUrl(new URLSearchParams()), null);
   });
 
+  it("carries playlist decryption keys and image-unwrapping flags in the signature", () => {
+    const playlistKey = Buffer.from("flix-playlist-key").toString("base64");
+    const signed = signStreamProxyUrl("https://cdn.example.test/master.m3u8", {}, "manifest", { playlistKey, unwrapImage: true });
+    const verified = verifyStreamProxyUrl(new URL(signed, "https://kumoritv.test").searchParams);
+    assert.ok(verified);
+    assert.equal(verified.playlistKey, playlistKey);
+    assert.equal(verified.unwrapImage, true);
+    const params = new URL(signed, "https://kumoritv.test").searchParams;
+    params.set("k", "");
+    assert.equal(verifyStreamProxyUrl(params), null);
+  });
+
+  it("decrypts FlixCloud base64 XOR master manifests before rewriting", async () => {
+    const plain = "#EXTM3U\n#EXTINF:6,\nsegment.ts\n";
+    const key = Buffer.from("flix-playlist-key").toString("base64");
+    const keyBytes = Buffer.from(key, "base64");
+    const bytes = Buffer.from(plain);
+    for (let index = 0; index < bytes.length; index += 1) bytes[index] ^= keyBytes[index % keyBytes.length];
+    const encrypted = bytes.toString("base64");
+    const rewritten = await rewriteHlsManifest(encrypted, "https://cdn.example.test/master.m3u8", {}, key);
+    assert.match(rewritten, /^#EXTM3U/);
+    assert.match(rewritten, /\/api\/stream-proxy\?kind=segment/);
+    assert.doesNotMatch(rewritten, /segment\.ts/);
+  });
+
   it("blocks insecure and private literal targets", () => {
     for (const target of [
       "http://cdn.example.test/master.m3u8",
