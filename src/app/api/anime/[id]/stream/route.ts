@@ -98,12 +98,17 @@ async function resolveAnivexa(anilistId: number, episode: number, audio: "sub" |
         const entry = item as StreamEntry;
         if (!validStreamUrl(entry.url)) return false;
         const type = typeof entry.type === "string" ? entry.type.toLowerCase() : "";
-        return !["embed", "dash", "mpd"].includes(type);
+        return !["embed", "dash", "mpd", "mkv"].includes(type) && !/\.mkv(?:$|[?#])/i.test(entry.url);
       });
       if (!entries.length) return null;
-      entries.sort((a, b) => Number(b.isActive === true) - Number(a.isActive === true) ||
+      const withSubtitles = entries.filter((entry) => Array.isArray(entry.subtitles) &&
+        entry.subtitles.some((subtitle) => subtitle && typeof subtitle === "object" &&
+          validStreamUrl((subtitle as Record<string, unknown>).url) &&
+          /\.vtt(?:$|[?#])/i.test((subtitle as Record<string, unknown>).url as string)));
+      const preferredEntries = withSubtitles.length > 0 ? withSubtitles : entries;
+      preferredEntries.sort((a, b) => Number(b.isActive === true) - Number(a.isActive === true) ||
         (Number(b.priority) || 0) - (Number(a.priority) || 0));
-      const streamWinner = entries[0];
+      const streamWinner = preferredEntries[0];
       const upstreamUrl = streamWinner.url as string;
       const headers = safeHeaders(streamWinner);
       const kind = streamWinner.type === "mp4" || /\.(mp4|webm)(?:$|[?#])/i.test(upstreamUrl) ? "segment" : "manifest";
