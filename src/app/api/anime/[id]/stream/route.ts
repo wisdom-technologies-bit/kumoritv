@@ -140,6 +140,7 @@ async function resolveAniApi(anilistId: number, episode: number, audio: string, 
   const proxied = validStreamUrl(stream.proxied_master_url) ? stream.proxied_master_url : undefined;
   if (!master && !proxied) throw new Error("ani-api returned no secure HLS playlist.");
   const upstreamPlaylist = proxied ?? master;
+  if (!upstreamPlaylist) throw new Error("ani-api returned no usable playlist.");
   const sameOriginPlaylist = signStreamProxyUrl(upstreamPlaylist, {}, "manifest");
   return {
     master_url: sameOriginPlaylist,
