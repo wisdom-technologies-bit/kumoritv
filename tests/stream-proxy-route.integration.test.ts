@@ -29,6 +29,23 @@ describe("HLS proxy route", () => {
     assert.doesNotMatch(body, /cdn\.example\.test/);
   });
 
+  it("decrypts and rewrites an encrypted FlixCloud master manifest", async () => {
+    process.env.STREAM_PROXY_SECRET = secret;
+    const plain = "#EXTM3U\n#EXTINF:6,\nsegment.ts\n";
+    const playlistKey = Buffer.from("flix-playlist-key").toString("base64");
+    const key = Buffer.from(playlistKey, "base64");
+    const bytes = Buffer.from(plain);
+    for (let index = 0; index < bytes.length; index += 1) bytes[index] ^= key[index % key.length];
+    const encrypted = bytes.toString("base64");
+    globalThis.fetch = (async () => new Response(encrypted, { status: 200, headers: { "content-type": "application/octet-stream" } })) as typeof fetch;
+    const signed = await signStreamProxyUrl("https://cdn.example.test/master.m3u8", {}, "manifest", { playlistKey });
+    const response = await GET(new NextRequest("https://kumoritv.test" + signed));
+    const body = await response.text();
+    assert.equal(response.status, 200);
+    assert.match(body, /^#EXTM3U/);
+    assert.match(body, /\/api\/stream-proxy\?kind=segment/);
+  });
+
   it("forwards byte ranges and streams partial media responses", async () => {
     process.env.STREAM_PROXY_SECRET = secret;
     let forwardedRange = "";
