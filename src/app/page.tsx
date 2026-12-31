@@ -26,7 +26,7 @@ async function getCatalog(): Promise<Catalog | null> {
   const month = now.getUTCMonth() + 1;
   const season = month <= 3 ? "WINTER" : month <= 6 ? "SPRING" : month <= 9 ? "SUMMER" : "FALL";
   try {
-    const query = `query($season:MediaSeason,$year:Int){trending:Page(page:1,perPage:12){media(sort:TRENDING_DESC,type:ANIME,isAdult:false){id title{romaji english} coverImage{extraLarge large color} averageScore episodes format seasonYear}} popular:Page(page:1,perPage:12){media(sort:POPULARITY_DESC,type:ANIME,isAdult:false){id title{romaji english} description(asHtml:false) coverImage{extraLarge large color} averageScore episodes format seasonYear}} seasonal:Page(page:1,perPage:12){media(sort:POPULARITY_DESC,type:ANIME,season:$season,seasonYear:$year,isAdult:false){id title{romaji english} description(asHtml:false) coverImage{extraLarge large color} averageScore episodes format seasonYear}}}`;
+    const query = `query($season:MediaSeason,$year:Int){trending:Page(page:1,perPage:12){media(sort:TRENDING_DESC,type:ANIME,isAdult:false){id title{romaji english} coverImage{extraLarge large color} averageScore episodes format seasonYear}} popular:Page(page:1,perPage:12){media(sort:POPULARITY_DESC,type:ANIME,isAdult:false){id title{romaji english} coverImage{extraLarge large color} averageScore episodes format seasonYear}} seasonal:Page(page:1,perPage:12){media(sort:POPULARITY_DESC,type:ANIME,season:$season,seasonYear:$year,isAdult:false){id title{romaji english} coverImage{extraLarge large color} averageScore episodes format seasonYear}}}`;
     const response = await fetch("https://graphql.anilist.co", {
       method: "POST",
       headers: { "content-type": "application/json", accept: "application/json" },
