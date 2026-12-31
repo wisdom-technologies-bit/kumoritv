@@ -25,10 +25,10 @@ export function isValidStreamTarget(value: string) {
   try {
     const url = new URL(value);
     if (url.protocol !== "https:" || url.username || url.password) return false;
-    const host = url.hostname.toLowerCase().replace(/^\\[|\\]$/g, "");
+    const host = url.hostname.toLowerCase().replace(/^\[|\]$/g, "");
     if (host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local")) return false;
-    if (isIP(host) === 4 && (/^(0|10|127|169|192)\\./.test(host) || /^172\\.(1[6-9]|2\\d|3[01])\\./.test(host) || /^100\\.(6[4-9]|[7-9]\\d|1[01]\\d|12[0-7])\\./.test(host) || /^198\\.(18|19)\\./.test(host) || /^(22[4-9]|23\\d|24\\d|25[0-5])\\./.test(host))) return false;
-    if (isIP(host) === 6 && (/^(::1|fc|fd|fe8|fe9|fea|feb)/i.test(host) || /^::ffff:(10\\.|127\\.|192\\.168\\.)/i.test(host))) return false;
+    if (isIP(host) === 4 && (/^(0|10|127|169|192)\./.test(host) || /^172\.(1[6-9]|2\d|3[01])\./.test(host) || /^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(host) || /^198\.(18|19)\./.test(host) || /^(22[4-9]|23\d|24\d|25[0-5])\./.test(host))) return false;
+    if (isIP(host) === 6 && (/^(::1|fc|fd|fe8|fe9|fea|feb)/i.test(host) || /^::ffff:(10\.|127\.|192\.168\.)/i.test(host))) return false;
     return true;
   } catch {
     return false;
