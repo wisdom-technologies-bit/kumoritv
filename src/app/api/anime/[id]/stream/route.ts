@@ -67,6 +67,9 @@ function safeHeaders(entry: StreamEntry) {
 }
 
 async function resolveAnivexa(anilistId: number, episode: number, audio: "sub" | "dub", quality: string) {
+  if (!process.env.STREAM_PROXY_SECRET || process.env.STREAM_PROXY_SECRET.length < 32) {
+    throw new Error("The signed stream proxy is not configured.");
+  }
   const base = process.env.ANIVEXA_API_URL?.replace(/\/$/, "");
   if (!base) throw new Error("Anivexa is not configured.");
   const catalog = await fetchJson(`${base}/episodes/${anilistId}`);
