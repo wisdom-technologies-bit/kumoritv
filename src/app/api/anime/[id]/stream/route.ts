@@ -93,7 +93,8 @@ async function resolveAnivexa(anilistId: number, episode: number, audio: "sub" |
     try {
       const watch = await fetchJson(`${base}/${candidate.id}`);
       if (!watch.response.ok || !watch.data || typeof watch.data !== "object" || Array.isArray(watch.data)) continue;
-      const streams = (watch.data as { streams?: unknown }).streams;
+      const watchPayload = watch.data as { streams?: unknown; playlist_key?: unknown; playlistKey?: unknown; key?: unknown };
+      const streams = watchPayload.streams;
       if (!Array.isArray(streams)) continue;
       const entries = streams.filter((item): item is StreamEntry =>
         Boolean(item && typeof item === "object" && validStreamUrl((item as StreamEntry).url)));
@@ -104,7 +105,7 @@ async function resolveAnivexa(anilistId: number, episode: number, audio: "sub" |
       const upstreamUrl = winner.url as string;
       const headers = safeHeaders(winner);
       const kind = winner.type === "mp4" || /\.(mp4|webm)(?:$|[?#])/i.test(upstreamUrl) ? "segment" : "manifest";
-      const playlistKeyValue = winner.playlist_key ?? winner.playlistKey ?? winner.key;
+      const playlistKeyValue = winner.playlist_key ?? winner.playlistKey ?? winner.key ?? watchPayload.playlist_key ?? watchPayload.playlistKey ?? watchPayload.key;
       const playlistKey = typeof playlistKeyValue === "string" && playlistKeyValue.length <= 2048 ? playlistKeyValue : undefined;
       const proxiedUrl = signStreamProxyUrl(upstreamUrl, headers, kind, { playlistKey });
       const subtitles = Array.isArray(winner.subtitles)
