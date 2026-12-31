@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
 
@@ -21,9 +21,22 @@ type Props = { active: string };
 
 export default function MobileNavigation({ active }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        toggleRef.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [menuOpen]);
   return <>
     <Link className="brand" href="/" aria-label="KumoriTV home" onClick={() => setMenuOpen(false)}>kumori<i>tv.</i></Link>
-    <button className="mobile-menu-toggle" type="button"
+    <button ref={toggleRef} className="mobile-menu-toggle" type="button"
       aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
       aria-expanded={menuOpen} aria-controls="kumori-primary-navigation"
       onClick={() => setMenuOpen((open) => !open)}>
