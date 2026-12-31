@@ -3,6 +3,7 @@ import { isValidStreamTarget, rewriteHlsManifest, verifyStreamProxyUrl } from "@
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 
 const FLIX_SEGMENT_XOR_KEY = Uint8Array.from([
