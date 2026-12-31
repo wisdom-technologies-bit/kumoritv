@@ -99,7 +99,7 @@ export default async function BrowsePage({searchParams}:{searchParams:Promise<Br
       </div>
       {items.length?<div className="rail" style={{gridAutoColumns:"minmax(150px,1fr)",gridTemplateColumns:"repeat(auto-fill,minmax(150px,1fr))",gridAutoFlow:"row"}}>
         {items.map(a=><Link className="anime" href={`/anime/${a.id}`} key={a.id}>
-          <Image className="poster" src={a.coverImage.extraLarge||a.coverImage.large} alt={a.title.english||a.title.romaji} width={320} height={450}/>
+          <Image className="poster" src={a.coverImage.extraLarge||a.coverImage.large} alt={a.title.english||a.title.romaji} width={320} height={450} sizes="(max-width: 480px) 132px, (max-width: 760px) 145px, (max-width: 1100px) 20vw, 16vw" quality={75}/>
           <h3>{a.title.english||a.title.romaji}</h3>
           <div className="meta">★ {a.averageScore?(a.averageScore/10).toFixed(1):"—"} · {a.format||"Anime"}{a.seasonYear?` · ${a.seasonYear}`:""}</div>
         </Link>)}
