@@ -1,9 +1,11 @@
-import { afterEach, describe, it } from "node:test";
+import { afterEach, beforeEach, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { isValidStreamTarget, rewriteHlsManifest, signStreamProxyUrl, verifyStreamProxyUrl } from "../src/lib/stream-proxy";
 
 const originalSecret = process.env.STREAM_PROXY_SECRET;
-process.env.STREAM_PROXY_SECRET = "test-stream-proxy-secret-with-at-least-32-characters";
+beforeEach(() => {
+  process.env.STREAM_PROXY_SECRET = "test-stream-proxy-secret-with-at-least-32-characters";
+});
 
 afterEach(() => {
   if (originalSecret === undefined) delete process.env.STREAM_PROXY_SECRET;
