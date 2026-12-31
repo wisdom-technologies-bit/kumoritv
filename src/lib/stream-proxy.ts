@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { isIP } from "node:net";
 
 export type StreamProxyKind = "manifest" | "segment";
 
@@ -20,7 +21,7 @@ function signature(payload: string) {
   return createHmac("sha256", secret()).update(payload).digest("hex");
 }
 
-function validTarget(value: string) {
+export function isValidStreamTarget(value: string) {
   try {
     const url = new URL(value);
     if (url.protocol !== "https:" || url.username || url.password) return false;
@@ -34,7 +35,7 @@ function validTarget(value: string) {
 }
 
 export function signStreamProxyUrl(targetUrl: string, headers: Record<string, string>, kind: StreamProxyKind) {
-  if (!validTarget(targetUrl)) throw new Error("The upstream stream URL is not allowed.");
+  if (!isValidStreamTarget(targetUrl)) throw new Error("The upstream stream URL is not allowed.");
   const u = encode(targetUrl);
   const h = encode(JSON.stringify(headers));
   const e = String(Math.floor(Date.now() / 1000) + 4 * 60 * 60);
@@ -56,7 +57,7 @@ export function verifyStreamProxyUrl(params: URLSearchParams) {
     const supplied = Buffer.from(s, "hex");
     if (expected.length !== supplied.length || !timingSafeEqual(expected, supplied)) return null;
     const targetUrl = decode(u);
-    if (!validTarget(targetUrl)) return null;
+    if (!isValidStreamTarget(targetUrl)) return null;
     const parsed = JSON.parse(decode(h)) as unknown;
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
     const headers: Record<string, string> = {};
