@@ -2,6 +2,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { isIP } from "node:net";
 
 export type StreamProxyKind = "manifest" | "segment";
+export type StreamProxyOptions = { playlistKey?: string; unwrapImage?: boolean };
 
 function secret() {
   const value = process.env.STREAM_PROXY_SECRET;
@@ -35,13 +36,15 @@ export function isValidStreamTarget(value: string) {
   }
 }
 
-export function signStreamProxyUrl(targetUrl: string, headers: Record<string, string>, kind: StreamProxyKind) {
+export function signStreamProxyUrl(targetUrl: string, headers: Record<string, string>, kind: StreamProxyKind, options: StreamProxyOptions = {}) {
   if (!isValidStreamTarget(targetUrl)) throw new Error("The upstream stream URL is not allowed.");
   const u = encode(targetUrl);
   const h = encode(JSON.stringify(headers));
+  const k = options.playlistKey ? encode(options.playlistKey) : "";
+  const x = options.unwrapImage ? "1" : "0";
   const e = String(Math.floor(Date.now() / 1000) + 4 * 60 * 60);
-  const s = signature(`${kind}.${u}.${h}.${e}`);
-  return `/api/stream-proxy?kind=${kind}&u=${u}&h=${h}&e=${e}&s=${s}`;
+  const s = signature(kind + "." + u + "." + h + "." + k + "." + x + "." + e);
+  return "/api/stream-proxy?kind=" + kind + "&u=" + u + "&h=" + h + "&k=" + k + "&x=" + x + "&e=" + e + "&s=" + s;
 }
 
 export function verifyStreamProxyUrl(params: URLSearchParams) {
@@ -49,12 +52,14 @@ export function verifyStreamProxyUrl(params: URLSearchParams) {
     const kind = params.get("kind");
     const u = params.get("u") ?? "";
     const h = params.get("h") ?? "";
+    const k = params.get("k") ?? "";
+    const x = params.get("x") ?? "0";
     const e = params.get("e") ?? "";
     const s = params.get("s") ?? "";
-    if ((kind !== "manifest" && kind !== "segment") || !u || !h || !e || !s) return null;
+    if ((kind !== "manifest" && kind !== "segment") || !u || !h || !e || !s || (x !== "0" && x !== "1")) return null;
     const expiry = Number(e);
     if (!Number.isSafeInteger(expiry) || expiry < Math.floor(Date.now() / 1000)) return null;
-    const expected = Buffer.from(signature(`${kind}.${u}.${h}.${e}`), "hex");
+    const expected = Buffer.from(signature(kind + "." + u + "." + h + "." + k + "." + x + "." + e), "hex");
     const supplied = Buffer.from(s, "hex");
     if (expected.length !== supplied.length || !timingSafeEqual(expected, supplied)) return null;
     const targetUrl = decode(u);
@@ -67,39 +72,63 @@ export function verifyStreamProxyUrl(params: URLSearchParams) {
         headers[key] = value.slice(0, 2048);
       }
     }
-    return { kind, targetUrl, headers } as { kind: StreamProxyKind; targetUrl: string; headers: Record<string, string> };
+    return {
+      kind,
+      targetUrl,
+      headers,
+      ...(k ? { playlistKey: decode(k) } : {}),
+      unwrapImage: x === "1",
+    } as { kind: StreamProxyKind; targetUrl: string; headers: Record<string, string>; playlistKey?: string; unwrapImage: boolean };
   } catch {
     return null;
   }
 }
 
-export async function rewriteHlsManifest(body: string, manifestUrl: string, headers: Record<string, string>) {
-  if (!body.trimStart().startsWith("#EXTM3U")) throw new Error("Invalid HLS manifest.");
-  if (body.length > 2_000_000) throw new Error("HLS manifest is too large.");
+export async function rewriteHlsManifest(body: string, manifestUrl: string, headers: Record<string, string>, playlistKey?: string) {
+  let manifest = body.trimStart();
+  if (!manifest.startsWith("#EXTM3U") && playlistKey) {
+    const key = Buffer.from(playlistKey, "base64");
+    const payload = Buffer.from(manifest, "base64");
+    if (!key.length || !payload.length) throw new Error("Invalid encrypted HLS manifest.");
+    const decoded = Buffer.alloc(payload.length);
+    for (let index = 0; index < payload.length; index += 1) decoded[index] = payload[index] ^ key[index % key.length];
+    manifest = decoded.toString("utf8").trim();
+  }
+  if (!manifest.startsWith("#EXTM3U")) throw new Error("Invalid HLS manifest.");
+  if (manifest.length > 2_000_000) throw new Error("HLS manifest is too large.");
   const base = new URL(manifestUrl);
-  const resolve = (raw: string) => new URL(raw, base).toString();
-  const lines = body.split(/\r?\n/);
-  const output: string[] = [];
+  const resolve = (value: string) => new URL(value, base).toString();
+  const lines = manifest.split(/\r?\n/);
+  const rewritten: string[] = [];
+
   for (const line of lines) {
     const trimmed = line.trim();
-    if (!trimmed) { output.push(line); continue; }
+    if (!trimmed) { rewritten.push(line); continue; }
     if (trimmed.startsWith("#EXT-X-") && /URI="/i.test(trimmed)) {
-      output.push(await rewriteUriAttribute(line, base, headers));
+      rewritten.push(await rewriteUriAttribute(line, base, headers, playlistKey));
       continue;
     }
-    if (trimmed.startsWith("#")) { output.push(line); continue; }
+    if (trimmed.startsWith("#")) { rewritten.push(line); continue; }
     const absolute = resolve(trimmed);
     const nested = /\.m3u8(?:$|[?#])/i.test(absolute);
-    output.push(signStreamProxyUrl(absolute, headers, nested ? "manifest" : "segment"));
+    const unwrapImage = /\.(?:png|webp)(?:$|[?#])/i.test(absolute);
+    rewritten.push(signStreamProxyUrl(absolute, headers, nested ? "manifest" : "segment", {
+      playlistKey: nested ? playlistKey : undefined,
+      unwrapImage,
+    }));
   }
-  return output.join("\n");
+  return rewritten.join("\n");
 }
 
-async function rewriteUriAttribute(line: string, base: URL, headers: Record<string, string>) {
+async function rewriteUriAttribute(line: string, base: URL, headers: Record<string, string>, playlistKey?: string) {
   const match = line.match(/URI="([^"]+)"/i);
   if (!match || (!/^https:\/\//i.test(match[1]) && /^[a-z][a-z0-9+.-]*:/i.test(match[1]))) return line;
   const absolute = new URL(match[1], base).toString();
   const nested = /\.m3u8(?:$|[?#])/i.test(absolute);
-  const signed = signStreamProxyUrl(absolute, headers, nested ? "manifest" : "segment");
-  return line.replace(match[0], `URI="${signed}"`);
+  const unwrapImage = /\.(?:png|webp)(?:$|[?#])/i.test(absolute);
+  const signed = signStreamProxyUrl(absolute, headers, nested ? "manifest" : "segment", {
+    playlistKey: nested ? playlistKey : undefined,
+    unwrapImage,
+  });
+  return line.replace(match[0], 'URI="' + signed + '"');
 }
