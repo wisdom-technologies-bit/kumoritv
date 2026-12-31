@@ -33,7 +33,7 @@ export default async function RecentlyViewedAnime() {
     return <section className="section" aria-labelledby="recently-viewed-title">
       <div className="section-head"><div><h2 id="recently-viewed-title">Recently viewed</h2><p className="sub">Your latest anime activity</p></div><Link className="continue-history-link" href="/history">Full history →</Link></div>
       <div className="rail">{ordered.map((anime) => <Link className="anime" href={`/anime/${anime.id}`} key={anime.id}>
-        <Image className="poster" src={anime.coverImage.extraLarge || anime.coverImage.large} alt={anime.title.english || anime.title.romaji} width={320} height={450}/>
+        <Image className="poster" src={anime.coverImage.extraLarge || anime.coverImage.large} alt={anime.title.english || anime.title.romaji} width={320} height={450} sizes="(max-width: 480px) 132px, (max-width: 760px) 145px, 16vw" quality={75}/>
         <h3>{anime.title.english || anime.title.romaji}</h3>
         <div className="meta">★ {anime.averageScore ? (anime.averageScore / 10).toFixed(1) : "—"} · {anime.format || "Anime"}{anime.seasonYear ? ` · ${anime.seasonYear}` : ""}</div>
       </Link>)}</div>
