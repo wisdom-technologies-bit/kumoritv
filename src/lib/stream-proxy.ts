@@ -74,7 +74,7 @@ export function verifyStreamProxyUrl(params: URLSearchParams) {
 }
 
 export async function rewriteHlsManifest(body: string, manifestUrl: string, headers: Record<string, string>) {
-  if (!body.startsWith("#EXTM3U")) throw new Error("Invalid HLS manifest.");
+  if (!body.trimStart().startsWith("#EXTM3U")) throw new Error("Invalid HLS manifest.");
   if (body.length > 2_000_000) throw new Error("HLS manifest is too large.");
   const base = new URL(manifestUrl);
   const resolve = (raw: string) => new URL(raw, base).toString();
@@ -97,7 +97,7 @@ export async function rewriteHlsManifest(body: string, manifestUrl: string, head
 
 async function rewriteUriAttribute(line: string, base: URL, headers: Record<string, string>) {
   const match = line.match(/URI="([^"]+)"/i);
-  if (!match) return line;
+  if (!match || (!/^https:\/\//i.test(match[1]) && /^[a-z][a-z0-9+.-]*:/i.test(match[1]))) return line;
   const absolute = new URL(match[1], base).toString();
   const nested = /\.m3u8(?:$|[?#])/i.test(absolute);
   const signed = signStreamProxyUrl(absolute, headers, nested ? "manifest" : "segment");
