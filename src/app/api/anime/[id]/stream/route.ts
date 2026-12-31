@@ -8,7 +8,7 @@ const ANILIST_QUERY = `query($id:Int){Media(id:$id,type:ANIME,isAdult:false){id 
 const REQUEST_TIMEOUT_MS = 12000;
 const allowedQualities = new Set(["best", "1080p", "720p", "480p", "360p"]);
 const allowedProviders = new Set([
-  "mkissa", "reanime", "anikoto", "animegg", "anineko", "anidbapp", "2dhive",
+  "mkissa", "reanime", "anikoto", "animegg", "anineko", "anidbapp", "anihq", "pahenime", "animesalt", "anipm", "animeheaven", "mmani", "2dhive",
   "animenosub", "anizone", "anibd", "senshi", "kaa", "animedunya",
   "kickassanime", "animeonsen", "aniwaves", "ani.pm",
 ]);
