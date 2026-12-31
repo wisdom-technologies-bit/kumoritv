@@ -46,6 +46,7 @@ describe("signed HLS proxy", () => {
       "#EXTM3U",
       "#EXT-X-KEY:METHOD=AES-128,URI=\"keys/key.bin\"",
       "#EXT-X-MAP:URI=\"init.mp4\"",
+      "#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"audio\",URI=\"audio/en.m3u8\"",
       "#EXT-X-STREAM-INF:BANDWIDTH=900000",
       "video/720p/index.m3u8",
       "#EXTINF:6.0,",
@@ -55,8 +56,9 @@ describe("signed HLS proxy", () => {
     const lines = rewritten.split("\n");
     assert.match(lines[1], /URI="\/api\/stream-proxy\?kind=segment/);
     assert.match(lines[2], /URI="\/api\/stream-proxy\?kind=segment/);
-    assert.match(lines[4], /^\/api\/stream-proxy\?kind=manifest/);
-    assert.match(lines[6], /^\/api\/stream-proxy\?kind=segment/);
+    assert.match(lines[3], /URI="\/api\/stream-proxy\?kind=manifest/);
+    assert.match(lines[5], /^\/api\/stream-proxy\?kind=manifest/);
+    assert.match(lines[7], /^\/api\/stream-proxy\?kind=segment/);
     assert.doesNotMatch(rewritten, /cdn\.example\.test/);
   });
 
