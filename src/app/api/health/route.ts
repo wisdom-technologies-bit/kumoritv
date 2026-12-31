@@ -64,11 +64,15 @@ export async function GET() {
 
   // ani-cli's deployment-specific HTTP contract has no confirmed health path.
   // Only probe it when an explicit, operator-configured URL is supplied.
+  checks.streamProxy = process.env.STREAM_PROXY_SECRET && process.env.STREAM_PROXY_SECRET.length >= 32
+    ? { status: "ok" }
+    : { status: "degraded", detail: "STREAM_PROXY_SECRET must be configured with at least 32 characters." };
+
   checks.aniApi = process.env.ANI_API_HEALTH_URL
     ? await timedCheck(() => probeHttp(process.env.ANI_API_HEALTH_URL!))
     : { status: "not_configured", detail: "Optional ANI_API_HEALTH_URL is not configured." };
 
-  const required = [checks.database, checks.anilist, checks.anivexa];
+  const required = [checks.database, checks.anilist, checks.anivexa, checks.streamProxy];
   const healthy = required.every((check) => check.status === "ok");
   const body = {
     status: healthy ? "ok" : "degraded",
