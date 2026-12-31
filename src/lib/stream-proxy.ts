@@ -83,7 +83,7 @@ export async function rewriteHlsManifest(body: string, manifestUrl: string, head
   for (const line of lines) {
     const trimmed = line.trim();
     if (!trimmed) { output.push(line); continue; }
-    if (/^#EXT-X-(KEY|MAP|SESSION-KEY)/i.test(trimmed)) {
+    if (trimmed.startsWith("#EXT-X-") && /URI="/i.test(trimmed)) {
       output.push(await rewriteUriAttribute(line, base, headers));
       continue;
     }
