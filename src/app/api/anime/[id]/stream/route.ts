@@ -3,6 +3,7 @@ import { isValidStreamTarget, signStreamProxyUrl } from "@/lib/stream-proxy";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
+export const maxDuration = 60;
 
 const ANILIST_QUERY = `query($id:Int){Media(id:$id,type:ANIME,isAdult:false){id idMal}}`;
 const REQUEST_TIMEOUT_MS = 12000;
