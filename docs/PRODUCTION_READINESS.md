@@ -11,6 +11,7 @@ Use this checklist for every production release. A successful Git push is not a 
 - [ ] Configure the required OAuth credentials and exact production callback URLs for each enabled provider.
 - [ ] Configure Resend sender verification and test delivery before advertising email sign-in.
 - [ ] Configure `ANI_API_URL` and `ANI_API_KEY` in encrypted server-side environment settings; verify stream-provider access.
+- [ ] Configure `STREAM_PROXY_SECRET` with a unique cryptographically random value of at least 32 characters; never reuse `AUTH_SECRET`.
 - [ ] Confirm `ANIVEXA_API_URL` is reachable from the deployment runtime.
 - [ ] Confirm all environment variables are set for the Production environment, not only Preview.
 
@@ -21,7 +22,7 @@ Use this checklist for every production release. A successful Git push is not a 
 3. Check the homepage, browse/search/filter/pagination, anime detail, and `/watch/{id}` routes on mobile and desktop.
 4. Test each enabled sign-in provider, sign-out, session persistence, and account-specific data isolation.
 5. Test watchlist, favourites, ratings, and watch progress using a test account. Confirm one account cannot read or modify another account's records.
-6. Test episode discovery and sub/dub stream resolution with a title and episode known to be available from the configured providers. Confirm playback, quality selection, retry, and episode navigation.
+6. Test episode discovery and sub/dub stream resolution with a title and episode known to be available from the configured providers. Confirm ani-api preference, Anivexa fallback, same-origin HLS manifest delivery, nested playlists, subtitle/audio renditions, segment/key requests, byte-range seeking, quality selection, retry, and episode navigation.
 7. Review deployment logs for runtime errors, failed upstream requests, database schema errors, and authentication callback failures.
 8. Verify custom-domain HTTPS, DNS, security headers, and provider callback URLs.
 9. Keep the previous known-good deployment available for rollback. If a critical check fails, roll back and investigate before retrying.
