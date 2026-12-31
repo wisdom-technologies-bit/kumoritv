@@ -48,7 +48,7 @@ export async function GET(request: NextRequest) {
       const body = await upstream.text();
       const looksLikeManifest = body.startsWith("#EXTM3U") || /mpegurl/i.test(contentType);
       if (!looksLikeManifest) return NextResponse.json({ error: "The upstream did not return an HLS manifest." }, { status: 502 });
-      const rewritten = await rewriteHlsManifest(body, signed.targetUrl, signed.headers);
+      const rewritten = await rewriteHlsManifest(body, target, signed.headers);
       return new Response(rewritten, { status: 200, headers: { "Content-Type": "application/vnd.apple.mpegurl", "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" } });
     }
 
