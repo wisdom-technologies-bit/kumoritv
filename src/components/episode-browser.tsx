@@ -5,7 +5,7 @@ import { AlertCircle, LoaderCircle, Maximize2, Minimize2, PictureInPicture2, Pla
 
 type Episode={number:number;id?:string;title?:string};
 type Provider={meta?:{title?:string;malId?:number};episodes?:Record<string,Episode[]>;error?:string};
-type Stream={master_url?:string;proxied_master_url?:string;provider?:string;quality_selected?:string;subtitles?:Array<{url:string;label:string;srclang?:string;default?:boolean}>};
+type Stream={master_url?:string;proxied_master_url?:string;type?:string;provider?:string;quality_selected?:string;subtitles?:Array<{url:string;label:string;srclang?:string;default?:boolean}>};
 type SavedProgress={episode:number;seconds:number;updatedAt:number};
 type SubtitleTrack={id:number;label:string;language:string;isDefault?:boolean;external?:boolean};
 
@@ -415,6 +415,12 @@ export default function EpisodeBrowser({animeId}:{animeId:number}) {
     activeVideo.textTracks.addEventListener("addtrack",onNativeTextTrackAdded);
     async function attach(){
       try{
+        const isDirectMedia=stream?.type==="mp4" || /\.(mp4|webm)(?:$|[?#])/i.test(activeSource);
+        if(isDirectMedia){
+          activeVideo.src=activeSource;
+          activeVideo.load();
+          return;
+        }
         const nativeMimeTypes=["application/vnd.apple.mpegurl","application/x-mpegURL","audio/mpegurl"];
         const canUseNativeHls=nativeMimeTypes.some((mime)=>activeVideo.canPlayType(mime)!=="");
         if(canUseNativeHls){
