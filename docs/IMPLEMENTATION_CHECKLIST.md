@@ -116,7 +116,7 @@ This is the source-of-truth tracker for the 100-item build plan. Check an item o
 - [~] 95. Add automated unit tests. (Added a Node test-suite using `tsx` with coverage for JSON-object checks, safe IDs, bounded integer/number values, enums, string normalization and provider text sanitization. Added `npm test` and wired it into GitHub Actions before typecheck/lint/build. Test execution and CI result remain pending.)
 - [~] 96. Add API integration tests. (Added integration coverage for the catalogue suggestion route: short-query rejection without upstream calls, normalized query forwarding and AniList result mapping, safe upstream failure handling, plus JSON request-body parsing for objects, arrays, primitives and malformed payloads. Runtime execution and CI verification remain pending.)
 - [~] 97. Add end-to-end tests for key user journeys. (Added Playwright Chromium configuration and browser smoke tests for homepage rendering, browse route, branded 404 handling and the short-query suggestions API. CI now installs Chromium and runs the E2E suite after the production build. Browser execution and CI result remain pending.)
-- [ ] 98. Improve accessibility and keyboard navigation.
+- [~] 98. Improve accessibility and keyboard navigation. (Added a keyboard-reachable skip-to-content link and main-content focus target, Escape-to-close mobile navigation with focus restoration, stronger visible keyboard focus styling, and forced-colors focus support. Added Playwright checks for skip-link focus and mobile-menu Escape behavior. Full assistive-technology audit and CI verification remain pending.)
 - [ ] 99. Test mobile, tablet and desktop layouts.
 - [ ] 100. Complete production launch checks, monitoring and documentation.
 
