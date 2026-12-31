@@ -19,5 +19,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><body><ThemeProvider><ToastProvider>{children}<SiteFooter /></ToastProvider></ThemeProvider></body></html>;
+  return <html lang="en"><body><a className="skip-link" href="#main-content">Skip to content</a><ThemeProvider><ToastProvider><div id="main-content" tabIndex={-1}>{children}</div><SiteFooter /></ToastProvider></ThemeProvider></body></html>;
 }
