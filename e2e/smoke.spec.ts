@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("homepage renders the KumoriTV discovery experience", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator("main")).toBeVisible();
+  await expect(page.locator("#main-content")).toBeVisible();
   await expect(page.getByRole("heading", { name: /kind of wonder/i })).toBeVisible();
   await expect(page.getByRole("link", { name: /browse collection/i })).toBeVisible();
 });
@@ -37,7 +37,7 @@ test("skip link is keyboard reachable and targets the main content", async ({ pa
 test("mobile navigation closes with Escape and restores focus", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  const toggle = page.getByRole("button", { name: "Open navigation menu" });
+  const toggle = page.locator('button[aria-controls="kumori-primary-navigation"]');
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
   await page.keyboard.press("Escape");
